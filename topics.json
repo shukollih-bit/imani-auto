@@ -1,0 +1,21 @@
+{
+  "_note": "Each theme lists verse references (sure:ajet). The verse text is always fetched verbatim from the Sherif Ahmeti translation — the AI never writes Quran text itself. Add or remove themes/verses freely.",
+  "themes": [
+    {"id": "durimi",       "name": "Durimi (sabri)",               "verses": ["2:153", "2:155", "39:10", "94:5", "94:6", "3:200"]},
+    {"id": "falenderimi",  "name": "Falënderimi ndaj Allahut",      "verses": ["14:7", "2:152", "16:18", "31:12"]},
+    {"id": "duaja",        "name": "Lutja (duaja)",                  "verses": ["2:186", "40:60", "7:55", "27:62"]},
+    {"id": "meshira",      "name": "Mëshira dhe pendimi",            "verses": ["39:53", "7:156", "4:110", "25:70", "66:8"]},
+    {"id": "tevekkuli",    "name": "Mbështetja tek Allahu",          "verses": ["65:3", "3:159", "9:51", "8:2"]},
+    {"id": "prinderit",    "name": "Mirësia ndaj prindërve",         "verses": ["17:23", "17:24", "31:14", "46:15"]},
+    {"id": "namazi",       "name": "Namazi",                         "verses": ["2:45", "29:45", "20:14", "23:2", "2:238"]},
+    {"id": "ahireti",      "name": "Kjo botë dhe ahireti",           "verses": ["3:185", "57:20", "29:64", "87:17", "18:46"]},
+    {"id": "qetesia",      "name": "Qetësia e zemrës",               "verses": ["13:28", "48:4", "89:27", "89:28"]},
+    {"id": "rizku",        "name": "Furnizimi (rizku)",              "verses": ["65:2", "11:6", "51:58", "71:10", "71:11"]},
+    {"id": "shpresa",      "name": "Shpresa dhe mos dëshpërimi",     "verses": ["12:87", "15:56", "2:214", "93:3", "93:5"]},
+    {"id": "dija",         "name": "Dija dhe Kurani",                "verses": ["20:114", "39:9", "54:17", "17:9", "58:11"]},
+    {"id": "sjellja",      "name": "Morali dhe sjellja",             "verses": ["49:13", "16:90", "49:12", "41:34", "25:63"]},
+    {"id": "vellazeria",   "name": "Vëllazëria në Islam",            "verses": ["49:10", "3:103", "9:71", "5:2"]},
+    {"id": "vdekja",       "name": "Vdekja dhe përgatitja",          "verses": ["62:8", "63:10", "21:35", "50:19"]},
+    {"id": "kujtimi",      "name": "Përmendja e Allahut (dhikri)",   "verses": ["33:41", "2:152", "13:28", "7:205"]}
+  ]
+}

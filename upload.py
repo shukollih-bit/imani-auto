@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Upload every finished video in out/ that hasn't been uploaded yet.
+
+  python upload.py            # upload + schedule
+  python upload.py --dry-run  # show what would be sent, upload nothing
+
+For each video: upload → custom thumbnail → playlist → check it isn't locked private.
+Scheduling: if today's publish time (config.json → youtube.publish_time) is still
+ahead, the video is uploaded private and YouTube publishes it at that time.
+"""
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+LOG = ROOT / "state" / "uploads.json"
+
+
+def publish_at(kind, ycfg, day_offset=0):
+    """Today's publish time (+day_offset days for extra videos in a batch, so they go out one per day)."""
+    tz = ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))
+    hh, mm = map(int, ycfg["publish_time"][kind].split(":"))
+    now = dt.datetime.now(tz)
+    target = now.replace(hour=hh, minute=mm, second=0, microsecond=0) + dt.timedelta(days=day_offset)
+    if target - now < dt.timedelta(minutes=15):
+        if day_offset == 0:
+            return None  # today's time already passed → publish immediately
+        target += dt.timedelta(days=1)
+    return target.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def body_for(meta, ycfg, when):
+    status = {
+        "privacyStatus": "private" if when else "public",
+        "selfDeclaredMadeForKids": ycfg.get("made_for_kids", False),
+        "containsSyntheticMedia": ycfg.get("contains_synthetic_media", True),
+        "embeddable": True,
+        "publicStatsViewable": True,
+        "license": "youtube",
+    }
+    if when:
+        status["publishAt"] = when
+    return {
+        "snippet": {
+            "title": meta["title"],
+            "description": meta["description"],
+            "tags": meta["tags"],
+            "categoryId": meta.get("categoryId", "27"),
+            "defaultLanguage": ycfg.get("language", "sq"),
+            "defaultAudioLanguage": ycfg.get("language", "sq"),
+        },
+        "status": status,
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "out"))
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    ycfg = cfg["youtube"]
+    folders = sorted(p for p in Path(args.out).glob("*") if (p / "metadata.json").exists() and not (p / "uploaded.json").exists())
+    if not folders:
+        print("Nothing to upload.")
+        return
+
+    yt = None
+    if not args.dry_run:
+        from imani.youtube import YouTube
+        yt = YouTube()
+
+    log = json.loads(LOG.read_text()) if LOG.exists() else []
+    problems = []
+    seen = {}
+    for folder in folders:
+        meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+        kind = meta["kind"]
+        when = publish_at(kind, ycfg, seen.get(kind, 0))
+        seen[kind] = seen.get(kind, 0) + 1
+        body = body_for(meta, ycfg, when)
+        print(f"\n▶ {meta['title']}  [{kind}]  publish: {when or 'now'}")
+        if args.dry_run:
+            print(json.dumps(body, ensure_ascii=False, indent=2))
+            continue
+
+        vid = yt.upload_video(folder / "video.mp4", body)
+        print(f"  uploaded: https://youtu.be/{vid}")
+
+        thumb_ok = False
+        if (folder / "thumbnail.jpg").exists():
+            try:
+                thumb_ok = yt.set_thumbnail(vid, folder / "thumbnail.jpg")
+            except Exception as e:
+                print(f"  thumbnail skipped: {e}")
+
+        pl = ycfg.get("playlists", {}).get(kind)
+        if pl:
+            try:
+                yt.add_to_playlist(vid, pl)
+            except Exception as e:
+                print(f"  playlist skipped: {e}")
+
+        st = yt.status(vid)
+        locked = (not when) and st.get("privacyStatus") == "private"
+        if locked:
+            problems.append(vid)
+            print("  ⚠️ YouTube kept this video PRIVATE although it was sent as public. Your API project "
+                  "probably needs YouTube's API audit (see README → 'If videos stay private').")
+
+        rec = {"date": dt.date.today().isoformat(), "kind": kind, "video_id": vid, "title": meta["title"],
+               "publish_at": when, "thumbnail": thumb_ok, "status": st.get("privacyStatus"), "locked": locked}
+        (folder / "uploaded.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+        log.append(rec)
+        LOG.write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    if problems:
+        sys.exit(f"{len(problems)} video(s) locked private by YouTube: {problems}")
+
+
+if __name__ == "__main__":
+    main()

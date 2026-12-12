@@ -1,0 +1,106 @@
+name: Imani auto videos
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # every day ~06:17 Kosovo/Albania time → makes 1 Short (goes public 18:00)
+    - cron: "23 6 * * 5"   # every Friday (Xhuma) → makes 1 long video (goes public 19:30)
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "short, long or both"
+        default: "short"
+      count:
+        description: "how many"
+        default: "1"
+      format:
+        description: "leave empty for the weekly plan, or: history / reflection"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: imani-videos
+  cancel-in-progress: false
+
+env:
+  YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg + fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-amiri fonts-dejavu-core
+          mkdir -p ~/.local/share/fonts && cp fonts/*.ttf ~/.local/share/fonts/
+          fc-cache -f
+
+      - name: Restore map data + image cache
+        uses: actions/cache@v4
+        with:
+          path: data
+          key: imani-data-${{ github.run_id }}
+          restore-keys: imani-data-
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Decide what to make
+        id: plan
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "kind=${{ github.event.inputs.kind }}" >> $GITHUB_OUTPUT
+            echo "count=${{ github.event.inputs.count }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "23 6 * * 5" ]; then
+            echo "kind=long" >> $GITHUB_OUTPUT; echo "count=1" >> $GITHUB_OUTPUT
+          else
+            echo "kind=short" >> $GITHUB_OUTPUT; echo "count=1" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate videos
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          FMT="${{ github.event.inputs.format }}"
+          python run.py ${{ steps.plan.outputs.kind }} --count ${{ steps.plan.outputs.count }} ${FMT:+--format $FMT}
+
+      - name: Upload to YouTube (title, description, tags, thumbnail, schedule)
+        if: ${{ env.YT_REFRESH_TOKEN != '' }}
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python upload.py
+
+      - name: Save history (so verses don't repeat)
+        if: always()
+        run: |
+          git config user.name "imani-bot"
+          git config user.email "imani-bot@users.noreply.github.com"
+          git add state/
+          git commit -m "history: ${{ steps.plan.outputs.kind }} $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase --autostash || true
+          git push
+
+      - name: Keep a copy of the videos (downloadable for 30 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: imani-${{ steps.plan.outputs.kind }}-${{ github.run_number }}
+          path: out/
+          retention-days: 30

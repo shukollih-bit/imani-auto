@@ -1,0 +1,81 @@
+"""Places the AI may put on a map. Fixed coordinates, so the map is never wrong
+about where a city is. Add more as you like: key → (Albanian label, latitude, longitude)."""
+
+PLACES = {
+    # Arabia
+    "makkah": ("Meka", 21.4225, 39.8262),
+    "madinah": ("Medina", 24.4672, 39.6111),
+    "hira": ("Shpella Hira", 21.4575, 39.8613),
+    "thawr": ("Shpella Theur", 21.3770, 39.8500),
+    "quba": ("Kuba", 24.4393, 39.6173),
+    "badr": ("Bedër", 23.7800, 38.7900),
+    "uhud": ("Uhud", 24.5010, 39.6130),
+    "taif": ("Taif", 21.2703, 40.4158),
+    "khaybar": ("Hajber", 25.6990, 39.2920),
+    "tabuk": ("Tebuk", 28.3838, 36.5550),
+    "jeddah": ("Xhide", 21.4858, 39.1925),
+    "sanaa": ("Sana", 15.3694, 44.1910),
+    # Levant, Iraq, Persia, Egypt, Africa
+    "jerusalem": ("Jerusalemi", 31.7780, 35.2354),
+    "damascus": ("Damask", 33.5138, 36.2765),
+    "yarmouk": ("Jermuk", 32.8200, 35.9500),
+    "baghdad": ("Bagdad", 33.3152, 44.3661),
+    "kufa": ("Kufa", 32.0300, 44.4000),
+    "basra": ("Basra", 30.5085, 47.7804),
+    "ctesiphon": ("Ktesifon", 33.0936, 44.5808),
+    "isfahan": ("Isfahan", 32.6539, 51.6660),
+    "cairo": ("Kajro", 30.0444, 31.2357),
+    "alexandria": ("Aleksandria", 31.2001, 29.9187),
+    "aksum": ("Aksum", 14.1300, 38.7200),
+    "kairouan": ("Kajrauan", 35.6781, 10.0963),
+    "fez": ("Fes", 34.0331, -5.0003),
+    "timbuktu": ("Timbuktu", 16.7666, -3.0026),
+    # Andalusia
+    "cordoba": ("Kordoba", 37.8882, -4.7794),
+    "granada": ("Granada", 37.1773, -3.5986),
+    "toledo": ("Toledo", 39.8628, -4.0273),
+    # Anatolia, Central & South Asia, SE Asia
+    "istanbul": ("Stambolli", 41.0082, 28.9784),
+    "bursa": ("Bursa", 40.1950, 29.0600),
+    "edirne": ("Edrene", 41.6771, 26.5557),
+    "konya": ("Konja", 37.8746, 32.4932),
+    "ankara": ("Ankara", 39.9334, 32.8597),
+    "manzikert": ("Malazgirt", 39.1450, 42.5390),
+    "samarkand": ("Samarkand", 39.6542, 66.9597),
+    "bukhara": ("Buhara", 39.7747, 64.4286),
+    "herat": ("Herat", 34.3529, 62.2040),
+    "delhi": ("Delhi", 28.6139, 77.2090),
+    "aceh": ("Aceh", 5.5483, 95.3238),
+    "malacca": ("Malaka", 2.1896, 102.2501),
+    # Balkans
+    "tirana": ("Tirana", 41.3275, 19.8187),
+    "shkoder": ("Shkodra", 42.0683, 19.5126),
+    "durres": ("Durrësi", 41.3231, 19.4414),
+    "elbasan": ("Elbasani", 41.1125, 20.0822),
+    "berat": ("Berati", 40.7058, 19.9522),
+    "korce": ("Korça", 40.6186, 20.7808),
+    "prishtina": ("Prishtina", 42.6629, 21.1655),
+    "prizren": ("Prizreni", 42.2139, 20.7397),
+    "gjakova": ("Gjakova", 42.3803, 20.4308),
+    "peja": ("Peja", 42.6593, 20.2887),
+    "kosovo_field": ("Fusha e Kosovës", 42.6400, 21.0900),
+    "skopje": ("Shkupi", 41.9981, 21.4254),
+    "tetovo": ("Tetova", 42.0069, 20.9715),
+    "gostivar": ("Gostivari", 41.7961, 20.9087),
+    "ohrid": ("Ohri", 41.1231, 20.8016),
+    "ulcinj": ("Ulqini", 41.9294, 19.2244),
+    "sarajevo": ("Sarajeva", 43.8563, 18.4131),
+    "mostar": ("Mostari", 43.3438, 17.8078),
+    "novi_pazar": ("Novi Pazari", 43.1367, 20.5122),
+    "belgrade": ("Beogradi", 44.7866, 20.4489),
+    "vienna": ("Vjena", 48.2082, 16.3738),
+}
+
+# Countries that may be highlighted in gold (Natural Earth names). Kept to places
+# that are not politically disputed.
+COUNTRIES = [
+    "Albania", "Kosovo", "North Macedonia", "Montenegro", "Bosnia and Herz.", "Serbia", "Greece",
+    "Turkey", "Saudi Arabia", "Yemen", "Oman", "Jordan", "Syria", "Iraq", "Iran", "Egypt", "Libya",
+    "Tunisia", "Algeria", "Morocco", "Mali", "Spain", "Portugal", "Uzbekistan", "Afghanistan",
+    "Pakistan", "India", "Bangladesh", "Malaysia", "Indonesia", "Ethiopia", "Sudan",
+]

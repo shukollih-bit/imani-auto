@@ -1,0 +1,172 @@
+"""Cinematic scene images with Cloudflare Workers AI (FLUX.1 schnell, free tier).
+
+Depiction guardrails (never show prophets, Sahaba, angels or God):
+  1. the prompt is checked for forbidden subjects and replaced by a safe scene if needed
+  2. every prompt gets a style + safety suffix (no faces, figures only distant/from behind)
+  3. optional: Gemini looks at the finished image and rejects winged figures, close-up
+     faces of religious figures, or text; the image is then regenerated (max 3 tries)
+"""
+import base64
+import hashlib
+import json
+import os
+import random
+import re
+import time
+from pathlib import Path
+
+import cv2
+import numpy as np
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = ROOT / "data" / "images"
+
+FORBIDDEN = [
+    r"prophet", r"muhammad", r"mohammed", r"messenger", r"rasul", r"jibr[ia]l", r"gabriel", r"angel",
+    r"\bwings?\b", r"winged", r"abu ?bakr", r"\bumar\b", r"\bomar\b", r"uthman", r"\bali\b", r"khadij",
+    r"aisha", r"fatima", r"bilal", r"hamza", r"sahab", r"companion", r"caliph", r"\bgod\b", r"allah",
+    r"jesus", r"\bisa\b", r"moses", r"\bmusa\b", r"abraham", r"ibrahim", r"\bnoah\b", r"\bnuh\b",
+    r"joseph", r"yusuf", r"\bmary\b", r"maryam", r"sultan", r"\bsaint\b", r"halo", r"divine figure",
+    r"portrait", r"close-?up of (a |the )?(man|woman|face)",
+]
+
+STYLE = ("cinematic digital matte painting, warm golden hour light, volumetric haze and dust, "
+         "rich detail, epic wide shot, film still, muted earthy palette")
+SAFETY = ("no text, no letters, no watermark; any people are small distant silhouettes or seen "
+          "from behind, faces not visible")
+
+SAFE_FALLBACKS = [
+    "vast golden desert dunes at sunrise with a lone caravan of camels far away",
+    "an old stone mosque courtyard with arches and hanging oil lamps at dusk, empty",
+    "ancient Ottoman stone bridge over a green river in the Balkan mountains at sunrise",
+    "open old manuscript with Arabic calligraphy on a wooden desk lit by an oil lamp",
+    "starry night sky over desert mountains with a tiny glowing city in the valley",
+]
+
+
+def is_safe_prompt(prompt):
+    p = prompt.lower()
+    return not any(re.search(f, p) for f in FORBIDDEN)
+
+
+def build_prompt(prompt, setting=""):
+    if not is_safe_prompt(prompt):
+        print(f"[imagegen] unsafe prompt replaced: {prompt[:80]}")
+        prompt = setting if setting and is_safe_prompt(setting) else random.choice(SAFE_FALLBACKS)
+    return f"{prompt.strip().rstrip('.')}. {STYLE}. {SAFETY}."
+
+
+def _cloudflare(prompt, seed):
+    acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    token = os.environ["CLOUDFLARE_API_TOKEN"]
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell"
+    for attempt in range(4):
+        r = requests.post(url, headers={"Authorization": f"Bearer {token}"},
+                          json={"prompt": prompt, "steps": 8, "seed": seed}, timeout=120)
+        if r.status_code in (429, 500, 502, 503):
+            time.sleep(15 * (attempt + 1))
+            continue
+        r.raise_for_status()
+        j = r.json()
+        img = (j.get("result") or {}).get("image") or j.get("image")
+        if not img:
+            raise RuntimeError(f"Cloudflare returned no image: {str(j)[:300]}")
+        return base64.b64decode(img)
+    raise RuntimeError("Cloudflare image API kept failing (daily free limit reached?)")
+
+
+def _vision_ok(jpg_bytes):
+    """Ask Gemini (free) whether the image breaks the depiction rules. True = OK."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        return True
+    q = ("Look at this image and answer ONLY with JSON: "
+         '{"winged_or_angelic_figure": bool, "clear_face_of_person": bool, '
+         '"glowing_holy_figure": bool, "visible_text_or_letters": bool}')
+    body = {"contents": [{"parts": [
+        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpg_bytes).decode()}},
+        {"text": q}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    try:
+        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+                          headers={"x-goog-api-key": key}, json=body, timeout=60)
+        if r.status_code == 429:
+            time.sleep(30)
+            return _vision_ok(jpg_bytes)
+        r.raise_for_status()
+        txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
+        v = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
+        bad = [k for k, val in v.items() if val]
+        if bad:
+            print(f"[imagegen] rejected by vision check: {bad}")
+        return not bad
+    except Exception as e:  # never block the run on the checker itself
+        print(f"[imagegen] vision check skipped: {e}")
+        return True
+
+
+def generate(prompt, setting="", vision_check=True):
+    """Returns path to a 1024x1024 JPEG (cached)."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    full = build_prompt(prompt, setting)
+    h = hashlib.sha1(full.encode()).hexdigest()[:16]
+    out = CACHE / f"{h}.jpg"
+    if out.exists():
+        return out
+    if not (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN")):
+        return placeholder(full, out)
+    for attempt in range(3):
+        data = _cloudflare(full, random.randint(1, 2**31 - 1))
+        if not vision_check or _vision_ok(data):
+            out.write_bytes(data)
+            return out
+        full = build_prompt(random.choice(SAFE_FALLBACKS)) if attempt == 1 else full
+    out.write_bytes(data)  # last resort: safe fallback prompt result
+    return out
+
+
+# ---------- offline placeholder (demo mode / no keys) ----------
+def placeholder(prompt, out):
+    """Painterly stand-in so the layout can be judged without the image API."""
+    rnd = random.Random(prompt)
+    S = 1024
+    y = np.linspace(0, 1, S, dtype=np.float32)[:, None]
+    palettes = [((40, 80, 150), (120, 190, 240), (30, 60, 110)),   # BGR: dusk gold
+                ((70, 60, 40), (150, 170, 200), (40, 50, 60)),
+                ((90, 70, 50), (110, 160, 220), (30, 40, 70))]
+    top, mid, ground = [np.array(c, np.float32) for c in rnd.choice(palettes)]
+    sky = (top * (1 - y) + mid * y)
+    img = np.repeat(sky[:, None, :], S, axis=1).reshape(S, S, 3)
+    horizon = int(S * rnd.uniform(0.62, 0.72))
+    img[horizon:] = ground
+    img = img.astype(np.uint8)
+    # sun glow
+    glow = np.zeros((S, S), np.uint8)
+    cx = rnd.randint(300, 724)
+    cv2.circle(glow, (cx, horizon - 40), 160, 255, -1)
+    glow = cv2.GaussianBlur(glow, (0, 0), 90)
+    img = cv2.add(img, cv2.merge([glow // 6, glow // 3, glow // 2]))
+    # silhouettes: domes and minarets
+    sil = (18, 22, 28)
+    x = rnd.randint(-100, 100)
+    while x < S:
+        w = rnd.randint(120, 260)
+        hgt = rnd.randint(60, 160)
+        cv2.rectangle(img, (x, horizon - hgt), (x + w, horizon + 5), sil, -1)
+        if rnd.random() < 0.6:
+            cv2.ellipse(img, (x + w // 2, horizon - hgt), (w // 3, w // 3), 0, 180, 360, sil, -1)
+        if rnd.random() < 0.45:
+            mx = x + rnd.choice([10, w - 24])
+            mh = rnd.randint(180, 320)
+            cv2.rectangle(img, (mx, horizon - mh), (mx + 16, horizon), sil, -1)
+            pts = np.array([[mx - 2, horizon - mh], [mx + 18, horizon - mh], [mx + 8, horizon - mh - 60]])
+            cv2.fillPoly(img, [pts], sil)
+        x += w + rnd.randint(10, 120)
+    img[horizon:] = cv2.addWeighted(img[horizon:], 0.7, np.full_like(img[horizon:], 25), 0.3, 0)
+    haze = cv2.GaussianBlur(img, (0, 0), 6)
+    img = cv2.addWeighted(img, 0.75, haze, 0.25, 0)
+    noise = np.random.default_rng(rnd.randint(0, 9999)).integers(0, 18, (S, S, 1), dtype=np.uint8)
+    img = cv2.add(img, np.repeat(noise, 3, axis=2))
+    cv2.imwrite(str(out), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    return out

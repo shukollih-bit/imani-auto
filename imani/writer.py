@@ -1,0 +1,177 @@
+"""Write Albanian scripts + YouTube metadata with Gemini (free tier) or Claude.
+
+Safety design for religious content:
+  * Quran text is NEVER written by the model. It receives the verbatim
+    Sherif Ahmeti translation and only writes the hook / reflection / outro.
+  * The model is told not to quote hadiths or name scholars (no verified
+    source is wired in), and the output is checked for that before use.
+"""
+import json
+import os
+import re
+import time
+
+import requests
+
+API_URL = "https://api.anthropic.com/v1/messages"
+
+SYSTEM = """Ti je shkrimtar për kanalin shqip në YouTube "Imani: Dialogje Islame".
+Audienca: muslimanë shqiptarë në Kosovë, Shqipëri, Maqedoni të Veriut, Mal të Zi dhe diasporë.
+Stili: i ngrohtë, i thjeshtë, frymëzues, me respekt, gjuhë standarde shqipe, fjali të shkurtra që lexohen mirë me zë.
+
+RREGULLA TË DETYRUESHME:
+1. MOS shkruaj, mos parafrazo dhe mos citoni ajete të Kuranit. Ajetet futen automatikisht nga sistemi. Ti vetëm reflekton mbi kuptimin e tyre.
+2. MOS citoni hadithe, mos thuaj "Pejgamberi a.s. ka thënë", mos përmend libra hadithi apo dijetarë me emër. Mos shpik asnjë burim.
+3. Mos jep fetva apo vendime fikhu. Mos fol për politikë, sekte apo grupe të tjera.
+4. Shkruaj vetëm në shqip. Numrat shkruaji me fjalë.
+5. Përgjigju VETËM me JSON të vlefshëm, pa tekst tjetër.
+RREGULLA SEO PËR YOUTUBE:
+- "seo_keyword": fraza kryesore që njerëzit kërkojnë në YouTube në shqip (p.sh. "durimi në islam", "ajete për prindërit").
+- "title": fillo me fjalën kyçe, pastaj një pjesë emocionale/kurioziteti; 45-60 karaktere; pa SHKRONJA TË MËDHA të tëra; pa premtime të rreme.
+- "description": fjalia e parë përmban fjalën kyçe dhe tërheq leximin (shfaqet në kërkim).
+- "tags": 10-15 fraza që njerëzit kërkojnë: të gjera (islam, kurani shqip) dhe specifike për temën.
+- "hashtags": 3 fjalë pa #, të lidhura me temën (p.sh. "durimi", "sabri", "namazi").
+- "thumbnail_text": 2-4 fjalë të forta për thumbnail (p.sh. "MOS U DËSHPËRO", "ALLAHU ËSHTË ME TY")."""
+
+FORBIDDEN = [
+    r"\bhadith", r"\bhadis", r"ka thënë", r"thotë pejgamber", r"transmeton", r"buhari",
+    r"tirmidhi", r"ebu davud", r"nesai", r"ibn maxhe", r"\bshejh", r"sahih",
+]
+
+
+def _call_claude(model: str, user_prompt: str, max_tokens=4000) -> str:
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise RuntimeError("ANTHROPIC_API_KEY is not set")
+    body = {
+        "model": model,
+        "max_tokens": max_tokens,
+        "system": SYSTEM,
+        "messages": [{"role": "user", "content": user_prompt}],
+    }
+    headers = {"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"}
+    for attempt in range(4):
+        r = requests.post(API_URL, headers=headers, json=body, timeout=180)
+        if r.status_code in (429, 500, 502, 503, 529):
+            time.sleep(10 * (attempt + 1))
+            continue
+        r.raise_for_status()
+        return "".join(b.get("text", "") for b in r.json()["content"] if b.get("type") == "text")
+    raise RuntimeError("Claude API kept failing")
+
+
+def _call_gemini(model: str, user_prompt: str) -> str:
+    """Google Gemini API, free tier (key from aistudio.google.com)."""
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY is not set")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    body = {
+        "system_instruction": {"parts": [{"text": SYSTEM}]},
+        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.8},
+    }
+    for attempt in range(5):
+        r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=180)
+        if r.status_code in (429, 500, 502, 503):  # free tier is ~5-15 requests/minute
+            time.sleep(30 * (attempt + 1))
+            continue
+        r.raise_for_status()
+        cand = r.json()["candidates"][0]
+        return "".join(p.get("text", "") for p in cand["content"]["parts"])
+    raise RuntimeError("Gemini API kept failing")
+
+
+def _call_llm(model: str, user_prompt: str) -> dict:
+    """model looks like 'gemini:gemini-flash-latest' or 'claude:claude-sonnet-5-5'."""
+    provider, _, name = model.partition(":")
+    text = _call_gemini(name, user_prompt) if provider == "gemini" else _call_claude(name, user_prompt)
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise ValueError("Model did not return JSON")
+    return json.loads(m.group(0))
+
+
+def _check(obj) -> list:
+    blob = json.dumps(obj, ensure_ascii=False).lower()
+    return [p for p in FORBIDDEN if re.search(p, blob, re.I)]
+
+
+def _generate(model, prompt, validate):
+    last = None
+    for _ in range(3):
+        out = _call_llm(model, prompt)
+        problems = _check(out) + validate(out)
+        if not problems:
+            return out
+        last = problems
+        prompt += f"\n\nVersioni i mëparshëm u refuzua për këto arsye: {problems}. Shkruaje përsëri duke respektuar rregullat."
+    raise RuntimeError(f"Script failed validation 3 times: {last}")
+
+
+def write_short(model: str, theme: str, verse: dict) -> dict:
+    prompt = f"""Tema: {theme}
+Ajeti (përkthimi i Sherif Ahmetit, {verse['surah_name']} {verse['ayah']}):
+"{verse['albanian']}"
+
+Shkruaj tekstin për një YouTube Short (rreth 45 sekonda me zë). Ajeti do të lexohet nga sistemi pas "hook".
+Kthe JSON:
+{{
+ "hook": "1 fjali tërheqëse, pyetje ose situatë nga jeta e përditshme (max 18 fjalë)",
+ "reflection": "reflektim i shkurtër mbi ajetin, si zbatohet në jetën e sotme (45-65 fjalë)",
+ "seo_keyword": "fraza kryesore e kërkimit",
+ "title": "titull SEO 45-60 karaktere, fillon me fjalën kyçe",
+ "description": "2-3 fjali, e para me fjalën kyçe",
+ "tags": ["10-15 fraza kërkimi"],
+ "hashtags": ["3 fjalë"],
+ "thumbnail_text": "2-4 fjalë",
+ "slug": "titull-i-shkurter-pa-shkronja-speciale"
+}}"""
+
+    def validate(o):
+        errs = []
+        for k in ("hook", "reflection", "title", "description", "tags", "thumbnail_text"):
+            if not o.get(k):
+                errs.append(f"mungon {k}")
+        if len(o.get("reflection", "").split()) > 80:
+            errs.append("reflektimi është shumë i gjatë")
+        return errs
+
+    return _generate(model, prompt, validate)
+
+
+def write_long(model: str, theme: str, verses: list) -> dict:
+    vtxt = "\n".join(
+        f'{i+1}. ({v["surah_name"]} {v["ayah"]}) "{v["albanian"]}"' for i, v in enumerate(verses)
+    )
+    prompt = f"""Tema: {theme}
+Ajetet (përkthimi i Sherif Ahmetit), në këtë rend:
+{vtxt}
+
+Shkruaj tekstin për një video të gjatë YouTube (rreth 6-8 minuta me zë).
+Sistemi lexon çdo ajet para reflektimit përkatës.
+Kthe JSON:
+{{
+ "intro": "hyrje 70-100 fjalë: përshëndetje me Es-selamu alejkum, pse kjo temë ka rëndësi sot",
+ "sections": [ {{"heading": "titull i shkurtër", "reflection": "130-180 fjalë reflektim mbi ajetin përkatës, me shembuj nga jeta"}} ],
+ "outro": "përmbyllje 50-80 fjalë me një lutje të përgjithshme (pa citime) dhe ftesë për të komentuar",
+ "seo_keyword": "fraza kryesore e kërkimit",
+ "title": "titull SEO 45-60 karaktere, fillon me fjalën kyçe",
+ "description": "4-6 fjali, e para me fjalën kyçe",
+ "tags": ["12-15 fraza kërkimi"],
+ "hashtags": ["3 fjalë"],
+ "thumbnail_text": "2-4 fjalë",
+ "slug": "titull-i-shkurter-pa-shkronja-speciale"
+}}
+"sections" duhet të ketë saktësisht {len(verses)} elemente, një për çdo ajet në rend."""
+
+    def validate(o):
+        errs = []
+        if len(o.get("sections", [])) != len(verses):
+            errs.append(f"sections duhet të ketë {len(verses)} elemente")
+        for k in ("intro", "outro", "title", "description", "tags", "thumbnail_text"):
+            if not o.get(k):
+                errs.append(f"mungon {k}")
+        return errs
+
+    return _generate(model, prompt, validate)

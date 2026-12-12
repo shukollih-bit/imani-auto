@@ -1,0 +1,182 @@
+"""End-to-end: plan → script (scenes) → voice per scene → images/maps → frames → video,
+thumbnail and SEO metadata."""
+import datetime as dt
+import json
+import random
+import re
+import shutil
+from pathlib import Path
+
+import cv2
+
+from . import quran, render, ambience, seo, thumbs, captions, imagegen
+from .numbers_sq import speakable, spoken_len
+from .tts import _estimate_words
+from .video import Timeline, ImageScene, encode, XFADE
+from .maps import Basemap, MapScene
+
+ROOT = Path(__file__).resolve().parent.parent
+HISTORY = ROOT / "state" / "history.json"
+VERSE_INTRO = "Allahu i Madhëruar thotë në Kuranin Fisnik:"
+GAP = 0.25
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+
+
+def load_json(p):
+    return json.loads(Path(p).read_text(encoding="utf-8"))
+
+
+def _history():
+    try:
+        h = load_json(HISTORY)
+    except Exception:
+        h = {}
+    h.setdefault("used", [])
+    return h
+
+
+def _save_history(h):
+    HISTORY.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _slug(s):
+    s = s.lower().replace("ë", "e").replace("ç", "c")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:50] or "video"
+
+
+def choose_format(kind, cfg, date):
+    plan = cfg["weekly_plan"][kind]
+    return plan[DAYS[date.weekday()]] if isinstance(plan, dict) else plan
+
+
+def pick_history_topic():
+    topics = load_json(ROOT / "topics_history.json")["topics"]
+    used = [u.get("topic") for u in _history()["used"]]
+    fresh = [t for t in topics if t["id"] not in used]
+    if fresh:
+        return random.choice(fresh)
+    last_use = {t["id"]: max(i for i, u in enumerate(used) if u == t["id"]) for t in topics}
+    return min(topics, key=lambda t: last_use[t["id"]])
+
+
+def pick_reflection():
+    themes = load_json(ROOT / "topics.json")["themes"]
+    used = _history()["used"]
+    recent = [u.get("theme") for u in used[-len(themes) + 1:]]
+    theme = random.choice([t for t in themes if t["id"] not in recent] or themes)
+    used_refs = {r for u in used[-200:] for r in u.get("refs", [])}
+    pool = [v for v in theme["verses"] if v not in used_refs] or theme["verses"]
+    return theme, random.choice(pool)
+
+
+def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
+    date = dt.date.today()
+    fmt = fmt or choose_format(kind, cfg, date)
+    W, H = (cfg["short"]["width"], cfg["short"]["height"]) if kind == "short" else (cfg["long"]["width"], cfg["long"]["height"])
+    vertical = H > W
+
+    verses, record = [], {"date": date.isoformat(), "kind": kind, "format": fmt}
+    if fmt == "history":
+        topic = pick_history_topic()
+        print(f"[{kind}/history] {topic['title']}")
+        script = llm.history(topic, kind)
+        record["topic"] = topic["id"]; theme_name = topic["title"]
+    else:
+        theme, ref = pick_reflection()
+        v = quran.get_verse(ref, cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
+        verses = [v]
+        print(f"[{kind}/reflection] {theme['name']} {ref}")
+        script = llm.reflection(theme["name"], v, kind)
+        record.update(theme=theme["id"], refs=[ref]); theme_name = theme["name"]
+
+    out_dir = Path(out_root) / f"{date.isoformat()}_{kind}_{_slug(script.get('slug') or script['title'])}"
+    work = out_dir / "_work"
+    work.mkdir(parents=True, exist_ok=True)
+
+    # 1. voice, scene by scene (scene length = its narration)
+    scenes, t, mp3s = [], 0.0, []
+    for i, sc in enumerate(script["scenes"]):
+        vis = sc.get("visual", {}) or {}
+        text = sc.get("narration", "").strip()
+        if vis.get("type") == "verse" and verses:
+            v = verses[0]
+            text = f"{VERSE_INTRO} {v['albanian']} {quran.citation(v)}."
+        mp3 = work / f"s{i:03d}.mp3"
+        _, dur = speak_fn(speakable(text), cfg["voice"], cfg["voice_rate"], mp3)
+        words = _estimate_words(text, dur, weigh=spoken_len)  # captions keep digits ("1461")
+        scenes.append({**sc, "visual": vis, "start": t, "end": t + dur,
+                       "words": [{**w, "start": w["start"] + t, "end": w["end"] + t} for w in words],
+                       "verse": verses[0] if vis.get("type") == "verse" and verses else None,
+                       "year": vis.get("year") if vis.get("type") == "map" else None})
+        mp3s.append(mp3)
+        t += dur + GAP
+    total = t - GAP + 1.4
+    audio = work / "voice.mp3"
+    render.concat_audio(mp3s, GAP, audio)
+    if kind == "short" and total > cfg["short"]["max_seconds"] + 1.4:
+        print(f"[short] warning: {total:.0f}s – longer than a classic Short")
+
+    # 2. images (API) before rendering
+    for sc in scenes:
+        v = sc["visual"]
+        if v.get("type") in ("image", "verse"):
+            sc["image"] = imagegen.generate(v.get("prompt") or v.get("setting") or "", v.get("setting", ""),
+                                            vision_check=cfg.get("image_vision_check", True))
+    base = Basemap() if any(sc["visual"].get("type") == "map" for sc in scenes) else None
+
+    # 3. timeline: each visual starts slightly before its narration and crossfades into the next
+    motions = ["in", "left", "out", "right"]
+    items = []
+    for i, sc in enumerate(scenes):
+        vstart = 0.0 if i == 0 else sc["start"] - 0.15
+        items.append({"vstart": vstart, "sc": sc})
+    for i, it in enumerate(items):
+        it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
+        sc = it["sc"]
+        v = sc["visual"]
+        if v.get("type") == "map" and base is not None:
+            it["make"] = (lambda spec: lambda d: MapScene(base, spec, W, H, d))(v)
+        else:
+            mo = v.get("motion") if v.get("motion") in motions else motions[i % 4]
+            if vertical and mo in ("in", "out"):
+                mo = "left" if i % 2 else "right"   # square image on a tall screen: pan across it
+            dim = 0.38 if v.get("type") == "verse" else 0.0
+            it["make"] = (lambda p, m, dm: lambda d: ImageScene(p, W, H, d, m, dm))(sc.get("image"), mo, dim)
+
+    # 4. subtitles, sound, render
+    ass = work / "subs.ass"
+    cap_scenes = [{**sc, "headline": sc.get("headline") if i == 0 else None} for i, sc in enumerate(scenes)]
+    captions.build(ass, W, H, cap_scenes, cfg["fonts"], cfg["channel_name"], total)
+    amb = ambience.make_ambience(cfg.get("ambience", "random"), total + 2, work / "ambience.mp3")
+    video = out_dir / "video.mp4"
+    encode(Timeline(W, H, items, total), audio, ass, video, amb, cfg.get("ambience_volume", 0.25), ROOT / "fonts")
+
+    # 5. thumbnail: first cinematic image (or the first map)
+    first_img = next((sc["image"] for sc in scenes if sc.get("image")), None)
+    if first_img is None and base is not None:
+        m = MapScene(base, scenes[0]["visual"], 1280 if not vertical else 1080, 720 if not vertical else 1920, 3)
+        first_img = work / "map_thumb.jpg"
+        cv2.imwrite(str(first_img), m.frame(3))
+    thumbs.make_thumbnail(first_img, out_dir / "thumbnail.jpg", script.get("thumbnail_text") or theme_name,
+                          cfg["fonts"], vertical)
+
+    # 6. SEO metadata
+    chapters = None
+    if kind == "long":
+        chapters = [(0, scenes[0].get("chapter") or "Hyrje")]
+        chapters += [(sc["start"], sc["chapter"]) for sc in scenes[1:] if sc.get("chapter")]
+        if len(chapters) < 3:
+            chapters = None
+    uses_maps = base is not None and not base.synthetic
+    meta = seo.build(kind, script, verses, cfg, chapters,
+                     extra_credit="Hartat: NASA Blue Marble, Natural Earth." if uses_maps else "")
+    meta.update({"kind": kind, "format": fmt, "theme": theme_name, "duration_sec": round(total, 1),
+                 "categoryId": cfg.get("youtube", {}).get("category_id", "27")})
+    (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    if not demo:
+        h = _history(); h["used"].append(record); _save_history(h)
+    shutil.rmtree(work, ignore_errors=True)
+    print(f"[{kind}] done → {video} ({total:.1f}s)")
+    return out_dir

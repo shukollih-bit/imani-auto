@@ -3,7 +3,7 @@
 Depiction guardrails (never show prophets, Sahaba, angels or God):
   1. the prompt is checked for forbidden subjects and replaced by a safe scene if needed
   2. every prompt gets a style + safety suffix (no faces, figures only distant/from behind)
-  3. optional: Gemini looks at the finished image and rejects winged figures, close-up
+  3. optional: a vision model (Cloudflare LLaVA) looks at the finished image and rejects winged figures, close-up
      faces of religious figures, or text; the image is then regenerated (max 3 tries)
 """
 import base64
@@ -77,30 +77,25 @@ def _cloudflare(prompt, seed):
 
 
 def _vision_ok(jpg_bytes):
-    """Ask Gemini (free) whether the image breaks the depiction rules. True = OK."""
-    key = os.environ.get("GEMINI_API_KEY")
-    if not key:
+    """Ask a Cloudflare vision model whether the image breaks the depiction rules. True = OK."""
+    acct, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+    if not (acct and token):
         return True
-    q = ("Look at this image and answer ONLY with JSON: "
-         '{"winged_or_angelic_figure": bool, "clear_face_of_person": bool, '
-         '"glowing_holy_figure": bool, "visible_text_or_letters": bool}')
-    body = {"contents": [{"parts": [
-        {"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(jpg_bytes).decode()}},
-        {"text": q}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
+    q = ("Look carefully at this image. Does it show ANY of these: a figure with wings or an angel, "
+         "a glowing or haloed holy figure, a clearly visible human face, or written text/letters? "
+         "Answer with exactly one word: YES or NO.")
+    small = cv2.imencode(".jpg", cv2.resize(cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR),
+                                           (512, 512)), [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
     try:
-        r = requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
-                          headers={"x-goog-api-key": key}, json=body, timeout=60)
-        if r.status_code == 429:
-            time.sleep(30)
-            return _vision_ok(jpg_bytes)
+        r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/llava-hf/llava-1.5-7b-hf",
+                          headers={"Authorization": f"Bearer {token}"},
+                          json={"image": list(small), "prompt": q, "max_tokens": 5}, timeout=120)
         r.raise_for_status()
-        txt = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-        v = json.loads(re.search(r"\{.*\}", txt, re.S).group(0))
-        bad = [k for k, val in v.items() if val]
-        if bad:
-            print(f"[imagegen] rejected by vision check: {bad}")
-        return not bad
+        ans = str(r.json().get("result", {}).get("description", "")).strip().lower()
+        if ans.startswith("yes"):
+            print("[imagegen] rejected by vision check")
+            return False
+        return True
     except Exception as e:  # never block the run on the checker itself
         print(f"[imagegen] vision check skipped: {e}")
         return True

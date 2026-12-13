@@ -84,13 +84,54 @@ def _call_gemini(model: str, user_prompt: str) -> str:
     raise RuntimeError("Gemini API kept failing")
 
 
+CF_TEXT_FALLBACKS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
+
+
+def _call_cloudflare(model: str, user_prompt: str) -> str:
+    """Cloudflare Workers AI text model (free daily allowance, same account as the images)."""
+    acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+    token = os.environ["CLOUDFLARE_API_TOKEN"]
+    last = None
+    for name in [model] + [m for m in CF_TEXT_FALLBACKS if m != model]:
+        url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{name}"
+        body = {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt}],
+                "max_tokens": 8192, "temperature": 0.7}
+        for attempt in range(4):
+            r = requests.post(url, headers={"Authorization": f"Bearer {token}"}, json=body, timeout=300)
+            if r.status_code in (429, 500, 502, 503, 504):
+                print(f"[cloudflare-text] {r.status_code}, retrying: {r.text[:200]}")
+                time.sleep(20 * (attempt + 1))
+                continue
+            break
+        if not r.ok:
+            last = f"{name}: {r.status_code} {r.text[:600]}"
+            print(f"[cloudflare-text] model failed, trying next: {last}")
+            continue
+        res = r.json().get("result", {})
+        out = res.get("response")
+        if isinstance(out, dict):           # some models already return parsed JSON
+            return json.dumps(out, ensure_ascii=False)
+        if not out and res.get("choices"):  # OpenAI-style result
+            out = res["choices"][0]["message"]["content"]
+        if out:
+            return re.sub(r"<think>.*?</think>", "", out, flags=re.S)
+        last = f"{name}: empty response {str(res)[:300]}"
+    raise RuntimeError(f"Cloudflare text models failed: {last}")
+
+
 def _call_llm(model: str, user_prompt: str) -> dict:
-    """model looks like 'gemini:gemini-flash-latest' or 'claude:claude-sonnet-5-5'."""
+    """model: 'cloudflare:@cf/...', 'gemini:<name>' or 'claude:<name>'."""
     provider, _, name = model.partition(":")
-    text = _call_gemini(name, user_prompt) if provider == "gemini" else _call_claude(name, user_prompt)
+    if provider == "cloudflare":
+        text = _call_cloudflare(name, user_prompt)
+    elif provider == "gemini":
+        text = _call_gemini(name, user_prompt)
+    else:
+        text = _call_claude(name, user_prompt)
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
-        raise ValueError("Model did not return JSON")
+        raise ValueError(f"Model did not return JSON: {text[:300]}")
     return json.loads(m.group(0))
 
 

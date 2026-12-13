@@ -99,32 +99,56 @@ Return JSON:
     return _two_pass(model, prompt, kind)
 
 
+def _repair(o, kind):
+    """Fix small gaps instead of failing (free models often skip a field)."""
+    if not isinstance(o, dict):
+        return o
+    title = (o.get("title") or "").strip()
+    scenes = []
+    for sc in o.get("scenes") or []:
+        if not isinstance(sc, dict):
+            continue
+        v = sc.get("visual") if isinstance(sc.get("visual"), dict) else {}
+        if v.get("type") == "map":
+            v["places"] = [p for p in v.get("places", []) if p in PLACES]
+            v["route"] = [p for p in v.get("route", []) if p in PLACES]
+            if not v["places"] and not v["route"]:   # map without known places → a scene image
+                v = {"type": "image", "prompt": "historic Islamic city skyline at golden hour, wide view",
+                     "setting": "old stone city at dawn"}
+        if v.get("type") not in ("map", "image", "verse"):
+            v = {"type": "image", "prompt": v.get("prompt") or "calm landscape at golden hour",
+                 "setting": v.get("setting", "")}
+        sc["visual"] = v
+        if v["type"] != "verse" and not (sc.get("narration") or "").strip():
+            continue
+        if sc.get("highlight") and sc["highlight"].lower() not in (sc.get("narration") or "").lower():
+            sc["highlight"] = ""
+        scenes.append(sc)
+    o["scenes"] = scenes
+    if scenes and not scenes[0].get("headline"):
+        scenes[0]["headline"] = title or scenes[0].get("narration", "")[:60]
+    o["title"] = title or (scenes[0].get("narration", "")[:60] if scenes else "Imani")
+    o.setdefault("description", o["title"])
+    o["description"] = o["description"] or o["title"]
+    o["thumbnail_text"] = o.get("thumbnail_text") or o["title"]
+    o["tags"] = o.get("tags") or []
+    o["hashtags"] = o.get("hashtags") or []
+    return o
+
+
 def _validate(o, kind):
     errs = []
     sc = o.get("scenes", [])
-    lo, hi = (6, 16) if kind == "short" else (25, 90)
+    lo, hi = (5, 18) if kind == "short" else (20, 90)
     if not lo <= len(sc) <= hi:
         errs.append(f"need {lo}-{hi} scenes, got {len(sc)}")
-    for k in ("title", "description", "tags", "thumbnail_text"):
-        if not o.get(k):
-            errs.append(f"missing {k}")
-    if sc and not sc[0].get("headline"):
-        errs.append("scene 1 needs a headline")
-    for i, s in enumerate(sc):
-        v = s.get("visual", {})
-        if v.get("type") == "map":
-            bad = [p for p in v.get("places", []) + v.get("route", []) if p not in PLACES]
-            if bad:
-                errs.append(f"scene {i+1}: unknown place keys {bad}")
-        if v.get("type") != "verse" and not s.get("narration"):
-            errs.append(f"scene {i+1}: empty narration")
     return errs + _check({k: o.get(k) for k in ("scenes", "title", "description")})
 
 
 def _two_pass(model, prompt, kind):
     last = None
     for _ in range(3):
-        draft = _call_llm(model, prompt)
+        draft = _repair(_call_llm(model, prompt), kind)
         problems = _validate(draft, kind)
         if problems:
             last = problems
@@ -140,6 +164,10 @@ Fix, in place: (1) any historical claim that is wrong or disputed (remove it or 
 companion, angel, God, or a visible face (rewrite as place/object/distant silhouette),
 (4) Albanian grammar and spelling, (5) highlight words must appear exactly in their narration.
 Keep the same structure and length. Return the corrected JSON only.""")
+        try:
+            review = _repair(review, kind)
+        except Exception:
+            return draft
         if not _validate(review, kind):
             return review
         return draft

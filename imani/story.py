@@ -76,7 +76,29 @@ Allowed country names for map highlight: {COUNTRIES}
 Return JSON:
 {{"scenes": [...],
 {META}}}"""
-    return _two_pass(model, prompt, kind)
+    script = _two_pass(model, prompt, kind)
+    return _ensure_maps(script, topic, kind)
+
+
+def _ensure_maps(script, topic, kind):
+    """History videos must show where things happened: add maps if the AI left them out."""
+    scenes = script.get("scenes", [])
+    places = [p for p in topic.get("places", []) if p in PLACES]
+    if not places or len(scenes) < 3:
+        return script
+    want = 1 if kind == "short" else max(3, len(scenes) // 8)
+    have = sum(1 for sc in scenes if sc.get("visual", {}).get("type") == "map")
+    slots = [i for i in range(1, len(scenes) - 1) if scenes[i].get("visual", {}).get("type") != "map"]
+    step = max(1, len(slots) // max(1, want - have)) if want > have else 0
+    for n, i in enumerate(slots[::step] if step else []):
+        if have >= want:
+            break
+        chosen = places if len(places) <= 3 else places[n % len(places):][:3] or places[:3]
+        scenes[i]["visual"] = {"type": "map", "places": chosen,
+                               "route": chosen if len(chosen) >= 2 and n == 0 else [],
+                               "zoom": "close" if len(chosen) == 1 else "region"}
+        have += 1
+    return script
 
 
 def write_reflection(model, theme, verse, kind="short"):

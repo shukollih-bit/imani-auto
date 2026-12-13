@@ -61,9 +61,9 @@ def _cloudflare(prompt, seed):
     acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token = os.environ["CLOUDFLARE_API_TOKEN"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-    bodies = [{"prompt": prompt[:2000], "steps": 8, "seed": seed},   # full request
-              {"prompt": prompt[:2000], "steps": 4},                 # simpler
-              {"prompt": prompt[:1000]}]                             # simplest
+    bodies = [{"prompt": prompt[:2000], "steps": 8},   # best quality the free model allows
+              {"prompt": prompt[:2000], "steps": 4},
+              {"prompt": prompt[:1000]}]
     last = None
     for body in bodies:
         for attempt in range(3):
@@ -87,6 +87,9 @@ def _cloudflare(prompt, seed):
     raise RuntimeError(f"Cloudflare image API failed: {last}")
 
 
+VISION_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-3-12b-it"]
+
+
 def _vision_ok(jpg_bytes):
     """Ask a Cloudflare vision model whether the image breaks the depiction rules. True = OK."""
     acct, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
@@ -95,21 +98,30 @@ def _vision_ok(jpg_bytes):
     q = ("Look carefully at this image. Does it show ANY of these: a figure with wings or an angel, "
          "a glowing or haloed holy figure, a clearly visible human face, or written text/letters? "
          "Answer with exactly one word: YES or NO.")
-    small = cv2.imencode(".jpg", cv2.resize(cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR),
-                                           (512, 512)), [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
-    try:
-        r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/llava-hf/llava-1.5-7b-hf",
-                          headers={"Authorization": f"Bearer {token}"},
-                          json={"image": list(small), "prompt": q, "max_tokens": 5}, timeout=120)
-        r.raise_for_status()
-        ans = str(r.json().get("result", {}).get("description", "")).strip().lower()
-        if ans.startswith("yes"):
-            print("[imagegen] rejected by vision check")
-            return False
-        return True
-    except Exception as e:  # never block the run on the checker itself
-        print(f"[imagegen] vision check skipped: {e}")
-        return True
+    img = cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR)
+    small = cv2.imencode(".jpg", cv2.resize(img, (512, 512)), [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
+    data_uri = "data:image/jpeg;base64," + base64.b64encode(small).decode()
+    body = {"messages": [{"role": "user", "content": [
+        {"type": "text", "text": q}, {"type": "image_url", "image_url": {"url": data_uri}}]}],
+        "max_tokens": 5}
+    for model in VISION_MODELS:
+        try:
+            r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
+                              headers={"Authorization": f"Bearer {token}"}, json=body, timeout=120)
+            if not r.ok:
+                print(f"[imagegen] vision model {model} unavailable ({r.status_code}); trying next")
+                continue
+            res = r.json().get("result", {})
+            ans = res.get("response") or (res.get("choices") or [{}])[0].get("message", {}).get("content", "")
+            ans = str(ans).strip().lower()
+            if ans.startswith("yes"):
+                print("[imagegen] rejected by vision check")
+                return False
+            return True
+        except Exception as e:
+            print(f"[imagegen] vision check error with {model}: {e}")
+    print("[imagegen] vision check skipped (no vision model available)")
+    return True
 
 
 def generate(prompt, setting="", vision_check=True):

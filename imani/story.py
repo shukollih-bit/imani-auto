@@ -147,14 +147,20 @@ def _validate(o, kind):
 
 def _two_pass(model, prompt, kind):
     last = None
-    for _ in range(3):
-        draft = _repair(_call_llm(model, prompt), kind)
+    for _ in range(4):
+        try:
+            draft = _repair(_call_llm(model, prompt), kind)
+        except (ValueError, json.JSONDecodeError) as e:   # broken JSON from the model → ask again
+            last = f"invalid JSON: {e}"
+            print(f"[story] draft unusable ({last}), retrying")
+            continue
         problems = _validate(draft, kind)
         if problems:
             last = problems
             prompt += f"\n\nYour previous answer was rejected: {problems}. Fix these."
             continue
-        review = _call_llm(model, f"""{RULES}
+        try:
+            review = _call_llm(model, f"""{RULES}
 
 You are the fact-checker and editor. Review this script JSON:
 {json.dumps(draft, ensure_ascii=False)}
@@ -164,9 +170,9 @@ Fix, in place: (1) any historical claim that is wrong or disputed (remove it or 
 companion, angel, God, or a visible face (rewrite as place/object/distant silhouette),
 (4) Albanian grammar and spelling, (5) highlight words must appear exactly in their narration.
 Keep the same structure and length. Return the corrected JSON only.""")
-        try:
             review = _repair(review, kind)
-        except Exception:
+        except Exception as e:   # review failed → keep the approved draft
+            print(f"[story] review pass skipped ({e}); using the checked draft")
             return draft
         if not _validate(review, kind):
             return review

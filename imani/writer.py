@@ -132,7 +132,14 @@ def _call_llm(model: str, user_prompt: str) -> dict:
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise ValueError(f"Model did not return JSON: {text[:300]}")
-    return json.loads(m.group(0))
+    raw = m.group(0)
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        fixed = re.sub(r",\s*([}\]])", r"\1", raw)           # trailing commas
+        fixed = re.sub(r"}\s*{", "},{", fixed)                  # missing comma between objects
+        fixed = re.sub(r"\"\s*\n\s*\"", "\",\n\"", fixed)  # missing comma between fields on new lines
+        return json.loads(fixed)
 
 
 def _check(obj) -> list:

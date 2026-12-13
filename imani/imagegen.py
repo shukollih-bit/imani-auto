@@ -61,19 +61,30 @@ def _cloudflare(prompt, seed):
     acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token = os.environ["CLOUDFLARE_API_TOKEN"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-    for attempt in range(4):
-        r = requests.post(url, headers={"Authorization": f"Bearer {token}"},
-                          json={"prompt": prompt, "steps": 8, "seed": seed}, timeout=120)
-        if r.status_code in (429, 500, 502, 503):
-            time.sleep(15 * (attempt + 1))
-            continue
-        r.raise_for_status()
-        j = r.json()
-        img = (j.get("result") or {}).get("image") or j.get("image")
-        if not img:
-            raise RuntimeError(f"Cloudflare returned no image: {str(j)[:300]}")
-        return base64.b64decode(img)
-    raise RuntimeError("Cloudflare image API kept failing (daily free limit reached?)")
+    bodies = [{"prompt": prompt[:2000], "steps": 8, "seed": seed},   # full request
+              {"prompt": prompt[:2000], "steps": 4},                 # simpler
+              {"prompt": prompt[:1000]}]                             # simplest
+    last = None
+    for body in bodies:
+        for attempt in range(3):
+            r = requests.post(url, headers={"Authorization": f"Bearer {token}"}, json=body, timeout=120)
+            if r.status_code in (429, 500, 502, 503, 504):
+                time.sleep(15 * (attempt + 1))
+                continue
+            break
+        if r.ok:
+            ctype = r.headers.get("content-type", "")
+            if ctype.startswith("image/"):          # some versions return raw image bytes
+                return r.content
+            j = r.json()
+            img = (j.get("result") or {}).get("image") or j.get("image")
+            if img:
+                return base64.b64decode(img)
+            last = f"no image in response: {str(j)[:300]}"
+        else:
+            last = f"{r.status_code} {r.text[:500]}"
+        print(f"[imagegen] Cloudflare refused request ({last}); trying a simpler one")
+    raise RuntimeError(f"Cloudflare image API failed: {last}")
 
 
 def _vision_ok(jpg_bytes):
@@ -112,7 +123,11 @@ def generate(prompt, setting="", vision_check=True):
     if not (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN")):
         return placeholder(full, out)
     for attempt in range(3):
-        data = _cloudflare(full, random.randint(1, 2**31 - 1))
+        try:
+            data = _cloudflare(full, random.randint(1, 2**31 - 1))
+        except Exception as e:   # never lose the whole video over one picture
+            print(f"[imagegen] image failed, using backup picture: {e}")
+            return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
         if not vision_check or _vision_ok(data):
             out.write_bytes(data)
             return out

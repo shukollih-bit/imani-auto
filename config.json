@@ -1,6 +1,6 @@
 {
   "channel_name": "Imani: Dialogje Islame",
-  "script_model": "cloudflare:@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+  "script_model": "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
   "_script_model_options": "cloudflare:@cf/... (free, same account as images) | gemini:<model> (needs Google billing for some accounts) | claude:claude-sonnet-5-5 (paid)",
   "quran_edition_arabic": "quran-uthmani",
   "quran_edition_albanian": "sq.ahmeti",

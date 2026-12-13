@@ -74,9 +74,11 @@ def _call_gemini(model: str, user_prompt: str) -> str:
     for attempt in range(5):
         r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=180)
         if r.status_code in (429, 500, 502, 503):  # free tier is ~5-15 requests/minute
+            print(f"[gemini] {r.status_code}, retrying: {r.text[:300]}")
             time.sleep(30 * (attempt + 1))
             continue
-        r.raise_for_status()
+        if not r.ok:  # show Google's reason (never the key)
+            raise RuntimeError(f"Gemini API error {r.status_code} for model '{model}': {r.text[:1500]}")
         cand = r.json()["candidates"][0]
         return "".join(p.get("text", "") for p in cand["content"]["parts"])
     raise RuntimeError("Gemini API kept failing")

@@ -29,39 +29,101 @@ LAT0, LAT1 = 72.0, -20.0
 GOLD = (103, 184, 224)     # BGR of #E0B867
 
 
-def _download(url, dest):
+def _download(url, dest, tries=3):
+    import time
     dest.parent.mkdir(parents=True, exist_ok=True)
-    print(f"[maps] downloading {url}")
-    with requests.get(url, stream=True, timeout=600) as r:
-        r.raise_for_status()
-        tmp = dest.with_suffix(".part")
-        with open(tmp, "wb") as f:
-            for chunk in r.iter_content(1 << 20):
-                f.write(chunk)
-        tmp.rename(dest)
+    last = None
+    for attempt in range(tries):
+        print(f"[maps] downloading {url} (try {attempt + 1})")
+        try:
+            with requests.get(url, stream=True, timeout=(30, 300)) as r:
+                r.raise_for_status()
+                tmp = dest.with_suffix(".part")
+                with open(tmp, "wb") as f:
+                    for chunk in r.iter_content(1 << 20):
+                        f.write(chunk)
+                tmp.rename(dest)
+                return
+        except Exception as e:
+            last = e
+            time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"download failed: {last}")
 
 
-def build_basemap():
-    """Stitch NASA tiles into one graded basemap (done once, cached)."""
+NE_RASTERS = [  # public-domain Natural Earth shaded relief, used if NASA does not answer
+    "https://naturalearth.s3.amazonaws.com/10m_raster/NE1_HR_LC_SR_W.zip",
+    "https://naciscdn.org/naturalearth/10m/raster/NE1_HR_LC_SR_W.zip",
+    "https://naturalearth.s3.amazonaws.com/50m_raster/NE1_50M_SR_W.zip",
+    "https://naciscdn.org/naturalearth/50m/raster/NE1_50M_SR_W.zip",
+]
+
+
+def _save_basemap(img, ppd):
     out = DATA / "basemap.jpg"
-    if out.exists():
-        return out
+    cv2.imwrite(str(out), grade(img), [cv2.IMWRITE_JPEG_QUALITY, 90])
+    (DATA / "basemap.json").write_text(json.dumps({"ppd": ppd}))
+    return out
+
+
+def _from_nasa():
     parts = []
     for tile, lon_a in (("B1", -90), ("C1", 0), ("D1", 90)):
         src = DATA / f"bm_{tile}.jpg"
         if not src.exists():
             _download(BM_URL.format(tile=tile), src)
         im = cv2.imread(str(src), cv2.IMREAD_REDUCED_COLOR_2)  # 10800x10800, 120 px/deg
+        if im is None:
+            raise RuntimeError(f"could not read {src}")
         x0 = int(max(0, (LON0 - lon_a)) * PPD)
         x1 = int(min(90, (LON1 - lon_a)) * PPD)
         if x1 > x0:
             parts.append(im[int((90 - LAT0) * PPD):int((90 - LAT1) * PPD), x0:x1])
         del im
-    base = np.hstack(parts)
-    cv2.imwrite(str(out), grade(base), [cv2.IMWRITE_JPEG_QUALITY, 90])
-    for tile in ("B1", "C1", "D1"):          # raw tiles no longer needed
+    out = _save_basemap(np.hstack(parts), PPD)
+    for tile in ("B1", "C1", "D1"):
         (DATA / f"bm_{tile}.jpg").unlink(missing_ok=True)
     return out
+
+
+def _from_natural_earth():
+    import zipfile
+    last = None
+    for url in NE_RASTERS:
+        z = DATA / url.rsplit("/", 1)[1]
+        try:
+            if not z.exists():
+                _download(url, z)
+            with zipfile.ZipFile(z) as zf:
+                tif = next(n for n in zf.namelist() if n.lower().endswith((".tif", ".tiff")))
+                zf.extract(tif, DATA)
+            world = cv2.imread(str(DATA / tif), cv2.IMREAD_COLOR)
+            if world is None:
+                raise RuntimeError("could not read raster")
+            ppd = world.shape[1] / 360.0
+            crop = world[int((90 - LAT0) * ppd):int((90 - LAT1) * ppd),
+                         int((LON0 + 180) * ppd):int((LON1 + 180) * ppd)]
+            out = _save_basemap(crop, ppd)
+            (DATA / tif).unlink(missing_ok=True)
+            z.unlink(missing_ok=True)
+            print(f"[maps] using Natural Earth relief ({ppd:.0f} px/degree)")
+            return out
+        except Exception as e:
+            last = e
+            print(f"[maps] {url} failed: {e}")
+            z.unlink(missing_ok=True)
+    raise RuntimeError(f"no map source reachable: {last}")
+
+
+def build_basemap():
+    """Make the graded basemap once (cached): NASA Blue Marble, else Natural Earth."""
+    out = DATA / "basemap.jpg"
+    if out.exists():
+        return out
+    try:
+        return _from_nasa()
+    except Exception as e:
+        print(f"[maps] NASA not reachable ({e}); trying Natural Earth")
+        return _from_natural_earth()
 
 
 def grade(img):
@@ -115,7 +177,14 @@ class Basemap:
 
     @property
     def scale(self):
-        return getattr(self, "ppd", PPD)
+        if hasattr(self, "ppd"):
+            return self.ppd
+        meta = DATA / "basemap.json"
+        try:
+            self.ppd = json.loads(meta.read_text())["ppd"]
+        except Exception:
+            self.ppd = PPD
+        return self.ppd
 
     def _countries(self):
         path = DATA / "countries.geojson"

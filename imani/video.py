@@ -64,8 +64,6 @@ class Timeline:
     def __init__(self, W, H, scenes, total):
         self.W, self.H, self.items, self.total = W, H, scenes, total
         self.live = {}
-        rng = np.random.default_rng(3)
-        self.grain = [rng.integers(0, 14, (H, W, 1), dtype=np.uint8).repeat(3, axis=2) for _ in range(6)]
 
     def _get(self, i):
         if i not in self.live:
@@ -89,7 +87,6 @@ class Timeline:
                 a = (t - self.items[nxt]["vstart"]) / XFADE
                 g = self._get(nxt).frame(t - self.items[nxt]["vstart"])
                 f = cv2.addWeighted(f, 1 - a, g, a, 0)
-            f = cv2.subtract(cv2.add(f, self.grain[fi % 6]), 7)
             yield f
 
 
@@ -113,7 +110,7 @@ def encode(timeline, audio, ass, out_mp4, ambience=None, ambience_volume=0.25, f
     if ambience:
         cmd += ["-stream_loop", "-1", "-i", str(ambience)]
     cmd += ["-filter_complex", filt, "-map", "[v]", "-map", "[a]", "-t", f"{total:.2f}",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-maxrate", "8M", "-bufsize", "16M",
             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", str(out_mp4)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     try:

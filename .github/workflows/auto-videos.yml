@@ -40,8 +40,12 @@ jobs:
       - name: Install ffmpeg + fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-amiri fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           mkdir -p ~/.local/share/fonts && cp fonts/*.ttf ~/.local/share/fonts/
+          # Arabic font (Amiri, Open Font License); DejaVu is the fallback if the download fails
+          for f in Amiri-Regular Amiri-Bold; do
+            curl -fsSL -o ~/.local/share/fonts/$f.ttf "https://github.com/google/fonts/raw/main/ofl/amiri/$f.ttf" || echo "could not download $f"
+          done
           fc-cache -f
 
       - name: Restore map data + image cache

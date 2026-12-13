@@ -1,7 +1,7 @@
 {
   "channel_name": "Imani: Dialogje Islame",
-  "script_model": "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  "_script_model_options": "cloudflare:@cf/... (free, same account as images) | gemini:<model> (needs Google billing for some accounts) | claude:claude-sonnet-5-5 (paid)",
+  "script_model": "github:openai/gpt-4.1",
+  "_script_model_options": "github:openai/gpt-4.1 (free via GitHub Models, falls back to Cloudflare Llama) | cloudflare:@cf/... (free, shares the image allowance) | gemini:<model> (needs Google billing for some accounts) | claude:claude-sonnet-5-5 (paid)",
   "quran_edition_arabic": "quran-uthmani",
   "quran_edition_albanian": "sq.ahmeti",
   "translation_credit": "Përkthimi i Kuranit: Sherif Ahmeti",

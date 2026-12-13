@@ -87,6 +87,44 @@ def _call_gemini(model: str, user_prompt: str) -> str:
 CF_TEXT_FALLBACKS = ["@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
 
 
+class QuotaExceeded(RuntimeError):
+    """Cloudflare's free daily allowance (10,000 neurons) is used up; it resets at 00:00 UTC."""
+
+
+def is_quota_error(status, text):
+    return status == 429 and ("4006" in text or "daily free allocation" in text)
+
+
+# Free text models, tried in this order after the configured one.
+# github: = GitHub Models, free with the workflow's own GITHUB_TOKEN (no key needed).
+TEXT_CHAIN = ["github:openai/gpt-4.1", "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+              "github:openai/gpt-4o-mini"]
+
+
+def _call_github(model: str, user_prompt: str) -> str:
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        raise RuntimeError("GITHUB_TOKEN is not set")
+    body = {"model": model, "temperature": 0.7, "max_tokens": 4000,
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt}]}
+    for attempt in range(3):
+        r = requests.post("https://models.github.ai/inference/chat/completions", json=body, timeout=300,
+                          headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
+                                   "X-GitHub-Api-Version": "2022-11-28"})
+        if r.status_code in (500, 502, 503, 504) or (r.status_code == 429 and attempt < 2
+                                                     and "day" not in r.text.lower()):
+            print(f"[github-models] {r.status_code}, retrying: {r.text[:200]}")
+            time.sleep(40 * (attempt + 1))
+            continue
+        if not r.ok:
+            raise RuntimeError(f"GitHub Models {model}: {r.status_code} {r.text[:400]}")
+        ch = r.json()["choices"][0]
+        if ch.get("finish_reason") == "length":
+            raise RuntimeError(f"GitHub Models {model}: answer too long for the free limit")
+        return ch["message"]["content"]
+    raise RuntimeError(f"GitHub Models {model} kept failing")
+
+
 def _call_cloudflare(model: str, user_prompt: str) -> str:
     """Cloudflare Workers AI text model (free daily allowance, same account as the images)."""
     acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
@@ -98,6 +136,8 @@ def _call_cloudflare(model: str, user_prompt: str) -> str:
                 "max_tokens": 8192, "temperature": 0.7}
         for attempt in range(4):
             r = requests.post(url, headers={"Authorization": f"Bearer {token}"}, json=body, timeout=300)
+            if is_quota_error(r.status_code, r.text):
+                raise QuotaExceeded("Cloudflare daily free allowance used up (resets 00:00 UTC)")
             if r.status_code in (429, 500, 502, 503, 504):
                 print(f"[cloudflare-text] {r.status_code}, retrying: {r.text[:200]}")
                 time.sleep(20 * (attempt + 1))
@@ -120,9 +160,23 @@ def _call_cloudflare(model: str, user_prompt: str) -> str:
 
 
 def _call_llm(model: str, user_prompt: str) -> dict:
-    """model: 'cloudflare:@cf/...', 'gemini:<name>' or 'claude:<name>'."""
+    """Try the configured model, then the free fallbacks in TEXT_CHAIN, until one returns valid JSON."""
+    errors = []
+    for m in [model] + [x for x in TEXT_CHAIN if x != model]:
+        try:
+            return _call_one(m, user_prompt)
+        except Exception as e:
+            print(f"[llm] {m} failed: {str(e)[:300]}")
+            errors.append(f"{m}: {str(e)[:200]}")
+    raise RuntimeError("All text models failed: " + " | ".join(errors))
+
+
+def _call_one(model: str, user_prompt: str) -> dict:
+    """model: 'github:<name>', 'cloudflare:@cf/...', 'gemini:<name>' or 'claude:<name>'."""
     provider, _, name = model.partition(":")
-    if provider == "cloudflare":
+    if provider == "github":
+        text = _call_github(name, user_prompt)
+    elif provider == "cloudflare":
         text = _call_cloudflare(name, user_prompt)
     elif provider == "gemini":
         text = _call_gemini(name, user_prompt)

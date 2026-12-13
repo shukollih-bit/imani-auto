@@ -122,6 +122,10 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
         if v.get("type") in ("image", "verse"):
             sc["image"] = imagegen.generate(v.get("prompt") or v.get("setting") or "", v.get("setting", ""),
                                             vision_check=cfg.get("image_vision_check", True))
+    n_img = sum(1 for sc in scenes if sc.get("image"))
+    if imagegen.BACKUPS > max(1, n_img // 5):   # don't publish a video full of grey backup pictures
+        raise RuntimeError(f"{imagegen.BACKUPS} of {n_img} pictures failed – not making this video")
+    imagegen.BACKUPS = 0
     base = Basemap() if any(sc["visual"].get("type") == "map" for sc in scenes) else None
 
     # 3. timeline: each visual starts slightly before its narration and crossfades into the next

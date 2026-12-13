@@ -19,6 +19,10 @@ import cv2
 import numpy as np
 import requests
 
+from .writer import QuotaExceeded, is_quota_error
+
+BACKUPS = 0   # pictures replaced by the offline backup in this run
+
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "images"
 
@@ -61,13 +65,14 @@ def _cloudflare(prompt, seed):
     acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token = os.environ["CLOUDFLARE_API_TOKEN"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-    bodies = [{"prompt": prompt[:2000], "steps": 8},   # best quality the free model allows
-              {"prompt": prompt[:2000], "steps": 4},
+    bodies = [{"prompt": prompt[:2000], "steps": 4},   # schnell is made for 4 steps; 8 costs ~2x the free allowance
               {"prompt": prompt[:1000]}]
     last = None
     for body in bodies:
         for attempt in range(3):
             r = requests.post(url, headers={"Authorization": f"Bearer {token}"}, json=body, timeout=120)
+            if is_quota_error(r.status_code, r.text):
+                raise QuotaExceeded("Cloudflare daily free allowance used up (resets 00:00 UTC)")
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(15 * (attempt + 1))
                 continue
@@ -108,6 +113,8 @@ def _vision_ok(jpg_bytes):
         try:
             r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{model}",
                               headers={"Authorization": f"Bearer {token}"}, json=body, timeout=120)
+            if is_quota_error(r.status_code, r.text):
+                raise QuotaExceeded("Cloudflare daily free allowance used up (resets 00:00 UTC)")
             if not r.ok:
                 print(f"[imagegen] vision model {model} unavailable ({r.status_code}); trying next")
                 continue
@@ -118,6 +125,8 @@ def _vision_ok(jpg_bytes):
                 print("[imagegen] rejected by vision check")
                 return False
             return True
+        except QuotaExceeded:
+            raise
         except Exception as e:
             print(f"[imagegen] vision check error with {model}: {e}")
     print("[imagegen] vision check skipped (no vision model available)")
@@ -137,7 +146,11 @@ def generate(prompt, setting="", vision_check=True):
     for attempt in range(3):
         try:
             data = _cloudflare(full, random.randint(1, 2**31 - 1))
+        except QuotaExceeded:
+            raise
         except Exception as e:   # never lose the whole video over one picture
+            global BACKUPS
+            BACKUPS += 1
             print(f"[imagegen] image failed, using backup picture: {e}")
             return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
         if not vision_check or _vision_ok(data):

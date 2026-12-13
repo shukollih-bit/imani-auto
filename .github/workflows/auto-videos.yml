@@ -2,8 +2,10 @@ name: Imani auto videos
 
 on:
   schedule:
-    - cron: "17 5 * * *"   # every day ~06:17 Kosovo/Albania time → makes 1 Short (goes public 18:00)
-    - cron: "23 6 * * 5"   # every Friday (Xhuma) → makes 1 long video (goes public 19:30)
+    - cron: "17 5 * * 0-3,6"   # Sun-Wed + Sat ~06:17 Kosovo/Albania time → 1 Short (public 18:00)
+    - cron: "19 5 * * 4"       # Thursday → 2 Shorts (Thursday 18:00 + Friday 18:00)
+    - cron: "23 6 * * 5"       # Friday (Xhuma) → 1 long video (public 19:30)
+    # Friday has no Short run so the long video gets the whole free Cloudflare allowance (10,000/day).
   workflow_dispatch:
     inputs:
       kind:
@@ -18,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 concurrency:
   group: imani-videos
@@ -66,6 +69,8 @@ jobs:
             echo "count=${{ github.event.inputs.count }}" >> $GITHUB_OUTPUT
           elif [ "${{ github.event.schedule }}" = "23 6 * * 5" ]; then
             echo "kind=long" >> $GITHUB_OUTPUT; echo "count=1" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" = "19 5 * * 4" ]; then
+            echo "kind=short" >> $GITHUB_OUTPUT; echo "count=2" >> $GITHUB_OUTPUT
           else
             echo "kind=short" >> $GITHUB_OUTPUT; echo "count=1" >> $GITHUB_OUTPUT
           fi
@@ -79,6 +84,7 @@ jobs:
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           FMT="${{ github.event.inputs.format }}"
           python run.py ${{ steps.plan.outputs.kind }} --count ${{ steps.plan.outputs.count }} ${FMT:+--format $FMT}

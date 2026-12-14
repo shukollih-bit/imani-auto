@@ -28,6 +28,11 @@ RELIGIOUS RULES (mandatory):
 IMAGE RULES for "prompt" (English, for an AI image model):
 - Show places, architecture, landscapes, objects (manuscripts, lamps, ships, caravans, markets).
 - People ONLY as small distant silhouettes or seen from behind. NEVER faces.
+- RECURRING CHARACTER (the channel's signature): in about 1 of every 3 image scenes show "the traveler":
+  a faceless figure seen from behind or in silhouette, wearing a simple off-white robe and a dark green
+  shawl, often holding a small brass lantern. Describe him with exactly those words every time. Or show
+  only his hands (making dua, holding a tasbih, turning manuscript pages). Never his face.
+- Do not ask for golden hour, sunset or golden light (the system sets the colours).
 - NEVER depict any prophet, companion (sahaba), angel, God, or a "holy light figure". Do not name them.
 - No text in images. Historically plausible (7th-19th century), no modern objects unless the story is modern.
 
@@ -135,10 +140,10 @@ def _repair(o, kind):
             v["places"] = [p for p in v.get("places", []) if p in PLACES]
             v["route"] = [p for p in v.get("route", []) if p in PLACES]
             if not v["places"] and not v["route"]:   # map without known places → a scene image
-                v = {"type": "image", "prompt": "historic Islamic city skyline at golden hour, wide view",
+                v = {"type": "image", "prompt": "historic Islamic city skyline, wide view",
                      "setting": "old stone city at dawn"}
         if v.get("type") not in ("map", "image", "verse"):
-            v = {"type": "image", "prompt": v.get("prompt") or "calm landscape at golden hour",
+            v = {"type": "image", "prompt": v.get("prompt") or "calm landscape, wide view",
                  "setting": v.get("setting", "")}
         sc["visual"] = v
         if v["type"] != "verse" and not (sc.get("narration") or "").strip():

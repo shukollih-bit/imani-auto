@@ -13,18 +13,32 @@ FPS = 30
 XFADE = 0.45  # seconds of crossfade between scenes
 
 
+def _grade(img, grade):
+    """Colour mood: day = clean and neutral, night = cool blue, pastel = soft and airy."""
+    b, g, r = cv2.split(img)
+    if grade == "night":
+        img = cv2.merge([cv2.convertScaleAbs(b, alpha=1.06, beta=6), g, cv2.convertScaleAbs(r, alpha=0.9)])
+        return cv2.convertScaleAbs(img, alpha=0.95, beta=-4)
+    if grade == "pastel":
+        img = cv2.convertScaleAbs(img, alpha=0.86, beta=30)            # lift shadows, softer contrast
+        gray = cv2.cvtColor(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)
+        img = cv2.addWeighted(img, 0.85, gray, 0.15, 0)                 # a little less saturation
+        b, g, r = cv2.split(img)
+        return cv2.merge([cv2.convertScaleAbs(b, alpha=1.03), g, r])
+    # day: neutral, slightly crisp, pull any yellow cast back
+    img = cv2.merge([cv2.convertScaleAbs(b, alpha=1.03), g, cv2.convertScaleAbs(r, alpha=0.98)])
+    return cv2.convertScaleAbs(img, alpha=1.04, beta=-3)
+
+
 class ImageScene:
     """Ken Burns on a still: Shorts pan across the square image, 16:9 does a slow push/pan."""
 
-    def __init__(self, path, W, H, duration, motion="in", dim=0.0):
+    def __init__(self, path, W, H, duration, motion="in", dim=0.0, grade="day", zoom=0.08):
         self.W, self.H, self.dur = W, H, max(0.5, duration)
         img = cv2.imread(str(path))
         if img is None:
             img = np.full((1024, 1024, 3), 30, np.uint8)
-        # warm cinematic grade
-        img = cv2.convertScaleAbs(img, alpha=1.06, beta=-6)
-        b, g, r = cv2.split(img)
-        img = cv2.merge([cv2.convertScaleAbs(b, alpha=0.92), g, cv2.convertScaleAbs(r, alpha=1.04)])
+        img = _grade(img, grade)
         if dim:
             img = cv2.convertScaleAbs(img, alpha=1 - dim)
         k = 1.12
@@ -32,7 +46,7 @@ class ImageScene:
         img = cv2.resize(img, (int(img.shape[1] * sc), int(img.shape[0] * sc)), interpolation=cv2.INTER_LANCZOS4)
         blur = cv2.GaussianBlur(img, (0, 0), 1.2)
         self.img = cv2.addWeighted(img, 1.35, blur, -0.35, 0)  # light sharpen after upscaling
-        self.motion = motion
+        self.motion, self.zoom = motion, zoom
         yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
         d = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
         self.vign = (cv2.merge([np.clip(1.1 - 0.45 * d ** 2, 0.35, 1)] * 3) * 255).astype(np.uint8)
@@ -42,9 +56,9 @@ class ImageScene:
         ih, iw = self.img.shape[:2]
         W, H = self.W, self.H
         if self.motion == "out":
-            z = 1.08 - 0.08 * p
+            z = 1 + self.zoom - self.zoom * p
         else:
-            z = 1.0 + 0.08 * p
+            z = 1.0 + self.zoom * p
         cw, ch = W / z, H / z                     # source window size
         maxx, maxy = iw - cw, ih - ch
         if self.motion == "left":
@@ -61,8 +75,9 @@ class ImageScene:
 class Timeline:
     """scenes: list of dicts {start, end, make: callable(duration)->scene}"""
 
-    def __init__(self, W, H, scenes, total):
+    def __init__(self, W, H, scenes, total, xfade=XFADE, fps=FPS):
         self.W, self.H, self.items, self.total = W, H, scenes, total
+        self.xfade, self.fps = xfade, fps
         self.live = {}
 
     def _get(self, i):
@@ -74,17 +89,17 @@ class Timeline:
         return self.live[i]
 
     def frames(self):
-        n = int(math.ceil(self.total * FPS))
+        n = int(math.ceil(self.total * self.fps))
         idx = 0
         for fi in range(n):
-            t = fi / FPS
-            while idx + 1 < len(self.items) and t >= self.items[idx + 1]["vstart"] + XFADE:
+            t = fi / self.fps
+            while idx + 1 < len(self.items) and t >= self.items[idx + 1]["vstart"] + self.xfade:
                 idx += 1
             cur = self.items[idx]
             f = self._get(idx).frame(t - cur["vstart"])
             nxt = idx + 1
             if nxt < len(self.items) and t >= self.items[nxt]["vstart"]:
-                a = (t - self.items[nxt]["vstart"]) / XFADE
+                a = ease((t - self.items[nxt]["vstart"]) / self.xfade)
                 g = self._get(nxt).frame(t - self.items[nxt]["vstart"])
                 f = cv2.addWeighted(f, 1 - a, g, a, 0)
             yield f
@@ -105,7 +120,7 @@ def encode(timeline, audio, ass, out_mp4, ambience=None, ambience_volume=0.25, f
     else:
         filt += "[a]"
     cmd = ["ffmpeg", "-y", "-loglevel", "error",
-           "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+           "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(timeline.fps), "-i", "-",
            "-i", str(audio)]
     if ambience:
         cmd += ["-stream_loop", "-1", "-i", str(ambience)]

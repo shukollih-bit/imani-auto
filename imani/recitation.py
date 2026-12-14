@@ -1,0 +1,183 @@
+"""Full-surah recitation videos (16:9), e.g. "Sureja Mulk para gjumit".
+
+* Audio: one ayah file at a time from a King Fahd Complex murattal (see recitations.json),
+  so every ayah's Arabic text + Albanian translation (Sherif Ahmeti) is on screen exactly while it is recited.
+* Short spoken intro (Albanian voice) + Bismillah, then the surah.
+* 3-5 calm background scenes for the theme, each held for minutes with a very slow camera move and
+  long soft crossfades; the video ends on its first scene so it loops smoothly.
+"""
+import datetime as dt
+import json
+import random
+import subprocess
+import time
+from pathlib import Path
+
+import requests
+
+from . import ambience, captions, imagegen, thumbs
+from .tts import duration
+from .video import ImageScene, Timeline, encode
+
+ROOT = Path(__file__).resolve().parent.parent
+CONF = ROOT / "recitations.json"
+HISTORY = ROOT / "state" / "history.json"
+AUDIO_URL = "https://everyayah.com/data/{folder}/{s:03d}{a:03d}.mp3"
+SURAH_API = "https://api.alquran.cloud/v1/surah/{n}/editions/{ar},{sq}"
+FPS = 24          # calm, slow motion: 24 fps is plenty and renders faster
+XFADE = 4.0       # long soft crossfade between scenes
+BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+
+
+def _get(url, binary=False):
+    last = None
+    for i in range(4):
+        try:
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+            return r.content if binary else r.json()
+        except Exception as e:
+            last = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError(f"download failed {url}: {last}")
+
+
+def surah_text(n, ar_ed, sq_ed):
+    data = _get(SURAH_API.format(n=n, ar=ar_ed, sq=sq_ed))["data"]
+    ar, sq = data[0], data[1]
+    out = []
+    for a, t in zip(ar["ayahs"], sq["ayahs"]):
+        txt = a["text"].strip()
+        if a["numberInSurah"] == 1 and n not in (1, 9) and txt.startswith(BISMILLAH):
+            txt = txt[len(BISMILLAH):].strip()
+        out.append({"ayah": a["numberInSurah"], "arabic": txt, "albanian": t["text"].strip(),
+                    "surah": n, "surah_name": ar["englishName"]})
+    return out, ar["englishName"]
+
+
+def pick_theme(conf, theme_id=None):
+    themes = conf["themes"]
+    if theme_id:
+        return next(t for t in themes if t["id"] == theme_id)
+    try:
+        used = [u.get("recitation") for u in json.loads(HISTORY.read_text())["used"]]
+    except Exception:
+        used = []
+    fresh = [t for t in themes if t["id"] not in used]
+    return random.choice(fresh) if fresh else min(themes, key=lambda t: max(
+        [i for i, u in enumerate(used) if u == t["id"]] or [-1]))
+
+
+def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
+    conf = json.loads(CONF.read_text(encoding="utf-8"))
+    th = pick_theme(conf, theme_id)
+    rc = conf["reciters"][reciter or th.get("reciter") or conf["default_reciter"]]
+    W, H = cfg["long"]["width"], cfg["long"]["height"]
+    date = dt.date.today()
+    out_dir = Path(out_root) / f"{date.isoformat()}_recitation_{th['id']}"
+    work = out_dir / "_work"
+    work.mkdir(parents=True, exist_ok=True)
+    print(f"[recitation] {th['id']} – surah {th['surah']} – {rc['name']}")
+
+    ayahs, sname = surah_text(th["surah"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
+
+    # 1. audio parts: intro voice, Bismillah, every ayah
+    parts, segs = [], []          # segs: (start, end, ayah dict or None)
+    intro = work / "intro.mp3"
+    speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
+    parts.append(intro)
+    if th["surah"] not in (1, 9):
+        b = work / "bismillah.mp3"
+        b.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=1, a=1), binary=True))
+        parts.append(b)
+    for a in ayahs:
+        f = work / f"a{a['ayah']:03d}.mp3"
+        f.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=th["surah"], a=a["ayah"]), binary=True))
+        parts.append(f)
+    GAP = 0.6
+    t = 1.5                                   # a moment of silence on the first image
+    times = []
+    for p in parts:
+        d = duration(p)
+        times.append((t, t + d))
+        t += d + GAP
+    total = t + 4.0                            # calm ending on the first scene
+    audio = work / "recitation.m4a"
+    _concat(parts, times, total, audio)
+
+    # 2. background scenes (one colour mood per theme), held for minutes, slow camera
+    palette = th.get("palette", "night")
+    imgs = [imagegen.generate(p, "", cfg.get("image_vision_check", True), palette) for p in th["scenes"]]
+    if imagegen.BACKUPS > 1:
+        raise RuntimeError(f"{imagegen.BACKUPS} background pictures failed – not making this video")
+    n = max(2, min(len(imgs), int(total // 90) + 1))     # at least ~1.5 min per scene
+    imgs = imgs[:n] + [imgs[0]]                          # end on the first picture → smooth loop
+    seg = total / (len(imgs) - 0.6)                      # last (loop) scene is shorter
+    motions = ["in", "right", "out", "left"]
+    items = []
+    for i, img in enumerate(imgs):
+        vstart = 0.0 if i == 0 else i * seg - XFADE
+        items.append({"vstart": vstart})
+    for i, it in enumerate(items):
+        it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
+        it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, 0.22, palette, zoom=0.06))(
+            imgs[i], motions[i % 4])
+
+    # 3. on-screen text: title over the intro, then each ayah (Arabic + Albanian) while it is recited
+    scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
+    off = 2 if th["surah"] not in (1, 9) else 1
+    for a, (s, e) in zip(ayahs, times[off:]):
+        scenes.append({"start": s, "end": e, "verse": a, "words": []})
+    ass = work / "subs.ass"
+    captions.build(ass, W, H, scenes, cfg["fonts"], cfg["channel_name"], total)
+
+    amb = ambience.make_ambience(th.get("ambience", "none"), total + 2, work / "ambience.mp3")
+    video = out_dir / "video.mp4"
+    encode(Timeline(W, H, items, total, xfade=XFADE, fps=FPS), audio, ass, video, amb, 0.10, ROOT / "fonts")
+
+    thumbs.make_thumbnail(imgs[0], out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
+
+    # 4. metadata (no AI needed)
+    mins = int(total // 60)
+    desc = "\n".join([
+        th["about"], "",
+        f"📖 Sureja {sname} ({th['surah']}) – {len(ayahs)} ajete, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+        f"⏱️ Kohëzgjatja: rreth {mins} minuta.", "",
+        f"🔔 Abonohu: https://www.youtube.com/@imanishqip?sub_confirmation=1",
+        "🤲 Shkruaj në komente një lutje për veten dhe familjen tënde.", "",
+        rc["credit"], cfg["translation_credit"], cfg.get("arabic_credit", ""), "",
+        "#kurani #islam #imani",
+    ])
+    tags = list(dict.fromkeys(th["tags"] + ["kuran", "kurani shqip", "recitim kurani", rc["name"].lower()]))
+    meta = {"title": th["title"][:100], "description": desc, "tags": tags, "hashtags": ["#kurani", "#islam", "#imani"],
+            "kind": "long", "format": "recitation", "theme": th["id"], "palette": palette,
+            "duration_sec": round(total, 1), "categoryId": cfg.get("youtube", {}).get("category_id", "27")}
+    (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    try:
+        h = json.loads(HISTORY.read_text())
+    except Exception:
+        h = {"used": []}
+    h.setdefault("used", []).append({"date": date.isoformat(), "kind": "long", "format": "recitation",
+                                     "recitation": th["id"]})
+    HISTORY.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
+    import shutil
+    shutil.rmtree(work, ignore_errors=True)
+    print(f"[recitation] done → {video} ({total / 60:.1f} min)")
+    return out_dir
+
+
+def _concat(parts, times, total, out):
+    """Place every part at its start time (adelay) on a silent bed – keeps the recitation's own quality."""
+    inputs, filt, labels = [], [], []
+    for i, (p, (s, _)) in enumerate(zip(parts, times)):
+        inputs += ["-i", str(p)]
+        ms = int(s * 1000)
+        filt.append(f"[{i}:a]aresample=44100,aformat=channel_layouts=stereo,adelay={ms}|{ms}[a{i}]")
+        labels.append(f"[a{i}]")
+    filt.append("".join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=longest,"
+                f"apad=whole_dur={total:.2f}[out]")
+    script = Path(out).with_suffix(".filter")
+    script.write_text(";".join(filt))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", *inputs, "-filter_complex_script", str(script),
+                    "-map", "[out]", "-c:a", "aac", "-b:a", "160k", str(out)], check=True)

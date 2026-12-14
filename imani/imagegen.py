@@ -35,15 +35,20 @@ FORBIDDEN = [
     r"portrait", r"close-?up of (a |the )?(man|woman|face)",
 ]
 
-STYLE = ("cinematic digital matte painting, warm golden hour light, volumetric haze and dust, "
-         "rich detail, epic wide shot, film still, muted earthy palette")
+STYLE = "cinematic digital matte painting, rich detail, wide shot, film still"
+# Each video picks one colour mood (config "palettes"); no golden/yellow look.
+PALETTES = {
+    "day": "clear natural daylight, true-to-life neutral colours, fresh greens and soft blue sky, crisp air, no golden tint",
+    "night": "calm night, cool silver moonlight, deep blue and teal tones, soft stars, peaceful, no golden tint",
+    "pastel": "soft dreamy pastel colours, gentle diffused morning light, pale pink, lavender and mint tones, airy, no golden tint",
+}
 SAFETY = ("no text, no letters, no watermark; any people are small distant silhouettes or seen "
           "from behind, faces not visible")
 
 SAFE_FALLBACKS = [
-    "vast golden desert dunes at sunrise with a lone caravan of camels far away",
-    "an old stone mosque courtyard with arches and hanging oil lamps at dusk, empty",
-    "ancient Ottoman stone bridge over a green river in the Balkan mountains at sunrise",
+    "vast desert dunes under a clear sky with a lone caravan of camels far away",
+    "an old stone mosque courtyard with arches and hanging lamps, empty",
+    "ancient Ottoman stone bridge over a green river in the Balkan mountains",
     "open old manuscript with Arabic calligraphy on a wooden desk lit by an oil lamp",
     "starry night sky over desert mountains with a tiny glowing city in the valley",
 ]
@@ -54,11 +59,12 @@ def is_safe_prompt(prompt):
     return not any(re.search(f, p) for f in FORBIDDEN)
 
 
-def build_prompt(prompt, setting=""):
+def build_prompt(prompt, setting="", palette="day"):
     if not is_safe_prompt(prompt):
         print(f"[imagegen] unsafe prompt replaced: {prompt[:80]}")
         prompt = setting if setting and is_safe_prompt(setting) else random.choice(SAFE_FALLBACKS)
-    return f"{prompt.strip().rstrip('.')}. {STYLE}. {SAFETY}."
+    prompt = re.sub(r"(warm )?golden[- ]hour|golden light|sunset glow", "", prompt, flags=re.I)
+    return f"{prompt.strip().rstrip('.')}. {STYLE}, {PALETTES.get(palette, PALETTES['day'])}. {SAFETY}."
 
 
 def _cloudflare(prompt, seed):
@@ -133,10 +139,10 @@ def _vision_ok(jpg_bytes):
     return True
 
 
-def generate(prompt, setting="", vision_check=True):
+def generate(prompt, setting="", vision_check=True, palette="day"):
     """Returns path to a 1024x1024 JPEG (cached)."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    full = build_prompt(prompt, setting)
+    full = build_prompt(prompt, setting, palette)
     h = hashlib.sha1(full.encode()).hexdigest()[:16]
     out = CACHE / f"{h}.jpg"
     if out.exists():
@@ -156,7 +162,7 @@ def generate(prompt, setting="", vision_check=True):
         if not vision_check or _vision_ok(data):
             out.write_bytes(data)
             return out
-        full = build_prompt(random.choice(SAFE_FALLBACKS)) if attempt == 1 else full
+        full = build_prompt(random.choice(SAFE_FALLBACKS), "", palette) if attempt == 1 else full
     out.write_bytes(data)  # last resort: safe fallback prompt result
     return out
 

@@ -93,6 +93,9 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
     work = out_dir / "_work"
     work.mkdir(parents=True, exist_ok=True)
 
+    palette = random.choice(cfg.get("palettes", ["day", "night", "pastel"]))
+    print(f"[{kind}] colour mood: {palette}")
+
     # 1. voice, scene by scene (scene length = its narration)
     scenes, t, mp3s = [], 0.0, []
     for i, sc in enumerate(script["scenes"]):
@@ -121,7 +124,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
         v = sc["visual"]
         if v.get("type") in ("image", "verse"):
             sc["image"] = imagegen.generate(v.get("prompt") or v.get("setting") or "", v.get("setting", ""),
-                                            vision_check=cfg.get("image_vision_check", True))
+                                            vision_check=cfg.get("image_vision_check", True), palette=palette)
     n_img = sum(1 for sc in scenes if sc.get("image"))
     if imagegen.BACKUPS > max(1, n_img // 5):   # don't publish a video full of grey backup pictures
         raise RuntimeError(f"{imagegen.BACKUPS} of {n_img} pictures failed – not making this video")
@@ -145,7 +148,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
             if vertical and mo in ("in", "out"):
                 mo = "left" if i % 2 else "right"   # square image on a tall screen: pan across it
             dim = 0.38 if v.get("type") == "verse" else 0.0
-            it["make"] = (lambda p, m, dm: lambda d: ImageScene(p, W, H, d, m, dm))(sc.get("image"), mo, dim)
+            it["make"] = (lambda p, m, dm: lambda d: ImageScene(p, W, H, d, m, dm, palette))(sc.get("image"), mo, dim)
 
     # 4. subtitles, sound, render
     ass = work / "subs.ass"
@@ -174,7 +177,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
     uses_maps = base is not None and not base.synthetic
     meta = seo.build(kind, script, verses, cfg, chapters,
                      extra_credit="Hartat: NASA Blue Marble, Natural Earth." if uses_maps else "")
-    meta.update({"kind": kind, "format": fmt, "theme": theme_name, "duration_sec": round(total, 1),
+    meta.update({"kind": kind, "format": fmt, "palette": palette, "theme": theme_name, "duration_sec": round(total, 1),
                  "categoryId": cfg.get("youtube", {}).get("category_id", "27")})
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     (out_dir / "script.json").write_text(json.dumps(script, ensure_ascii=False, indent=2), encoding="utf-8")

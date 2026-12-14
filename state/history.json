@@ -17,6 +17,12 @@
    "kind": "short",
    "format": "history",
    "topic": "mostar_bridge"
+  },
+  {
+   "date": "2026-12-14",
+   "kind": "short",
+   "format": "history",
+   "topic": "hira"
   }
  ]
 }

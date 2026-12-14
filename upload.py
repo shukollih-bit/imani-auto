@@ -114,7 +114,7 @@ def main():
             print("  ⚠️ YouTube kept this video PRIVATE although it was sent as public. Your API project "
                   "probably needs YouTube's API audit (see README → 'If videos stay private').")
 
-        rec = {"date": dt.date.today().isoformat(), "kind": kind, "video_id": vid, "title": meta["title"],
+        rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "video_id": vid, "title": meta["title"],
                "publish_at": when, "thumbnail": thumb_ok, "status": st.get("privacyStatus"), "locked": locked}
         (folder / "uploaded.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         log.append(rec)

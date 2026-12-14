@@ -1,0 +1,59 @@
+name: Post finished videos in a row
+
+# Uploads every finished video kept from earlier runs (artifacts) that is not on YouTube yet,
+# one after another, "gap" hours apart, starting at "start" (local time, Europe/Belgrade).
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "first video goes public at (local time)"
+        default: "2026-12-15T08:00"
+      gap:
+        description: "hours between videos"
+        default: "2"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: imani-videos
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Download the finished videos from earlier runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out dl
+          gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired==false) | select(.name|startswith("imani-")) | "\(.id) \(.name)"' |
+          while read id name; do
+            echo "downloading $name"
+            gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "dl/$name.zip"
+            unzip -o -q "dl/$name.zip" -d out/
+          done
+          ls out/
+      - name: Upload to YouTube in a row
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python upload.py --start "${{ github.event.inputs.start }}" --gap-hours "${{ github.event.inputs.gap }}"
+      - name: Save upload log
+        if: always()
+        run: |
+          git config user.name "imani-bot"
+          git config user.email "imani-bot@users.noreply.github.com"
+          git add state/
+          git commit -m "posted backlog $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase --autostash || true
+          git push

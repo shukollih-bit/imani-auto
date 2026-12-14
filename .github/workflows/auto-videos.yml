@@ -1,10 +1,11 @@
 name: Imani auto videos
 
 on:
-  schedule:
+  # schedule:
     # GitHub often starts scheduled runs late, so it wakes every 2 hours (06:17-22:17 local);
     # plan.py makes the day's video only once: 1 Short a day (2 on Thursday), long video on Friday.
-    - cron: "17 5-21/2 * * *"
+    # PAUSED while the style is being changed. To restart, remove the # in front of the next line.
+    # - cron: "17 5-21/2 * * *"
   workflow_dispatch:
     inputs:
       kind:

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: "short, long or both"
+        description: "short, long, both or recitation"
         default: "short"
       count:
         description: "how many"
@@ -17,6 +17,12 @@ on:
       format:
         description: "leave empty for the weekly plan, or: history / reflection"
         default: ""
+      theme:
+        description: "recitation only: mulk_sleep, maryam_pregnancy, kahf_friday, yasin, rahman_calm, waqiah_rizq (empty = next)"
+        default: ""
+      upload:
+        description: "upload to YouTube? yes / no (no = just make it so you can watch it first)"
+        default: "no"
 
 permissions:
   contents: write
@@ -94,10 +100,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           FMT="${{ github.event.inputs.format }}"
-          python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT}
+          THEME="${{ github.event.inputs.theme }}"
+          python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT} ${THEME:+--theme $THEME}
 
       - name: Upload to YouTube (title, description, tags, thumbnail, schedule)
-        if: ${{ env.YT_REFRESH_TOKEN != '' }}
+        if: ${{ env.YT_REFRESH_TOKEN != '' && (github.event_name == 'schedule' || github.event.inputs.upload == 'yes') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

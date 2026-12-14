@@ -2,10 +2,9 @@ name: Imani auto videos
 
 on:
   schedule:
-    - cron: "17 5 * * 0-3,6"   # Sun-Wed + Sat ~06:17 Kosovo/Albania time → 1 Short (public 18:00)
-    - cron: "19 5 * * 4"       # Thursday → 2 Shorts (Thursday 18:00 + Friday 18:00)
-    - cron: "23 6 * * 5"       # Friday (Xhuma) → 1 long video (public 19:30)
-    # Friday has no Short run so the long video gets the whole free Cloudflare allowance (10,000/day).
+    # GitHub often starts scheduled runs late, so it wakes every 2 hours (06:17-22:17 local);
+    # plan.py makes the day's video only once: 1 Short a day (2 on Thursday), long video on Friday.
+    - cron: "17 5-21/2 * * *"
   workflow_dispatch:
     inputs:
       kind:
@@ -30,7 +29,28 @@ env:
   YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.plan.outputs.kind }}
+      count: ${{ steps.plan.outputs.count }}
+      skip: ${{ steps.plan.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decide what to make
+        id: plan
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "kind=${{ github.event.inputs.kind }}" >> $GITHUB_OUTPUT
+            echo "count=${{ github.event.inputs.count }}" >> $GITHUB_OUTPUT
+            echo "skip=false" >> $GITHUB_OUTPUT
+          else
+            python3 plan.py
+          fi
+
   make:
+    needs: plan
+    if: ${{ needs.plan.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 100
     steps:
@@ -61,20 +81,6 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
-      - name: Decide what to make
-        id: plan
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "kind=${{ github.event.inputs.kind }}" >> $GITHUB_OUTPUT
-            echo "count=${{ github.event.inputs.count }}" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event.schedule }}" = "23 6 * * 5" ]; then
-            echo "kind=long" >> $GITHUB_OUTPUT; echo "count=1" >> $GITHUB_OUTPUT
-          elif [ "${{ github.event.schedule }}" = "19 5 * * 4" ]; then
-            echo "kind=short" >> $GITHUB_OUTPUT; echo "count=2" >> $GITHUB_OUTPUT
-          else
-            echo "kind=short" >> $GITHUB_OUTPUT; echo "count=1" >> $GITHUB_OUTPUT
-          fi
-
       - name: Generate videos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -87,7 +93,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           FMT="${{ github.event.inputs.format }}"
-          python run.py ${{ steps.plan.outputs.kind }} --count ${{ steps.plan.outputs.count }} ${FMT:+--format $FMT}
+          python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT}
 
       - name: Upload to YouTube (title, description, tags, thumbnail, schedule)
         if: ${{ env.YT_REFRESH_TOKEN != '' }}
@@ -103,7 +109,7 @@ jobs:
           git config user.name "imani-bot"
           git config user.email "imani-bot@users.noreply.github.com"
           git add state/
-          git commit -m "history: ${{ steps.plan.outputs.kind }} $(date -u +%F)" || echo "nothing to commit"
+          git commit -m "history: ${{ needs.plan.outputs.kind }} $(date -u +%F)" || echo "nothing to commit"
           git pull --rebase --autostash || true
           git push
 
@@ -111,6 +117,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: imani-${{ steps.plan.outputs.kind }}-${{ github.run_number }}
+          name: imani-${{ needs.plan.outputs.kind }}-${{ github.run_number }}
           path: out/
           retention-days: 30

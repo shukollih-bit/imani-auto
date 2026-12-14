@@ -8,5 +8,35 @@
   "thumbnail": true,
   "status": "public",
   "locked": false
+ },
+ {
+  "date": "2026-12-15",
+  "kind": "short",
+  "video_id": "lNpnmh4dpKE",
+  "title": "Ura e Mostarit: një mrekulli",
+  "publish_at": "2026-12-15T07:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-15",
+  "kind": "short",
+  "video_id": "ggYR6qqf95c",
+  "title": "Xhamia e Ethem Beut në Tiranë, një simbol i besimit",
+  "publish_at": "2026-12-15T09:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-15",
+  "kind": "short",
+  "video_id": "v1kwAqN_xWA",
+  "title": "Xhamia e Gazi Husrev Beut në Sarajevë, një thesar i arkitekturës osmane",
+  "publish_at": "2026-12-15T11:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

@@ -1,0 +1,94 @@
+{
+  "_about": "Full-surah recitation videos. Audio: murattal recordings of the King Fahd Glorious Qur'an Printing Complex (Madinah), which the Complex offers for free general use incl. broadcasting channels and the private sector (qurancomplex.gov.sa/en/?p=3979). Files are fetched ayah by ayah from everyayah.com so every ayah's Arabic + Albanian text is shown exactly while it is recited.",
+  "reciters": {
+    "hudhaify": {"folder": "Hudhaify_128kbps", "name": "Shejh Ali el-Hudhejfi", "credit": "Recitimi: Shejh Ali el-Hudhejfi – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"},
+    "ayyoub": {"folder": "Muhammad_Ayyoub_128kbps", "name": "Shejh Muhamed Ejjub", "credit": "Recitimi: Shejh Muhamed Ejjub – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"}
+  },
+  "default_reciter": "hudhaify",
+  "themes": [
+    {
+      "id": "mulk_sleep", "surah": 67, "palette": "night", "ambience": "rain",
+      "title": "Sureja Mulk para gjumit | Dëgjojeni çdo natë për gjumë të qetë 🌙",
+      "thumbnail_text": "Sureja *Mulk* para gjumit",
+      "intro": "Sureja Mulk, para gjumit. Shtrihu, qetësohu dhe dëgjoje me zemër.",
+      "about": "Sureja Mulk (Sundimi) me recitim të qetë, për ta dëgjuar çdo natë para gjumit. Mbylle ditën me fjalët e Allahut dhe lëre zemrën të qetësohet.",
+      "scenes": [
+        "the traveler, a faceless figure in an off-white robe seen from behind, resting peacefully on a simple bed by an open window at night, face not visible",
+        "a full moon shining slowly over quiet hills and a sleeping village",
+        "a soft white pillow and folded blanket in pale moonlight beside a small brass lantern",
+        "a calm starry night sky reflected in a still lake"
+      ],
+      "tags": ["sureja mulk", "sure mulk para gjumit", "kuran para gjumit", "kuran per gjume", "sureja el mulk", "kuran i qete"]
+    },
+    {
+      "id": "maryam_pregnancy", "surah": 19, "palette": "pastel", "ambience": "none",
+      "title": "Sureja Merjem për Gratë Shtatzëna | Dëgjojeni çdo ditë për lindje të lehtë 🤲",
+      "thumbnail_text": "Sureja *Merjem* për gratë shtatzëna",
+      "intro": "Sureja Merjem, për ty motër shtatzënë. Dëgjoje me qetësi dhe mbështetu tek Allahu.",
+      "about": "Sureja Merjem me recitim të qetë, për gratë shtatzëna dhe për çdo nënë. Një kujtesë e bukur për durimin, besimin dhe mëshirën e Allahut.",
+      "scenes": [
+        "a tall date palm tree heavy with ripe dates beside a gentle clear stream, soft morning light",
+        "a mother's hands gently resting on her pregnant belly over a soft pastel dress, only hands visible, no face",
+        "a small wooden baby crib with a soft white blanket in a bright peaceful room",
+        "a quiet garden with flowers and a small fountain at dawn"
+      ],
+      "tags": ["sureja merjem", "sure merjem per shtatzena", "kuran per shtatzena", "lindje e lehte", "sureja merjem shqip", "kuran per nenat"]
+    },
+    {
+      "id": "kahf_friday", "surah": 18, "palette": "day", "ambience": "none",
+      "title": "Sureja Kehf – Dëgjojeni çdo të Xhuma | Recitim i plotë 🕌",
+      "thumbnail_text": "Sureja *Kehf* çdo të Xhuma",
+      "intro": "Sureja Kehf, për ditën e Xhuma. Dëgjoje e plotë dhe le të të ndriçojë javën.",
+      "about": "Sureja Kehf (Shpella) e plotë me recitim të qetë, për ta dëgjuar çdo të premte. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+      "scenes": [
+        "the mouth of a quiet cave in green mountains under a clear sky",
+        "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, walking a mountain path",
+        "an old mosque by a calm river on a bright Friday morning, empty courtyard",
+        "where two seas meet, calm water stretching to the horizon"
+      ],
+      "tags": ["sureja kehf", "sure kehf e premte", "kehf xhuma", "sureja el kehf", "kuran xhuma", "sure kehf shqip"]
+    },
+    {
+      "id": "yasin", "surah": 36, "palette": "day", "ambience": "none",
+      "title": "Sureja Jasin | Recitim i plotë me përkthim shqip 🤲",
+      "thumbnail_text": "Sureja *Jasin* e plotë",
+      "intro": "Sureja Jasin, zemra e Kuranit. Dëgjoje me vëmendje.",
+      "about": "Sureja Jasin e plotë me recitim të qetë, tekstin arab dhe përkthimin shqip për çdo ajet.",
+      "scenes": [
+        "green hills after rain with a clear stream, fresh and bright",
+        "a lone tree on a hill beneath a wide sky, peaceful",
+        "a quiet old town of white stone houses with a small mosque, clear morning",
+        "the traveler's hands holding a wooden tasbih, close up of the hands only"
+      ],
+      "tags": ["sureja jasin", "sure jasin shqip", "jasin i plote", "kuran shqip", "sureja jasin perkthim"]
+    },
+    {
+      "id": "rahman_calm", "surah": 55, "palette": "pastel", "ambience": "stream",
+      "title": "Sureja Rahman për qetësi në zemër | Recitim i qetë 🌸",
+      "thumbnail_text": "Sureja *Rahman* për qetësi",
+      "intro": "Sureja Rahman. Merr frymë thellë dhe dëgjoje me zemër të qetë.",
+      "about": "Sureja Rahman (Mëshiruesi) me recitim të qetë – për qetësi, falënderim dhe kujtim të mirësive të Allahut.",
+      "scenes": [
+        "two gentle rivers flowing through a blossoming valley",
+        "pomegranate and date trees in a quiet garden with soft light",
+        "calm sea with pearls of light on the water, dreamy and soft",
+        "a field of flowers in pale pink and lavender under a soft sky"
+      ],
+      "tags": ["sureja rahman", "sure rahman shqip", "kuran per qetesi", "sureja er rahman", "kuran i qete"]
+    },
+    {
+      "id": "waqiah_rizq", "surah": 56, "palette": "night", "ambience": "none",
+      "title": "Sureja Vakia çdo natë | Recitim i qetë me përkthim shqip 🌙",
+      "thumbnail_text": "Sureja *Vakia* çdo natë",
+      "intro": "Sureja Vakia. Dëgjoje sonte me qetësi.",
+      "about": "Sureja Vakia (Ngjarja) e plotë me recitim të qetë, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+      "scenes": [
+        "a quiet desert under a vast starry sky, calm and blue",
+        "the traveler, a faceless figure in an off-white robe seen from behind, sitting under the night sky with a small brass lantern",
+        "rain falling softly on a garden at night, cool blue light",
+        "moonlight over calm sea waves"
+      ],
+      "tags": ["sureja vakia", "sure vakia shqip", "vakia cdo nate", "kuran per rizk", "kuran i qete"]
+    }
+  ]
+}

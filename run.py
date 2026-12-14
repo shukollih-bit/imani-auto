@@ -109,7 +109,8 @@ DEMO_VERSE = {"ref": "2:153", "surah": 2, "ayah": 153, "surah_name": "Al-Baqara"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["short", "long", "both"])
+    ap.add_argument("kind", choices=["short", "long", "both", "recitation"])
+    ap.add_argument("--theme", help="recitation theme id from recitations.json (empty = next one)")
     ap.add_argument("--format", choices=["history", "reflection"])
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--out", default=str(ROOT / "out"))
@@ -125,6 +126,11 @@ def main():
     else:
         from imani import tts
         llm, speak = LLM(cfg["script_model"]), tts.speak
+    if args.kind == "recitation":
+        from imani import recitation
+        for _ in range(args.count):
+            recitation.make(cfg, speak, args.out, theme_id=args.theme or None)
+        return
     for kind in kinds:
         for _ in range(args.count):
             pipeline.make_video(kind, cfg, llm, speak, args.out, demo=args.demo, fmt=args.format)

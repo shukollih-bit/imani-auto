@@ -118,7 +118,10 @@ def _call_github(model: str, user_prompt: str) -> str:
             continue
         if not r.ok:
             raise RuntimeError(f"GitHub Models {model}: {r.status_code} {r.text[:400]}")
-        ch = r.json()["choices"][0]
+        try:
+            ch = r.json()["choices"][0]
+        except Exception:
+            raise RuntimeError(f"GitHub Models {model}: unexpected answer {r.status_code} {r.text[:300]!r}")
         if ch.get("finish_reason") == "length":
             raise RuntimeError(f"GitHub Models {model}: answer too long for the free limit")
         return ch["message"]["content"]

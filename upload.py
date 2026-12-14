@@ -62,6 +62,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "out"))
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--start", help="post in a row from this local time, e.g. 2026-12-15T08:00")
+    ap.add_argument("--gap-hours", type=float, default=2.0)
     args = ap.parse_args()
 
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -79,11 +81,23 @@ def main():
     log = json.loads(LOG.read_text()) if LOG.exists() else []
     problems = []
     seen = {}
+    n_done = 0
+    posted = {r.get('title') for r in log}
     for folder in folders:
         meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
         kind = meta["kind"]
-        when = publish_at(kind, ycfg, seen.get(kind, 0))
-        seen[kind] = seen.get(kind, 0) + 1
+        if meta["title"] in posted:
+            print(f"skip (already on YouTube): {meta['title']}")
+            continue
+        if args.start:   # fixed slots: start, start+gap, start+2*gap ...
+            tz = ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))
+            slot = dt.datetime.fromisoformat(args.start).replace(tzinfo=tz) + dt.timedelta(hours=args.gap_hours * n_done)
+            n_done += 1
+            when = None if slot - dt.datetime.now(tz) < dt.timedelta(minutes=15) else \
+                slot.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        else:
+            when = publish_at(kind, ycfg, seen.get(kind, 0))
+            seen[kind] = seen.get(kind, 0) + 1
         body = body_for(meta, ycfg, when)
         print(f"\n▶ {meta['title']}  [{kind}]  publish: {when or 'now'}")
         if args.dry_run:

@@ -41,13 +41,13 @@ def _estimate_words(text, total, weigh=None):
     return out
 
 
-def _azure(text, voice, rate, out_mp3):
+def _azure(text, voice, rate, out_mp3, pitch="+0Hz"):
     key = os.environ["AZURE_SPEECH_KEY"]
     region = os.environ.get("AZURE_SPEECH_REGION", "westeurope")
     lang = "-".join(voice.split("-")[:2])
     ssml = (
         f"<speak version='1.0' xml:lang='{lang}'><voice name='{voice}'>"
-        f"<prosody rate='{rate}'>{escape(text)}</prosody></voice></speak>"
+        f"<prosody rate='{rate}' pitch='{pitch}'>{escape(text)}</prosody></voice></speak>"
     )
     r = requests.post(
         f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
@@ -67,13 +67,13 @@ def _azure(text, voice, rate, out_mp3):
     return _estimate_words(text, d), d
 
 
-async def _edge(text, voice, rate, out_mp3):
+async def _edge(text, voice, rate, out_mp3, pitch="+0Hz"):
     import edge_tts
 
     try:
-        comm = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
     except TypeError:  # older edge-tts versions emit word boundaries by default
-        comm = edge_tts.Communicate(text, voice, rate=rate)
+        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
     words = []
     with open(out_mp3, "wb") as f:
         async for chunk in comm.stream():
@@ -85,9 +85,9 @@ async def _edge(text, voice, rate, out_mp3):
     return words
 
 
-def speak(text, voice, rate, out_mp3):
+def speak(text, voice, rate, out_mp3, pitch="+0Hz"):
     """Synthesize `text` to out_mp3. Returns (words, duration_seconds)."""
     if os.environ.get("AZURE_SPEECH_KEY"):
-        return _azure(text, voice, rate, str(out_mp3))
-    words = asyncio.run(_edge(text, voice, rate, str(out_mp3)))
+        return _azure(text, voice, rate, str(out_mp3), pitch)
+    words = asyncio.run(_edge(text, voice, rate, str(out_mp3), pitch))
     return words, duration(out_mp3)

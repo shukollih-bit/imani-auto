@@ -1,101 +1,137 @@
 # Imani – automatic video maker and poster (free setup)
 
-Makes **and posts** videos for **Imani: Dialogje Islame**, in the style of top Islamic history channels:
-animated documentary maps, cinematic scenes, a strong hook, captions with highlighted key words.
+Makes and posts videos for the YouTube channel **Imani: Dialogje Islame** (@imanishqip), in Albanian, using only free services and copyright-free material.
 
-| When | What | Goes public |
+> **Status:** the daily schedule is **paused** while the style is being changed (see `.github/workflows/auto-videos.yml`, the `# - cron:` line). Videos are made by starting a run by hand.
+
+## What it makes
+
+| Format | What it is | Length |
 |---|---|---|
-| Every day | 1 Short (9:16): **history story** most days, **Quran reflection** Wed + Fri | 18:00 |
-| Every Friday | 1 long video (16:9, 6–8 min): history episode with chapters | 19:30 |
+| `history` Short | An Islamic history story: animated maps (where/when) + cinematic scenes | 45–58 s, 9:16 |
+| `reflection` Short | One Quran verse (word for word, Sherif Ahmeti + Arabic) + a short reflection | 40–55 s, 9:16 |
+| `long` | A history episode in chapters | 6–8 min, 16:9 |
+| `recitation` | A whole surah, recited ayah by ayah, with the Arabic and Albanian text of each ayah on screen | the length of the surah |
+
+Recitation themes (`recitations.json`): `mulk_sleep`, `maryam_pregnancy`, `kahf_friday`, `yasin`, `rahman_calm`, `waqiah_rizq`.
+
+Style references: @ilmwell (map documentaries), Sunday Roast (cinematic scenes, Montserrat captions), TrueTube.
+
+### Planned weekly schedule (when the schedule is on)
+
+| Day | Makes | Goes public (Belgrade time) |
+|---|---|---|
+| Sun–Wed, Sat | 1 Short | 18:00 |
+| Thursday | 2 Shorts | Thu 18:00 and Fri 18:00 |
+| Friday | 1 long video | 19:30 |
+
+The run wakes every 2 hours (GitHub often starts scheduled runs late); `plan.py` makes the day's videos only once. Uploads go up **private with a scheduled publish time**; if that time has already passed, the video goes public at once.
 
 ## How a video is made
 
-1. **Topic:** a history topic from `topics_history.json` (Hijra, Andalus, Xhamia e Mbretit, Ethem Beu, Shqipëria 1967…) or a Quran theme from `topics.json`. Recently used topics are skipped.
-2. **Script, scene by scene (Gemini, free):** a hook headline, then 1–2 sentences per scene with a new picture every 3–5 seconds. A **second AI pass** checks the facts, removes any invented quotes or hadiths, and fixes the Albanian. Quran verses are always fetched word for word (Sherif Ahmeti + Arabic), never written by the AI.
-3. **Voice (Azure, free):** Albanian neural voice. Captions show years as digits ("1461"); the voice says them in words.
-4. **Pictures:**
-   - **Maps:** NASA satellite terrain in a dark teal grade, countries highlighted in gold, animated gold routes, place names, and a big gold year.
-   - **Cinematic scenes:** AI images (Cloudflare, free) with slow camera movement.
-5. **Never shown:** prophets, Sahaba, angels or God. Three safety layers:
-   - the AI is told the rule;
-   - image descriptions that mention such figures are replaced with safe scenes;
-   - an AI vision check rejects any finished image with winged figures, visible faces or text.
-6. **Text styles:**
-   - captions in Montserrat ExtraBold, with key words on a white box;
-   - hooks and long-video thumbnails in Lora serif, with key words in gold.
-7. **Sound:** generated rain, ocean, wind or stream sound. No music, no copyright.
-8. **Posting:** SEO title, description (chapters, hashtags, subscribe link), tags, designed thumbnail, AI-content label, and a scheduled time.
+1. **Topic** from `topics_history.json` or `topics.json`; recently used topics are skipped (`state/history.json`).
+2. **Script**, scene by scene, by an AI text model, then a second AI pass checks facts, removes invented quotes or hadiths and fixes the Albanian. Quran verses are always fetched word for word, never written by the AI.
+3. **Voice**: edge-tts, Albanian neural voice (`config.json → voice`, now `sq-AL-AnilaNeural`; `sq-AL-IlirNeural` is the male option).
+4. **Pictures**: maps (Natural Earth) and AI scene images.
+5. **Captions** in Montserrat ExtraBold with key words highlighted; hooks in Lora serif.
+6. **Sound**: generated rain, ocean, wind or stream. No music.
+7. **Posting**: SEO title, description, tags, hashtags, thumbnail, AI-content label, scheduled time.
 
-## Free accounts you need
+### Free services used
 
-| Key (GitHub secret) | Where | Free amount |
+| Job | Service | Notes |
 |---|---|---|
-| `GEMINI_API_KEY` | aistudio.google.com → *Get API key* | free tier |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | portal.azure.com → **Speech** resource → tier **Free F0** | 500,000 characters/month |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | dash.cloudflare.com → *Workers AI* → *Use REST API* → create a token with **Workers AI** permission; the Account ID is shown on the same page | 10,000 "neurons"/day ≈ 170 images/day |
-| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | see *Connect YouTube* below | free |
+| Script text | GitHub Models `openai/gpt-4.1` | Free with the workflow's own `GITHUB_TOKEN`. If it fails: Cloudflare `llama-3.3-70b`, then `gpt-4o-mini`. |
+| Images | Cloudflare Workers AI `flux-1-schnell`, 4 steps | |
+| Image safety check | Cloudflare `llama-4-scout` (backup: `gemma-3-12b`) | |
+| Voice | edge-tts | Azure is no longer used. |
+| Maps | Natural Earth | Public domain |
+| Recitation audio | King Fahd Complex recordings via everyayah.com | Free for general use incl. broadcasting; credit is added to the description |
 
-A Short uses about 6–8 images and a long video about 35–45, so the free image allowance is enough.
-**Fridays use the most:** the Short and the long video together need about 50 images, still well under the limit.
+**Cloudflare limit:** 10,000 free "neurons" a day, reset at 00:00 UTC. If they run out, the run stops and nothing is posted.
 
-## Connect YouTube (once, ~20 minutes)
+## Never shown: prophets, Sahaba, angels or God
 
-1. **Verify your channel by phone:** youtube.com/verify. Custom thumbnails need this.
-2. **Create a Google Cloud project:** console.cloud.google.com → *New project*.
-3. **Turn on the API:** *APIs & Services → Library → YouTube Data API v3 → Enable*.
-4. **Set up the login screen:** *OAuth consent screen* → **External** → add yourself as a test user → **Publish app**. The status must say *In production*; in "Testing" the login expires every 7 days.
-5. **Create the login key:** *Credentials → Create credentials → OAuth client ID → Desktop app → Download JSON*. Rename the file to `client_secret.json`.
-6. **On your computer:**
-   ```
-   pip install requests
-   python get_token.py
-   ```
-   A browser opens: log in, choose the Imani channel and allow access. The script prints 3 values.
-7. **Add those 3 values as GitHub secrets.**
+1. The AI is told the rule, and image descriptions naming such figures are replaced with safe scenes.
+2. Every image prompt asks for no faces: people only as small silhouettes or seen from behind.
+3. An AI vision check looks at every finished image and rejects winged or haloed figures, faces where the eyes, nose and mouth can be seen, or readable text. If a picture is rejected, the next try uses the scene's place with no people, then a safe stock scene. **A rejected picture is never used**; if all 3 tries fail, an offline backup picture is used instead.
 
-### If videos stay private
+## Running it by hand
 
-YouTube may lock uploads from new API projects to private. `upload.py` checks every video after upload. If one is locked, the run fails and GitHub emails you.
+GitHub → **Actions** → **Imani auto videos** → **Run workflow**:
 
-The fix is free: fill in the *YouTube API Services – Audit and Quota Extension Form* (support.google.com/youtube/contact/yt_api_form) and describe your app as "a private tool that uploads my own channel's videos". Until it's approved, download the videos from the Actions run and upload them by hand, using `metadata.json`.
+| Field | Meaning |
+|---|---|
+| kind | `short`, `long`, `both` or `recitation` |
+| count | how many |
+| format | empty = weekly plan, or `history` / `reflection` |
+| theme | recitation only (empty = next theme) |
+| upload | `no` = only make it (download it from the run to watch first); `yes` = also upload to YouTube |
 
-## Setup on GitHub
+Every run keeps a copy of its videos for 30 days (bottom of the run page, "Artifacts").
 
-1. Create a **private** repository and upload this folder.
-2. Add all the secrets above: *Settings → Secrets and variables → Actions*.
-3. Go to *Actions → Imani auto videos → Run workflow* to test. You can pick `short` or `long` and, optionally, a format (`history` or `reflection`).
+**Post finished videos in a row** uploads every finished video from earlier runs that is not on YouTube yet, one after another, *gap* hours apart, starting at *start* (Belgrade time).
 
-**First run:** it downloads the NASA map data once (about 70 MB) and saves it for later runs. Every run also keeps a copy of its videos for 30 days.
+`state/history.json` (used topics) and `state/uploads.json` (what was posted) are saved after each run. If two runs save at the same moment, `merge_state.py` combines both instead of failing.
+
+## Accounts and secrets
+
+GitHub secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Used for |
+|---|---|
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | images, safety check, backup text model |
+| `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | uploading to YouTube |
+| `GEMINI_API_KEY` | not used any more (can be deleted) |
+
+Google side: Cloud project "Imani Auto" (hirashukolli1@gmail.com) with YouTube Data API v3 on; OAuth app **In production**, Web client "Imani uploader". Privacy policy: https://gist.github.com/shukollih-bit/5b531833afd00cbcf723249675174f70
+
+To make a new YouTube refresh token: `pip install requests`, then `python get_token.py`, and save the 3 values it prints as the secrets above.
+
+## If something goes wrong
+
+Look at Actions → the run → logs of **Generate videos** and **Upload to YouTube**.
+
+| Log says | Meaning / fix |
+|---|---|
+| `locked` / video stays private | Google wants an API audit: fill in the YouTube API Services Audit and Quota Extension Form. Until then, upload by hand. |
+| thumbnail error | Verify the channel by phone: youtube.com/verify |
+| `quotaExceeded` | YouTube's daily API limit; try again tomorrow |
+| `daily free allowance used up` | Cloudflare limit; resets 00:00 UTC |
+| `[llm] github:openai/gpt-4.1 failed` | The backup text model was used instead; the video is still made |
+| `[imagegen] all tries rejected` | One backup picture was used; check that scene |
 
 ## Customize
 
 | What | Where |
 |---|---|
-| Which format on which day | `config.json` → `weekly_plan` |
-| History topics + facts | `topics_history.json`. `anchors` are facts the script must respect |
+| Format per day | `config.json → weekly_plan` |
+| History topics + facts | `topics_history.json` (`anchors` = facts the script must respect) |
 | Quran themes + verses | `topics.json` |
-| Places that can appear on maps | `imani/places.py` |
-| Voice, speed | `config.json` → `voice`, `voice_rate` |
-| Background sound | `config.json` → `ambience`, `ambience_volume` |
-| Publish times, playlists | `config.json` → `youtube` |
-| Image safety check on/off | `config.json` → `image_vision_check` |
+| Recitation themes, reciters | `recitations.json` |
+| Places on maps | `imani/places.py` |
+| Voice, speed | `config.json → voice, voice_rate` |
+| Background sound | `config.json → ambience, ambience_volume` |
+| Publish times, playlists | `config.json → youtube` |
+| Script AI model | `config.json → script_model` |
+| Image safety check on/off | `config.json → image_vision_check` |
 
 ## Copyright
 
 | Part | Status |
 |---|---|
-| Maps: NASA Blue Marble, Natural Earth | ✅ Public domain |
-| AI images (FLUX.1 schnell via Cloudflare) | ✅ Generated for you; the model's licence allows commercial use |
-| Voice (Azure), sound, captions, scripts | ✅ |
-| Fonts: Montserrat, Lora, Amiri | ✅ Open Font License (licence files in `fonts/`) |
-| Arabic Quran text (Tanzil) | ✅ With credit, unchanged |
-| **Albanian translation (Sherif Ahmeti, via Tanzil)** | ⚠️ Non-commercial only. If you monetize, ask the publisher for permission. Used only in reflection videos |
+| Maps (Natural Earth) | Public domain |
+| AI images (FLUX.1 schnell via Cloudflare) | Generated for the channel; the model licence allows commercial use |
+| Voice, sound, captions, scripts | Made by the pipeline |
+| Fonts: Montserrat, Lora, Amiri | Open Font License |
+| Arabic Quran text (Tanzil) | With credit, unchanged |
+| Albanian translation (Sherif Ahmeti, via Tanzil) | Non-commercial only. If the channel is monetized, ask the publisher for permission |
+| Recitations (King Fahd Complex) | Free for general use incl. broadcasting, with credit |
 
 ## Test without keys or posting
 
-```bash
+```
 pip install -r requirements.txt
-python run.py short --demo --format history     # placeholder images + stand-in map, no voice
-python run.py short --demo --format reflection
-python upload.py --dry-run                       # shows exactly what would be posted
+python run.py short --demo --format history      # placeholder images, no voice
+python upload.py --dry-run                        # shows exactly what would be posted
 ```

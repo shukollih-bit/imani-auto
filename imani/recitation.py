@@ -3,6 +3,8 @@
 * Audio: one ayah file at a time from a King Fahd Complex murattal (see recitations.json),
   so every ayah's Arabic text + Albanian translation (Sherif Ahmeti) is on screen exactly while it is recited.
 * Short spoken intro (Albanian voice) + Bismillah, then the surah.
+* Themes with a "cinematic_intro" block get a longer opening instead (see intro.py): flower garden,
+  mist, petals, swans and veils, a soft slow narration, the title, then the recitation.
 * 3-5 calm background scenes for the theme, each held for minutes with a very slow camera move and
   long soft crossfades; the video ends on its first scene so it loops smoothly.
 """
@@ -15,7 +17,7 @@ from pathlib import Path
 
 import requests
 
-from . import ambience, captions, imagegen, thumbs
+from . import ambience, captions, imagegen, intro as cinematic, thumbs
 from .tts import duration
 from .video import ImageScene, Timeline, encode
 
@@ -24,8 +26,8 @@ CONF = ROOT / "recitations.json"
 HISTORY = ROOT / "state" / "history.json"
 AUDIO_URL = "https://everyayah.com/data/{folder}/{s:03d}{a:03d}.mp3"
 SURAH_API = "https://api.alquran.cloud/v1/surah/{n}/editions/{ar},{sq}"
-FPS = 24          # calm, slow motion: 24 fps is plenty and renders faster
-XFADE = 4.0       # long soft crossfade between scenes
+FPS = 24  # calm, slow motion: 24 fps is plenty and renders faster
+XFADE = 4.0  # long soft crossfade between scenes
 BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 
 
@@ -72,19 +74,25 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     conf = json.loads(CONF.read_text(encoding="utf-8"))
     th = pick_theme(conf, theme_id)
     rc = conf["reciters"][reciter or th.get("reciter") or conf["default_reciter"]]
+    cin = th.get("cinematic_intro")  # optional cinematic opening (intro.py)
     W, H = cfg["long"]["width"], cfg["long"]["height"]
     date = dt.date.today()
     out_dir = Path(out_root) / f"{date.isoformat()}_recitation_{th['id']}"
     work = out_dir / "_work"
     work.mkdir(parents=True, exist_ok=True)
-    print(f"[recitation] {th['id']} – surah {th['surah']} – {rc['name']}")
+    print(f"[recitation] {th['id']} – surah {th['surah']} – {rc['name']}"
+          + (" – cinematic intro" if cin else ""))
 
     ayahs, sname = surah_text(th["surah"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
 
     # 1. audio parts: intro voice, Bismillah, every ayah
-    parts, segs = [], []          # segs: (start, end, ayah dict or None)
+    parts, segs = [], []  # segs: (start, end, ayah dict or None)
     intro = work / "intro.mp3"
-    speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
+    if cin:
+        cinematic.narrate(cin["narration"], cin.get("voice", cfg["voice"]), cin.get("voice_rate", "-18%"),
+                          cin.get("voice_pitch", "-6Hz"), intro, work)
+    else:
+        speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
     parts.append(intro)
     if th["surah"] not in (1, 9):
         b = work / "bismillah.mp3"
@@ -95,36 +103,54 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         f.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=th["surah"], a=a["ayah"]), binary=True))
         parts.append(f)
     GAP = 0.6
-    t = 1.5                                   # a moment of silence on the first image
+    t = float(cin.get("lead", 12)) if cin else 1.5  # pictures first, then the voice
     times = []
-    for p in parts:
+    for i, p in enumerate(parts):
         d = duration(p)
         times.append((t, t + d))
         t += d + GAP
-    total = t + 4.0                            # calm ending on the first scene
+        if i == 0 and cin:
+            t += float(cin.get("title_seconds", 5))  # the title, alone, before the Bismillah
+    total = t + 4.0  # calm ending on the first scene
     audio = work / "recitation.m4a"
     _concat(parts, times, total, audio)
+    intro_end = 0.0
+    if cin:
+        intro_end = times[1][0] - 1.0  # the opening is over (and silent) 1 s before the Quran starts
+        audio = cinematic.add_nature_bed(audio, intro_end, work)
 
     # 2. background scenes (one colour mood per theme), held for minutes, slow camera
     palette = th.get("palette", "night")
-    imgs = [imagegen.generate(p, "", cfg.get("image_vision_check", True), palette) for p in th["scenes"]]
+    vision = cfg.get("image_vision_check", True)
+    imgs = [imagegen.generate(p, "", vision, palette) for p in th["scenes"]]
+    intro_imgs = [imagegen.generate(p, "", vision, cin.get("palette", "blush")) for p in cin["shots"]] if cin else []
     if imagegen.BACKUPS > 1:
         raise RuntimeError(f"{imagegen.BACKUPS} background pictures failed – not making this video")
-    n = max(2, min(len(imgs), int(total // 90) + 1))     # at least ~1.5 min per scene
-    imgs = imgs[:n] + [imgs[0]]                          # end on the first picture → smooth loop
-    seg = total / (len(imgs) - 0.6)                      # last (loop) scene is shorter
+    rest = total - intro_end
+    n = max(2, min(len(imgs), int(rest // 90) + 1))  # at least ~1.5 min per scene
+    imgs = imgs[:n] + [imgs[0]]  # end on the first picture → smooth loop
+    seg = rest / (len(imgs) - 0.6)  # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
-    items = []
+    items = cinematic.build_items(intro_imgs, W, H, intro_end, XFADE) if cin else []
+    first_main = len(items)
     for i, img in enumerate(imgs):
-        vstart = 0.0 if i == 0 else i * seg - XFADE
-        items.append({"vstart": vstart})
+        if cin:
+            vstart = intro_end - XFADE + i * seg  # crossfade out of the opening
+        else:
+            vstart = 0.0 if i == 0 else i * seg - XFADE
+        items.append({"vstart": vstart, "img": img, "motion": motions[i % 4]})
     for i, it in enumerate(items):
         it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
-        it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, 0.22, palette, zoom=0.06))(
-            imgs[i], motions[i % 4])
+        if i >= first_main:
+            it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, 0.22, palette, zoom=0.06))(
+                it["img"], it["motion"])
 
     # 3. on-screen text: title over the intro, then each ayah (Arabic + Albanian) while it is recited
-    scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
+    if cin:  # title after the narration, alone on screen
+        scenes = [{"start": times[0][1] + 0.6, "end": times[1][0] - 1.2, "headline": th["thumbnail_text"],
+                   "words": []}]
+    else:
+        scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
     off = 2 if th["surah"] not in (1, 9) else 1
     for a, (s, e) in zip(ayahs, times[off:]):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
@@ -141,7 +167,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     mins = int(total // 60)
     desc = "\n".join([
         th["about"], "",
-        f"📖 Sureja {sname} ({th['surah']}) – {len(ayahs)} ajete, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+        f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {len(ayahs)} ajete, me tekstin arab dhe përkthimin shqip për çdo ajet.",
         f"⏱️ Kohëzgjatja: rreth {mins} minuta.", "",
         f"🔔 Abonohu: https://www.youtube.com/@imanishqip?sub_confirmation=1",
         "🤲 Shkruaj në komente një lutje për veten dhe familjen tënde.", "",

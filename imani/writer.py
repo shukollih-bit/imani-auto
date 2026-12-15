@@ -73,11 +73,11 @@ def _call_gemini(model: str, user_prompt: str) -> str:
     }
     for attempt in range(5):
         r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=180)
-        if r.status_code in (429, 500, 502, 503):  # free tier is ~5-15 requests/minute
+        if r.status_code in (429, 500, 502, 503): # free tier is ~5-15 requests/minute
             print(f"[gemini] {r.status_code}, retrying: {r.text[:300]}")
             time.sleep(30 * (attempt + 1))
             continue
-        if not r.ok:  # show Google's reason (never the key)
+        if not r.ok: # show Google's reason (never the key)
             raise RuntimeError(f"Gemini API error {r.status_code} for model '{model}': {r.text[:1500]}")
         cand = r.json()["candidates"][0]
         return "".join(p.get("text", "") for p in cand["content"]["parts"])
@@ -105,12 +105,35 @@ def _call_github(model: str, user_prompt: str) -> str:
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         raise RuntimeError("GITHUB_TOKEN is not set")
-    body = {"model": model, "temperature": 0.7, "max_tokens": 4000,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt}]}
+    msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt}]
+    errors = []
+    # GitHub Models sometimes answers 200 with just "OK" and no result. Try the request styles in turn:
+    # plain JSON (no API-version header), the newer API version, then the older Azure endpoint.
+    for url, mname, extra in _github_variants(model):
+        try:
+            text = _github_request(url, mname, extra, token, msgs)
+            print(f"[github-models] {model} answered via {url.split('/')[2]} {extra or ''}".rstrip())
+            return text
+        except RuntimeError as e:
+            errors.append(str(e)[:200])
+            if "too long" in str(e) or " 429 " in str(e):
+                break  # same limit on every style, no point trying the others
+    raise RuntimeError(" / ".join(errors))
+
+
+def _github_variants(model):
+    short = model.split("/", 1)[-1]  # the old endpoint wants "gpt-4.1", not "openai/gpt-4.1"
+    return [("https://models.github.ai/inference/chat/completions", model, {}),
+            ("https://models.github.ai/inference/chat/completions", model, {"X-GitHub-Api-Version": "2026-03-10"}),
+            ("https://models.inference.ai.azure.com/chat/completions", short, {})]
+
+
+def _github_request(url, model, extra_headers, token, msgs):
+    body = {"model": model, "temperature": 0.7, "max_tokens": 4000, "messages": msgs}
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json",
+               "Content-Type": "application/json", **extra_headers}
     for attempt in range(3):
-        r = requests.post("https://models.github.ai/inference/chat/completions", json=body, timeout=300,
-                          headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
-                                   "X-GitHub-Api-Version": "2022-11-28"})
+        r = requests.post(url, json=body, timeout=300, headers=headers)
         if r.status_code in (500, 502, 503, 504) or (r.status_code == 429 and attempt < 2
                                                      and "day" not in r.text.lower()):
             print(f"[github-models] {r.status_code}, retrying: {r.text[:200]}")
@@ -152,9 +175,9 @@ def _call_cloudflare(model: str, user_prompt: str) -> str:
             continue
         res = r.json().get("result", {})
         out = res.get("response")
-        if isinstance(out, dict):           # some models already return parsed JSON
+        if isinstance(out, dict): # some models already return parsed JSON
             return json.dumps(out, ensure_ascii=False)
-        if not out and res.get("choices"):  # OpenAI-style result
+        if not out and res.get("choices"): # OpenAI-style result
             out = res["choices"][0]["message"]["content"]
         if out:
             return re.sub(r"<think>.*?</think>", "", out, flags=re.S)
@@ -193,9 +216,9 @@ def _call_one(model: str, user_prompt: str) -> dict:
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
-        fixed = re.sub(r",\s*([}\]])", r"\1", raw)           # trailing commas
-        fixed = re.sub(r"}\s*{", "},{", fixed)                  # missing comma between objects
-        fixed = re.sub(r"\"\s*\n\s*\"", "\",\n\"", fixed)  # missing comma between fields on new lines
+        fixed = re.sub(r",\s*([}\]])", r"\1", raw) # trailing commas
+        fixed = re.sub(r"}\s*{", "},{", fixed) # missing comma between objects
+        fixed = re.sub(r"\"\s*\n\s*\"", "\",\n\"", fixed) # missing comma between fields on new lines
         return json.loads(fixed)
 
 

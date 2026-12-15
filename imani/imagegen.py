@@ -21,7 +21,7 @@ import requests
 
 from .writer import QuotaExceeded, is_quota_error
 
-BACKUPS = 0   # pictures replaced by the offline backup in this run
+BACKUPS = 0 # pictures replaced by the offline backup in this run
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "images"
@@ -71,7 +71,7 @@ def _cloudflare(prompt, seed):
     acct = os.environ["CLOUDFLARE_ACCOUNT_ID"]
     token = os.environ["CLOUDFLARE_API_TOKEN"]
     url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell"
-    bodies = [{"prompt": prompt[:2000], "steps": 4},   # schnell is made for 4 steps; 8 costs ~2x the free allowance
+    bodies = [{"prompt": prompt[:2000], "steps": 4}, # schnell is made for 4 steps; 8 costs ~2x the free allowance
               {"prompt": prompt[:1000]}]
     last = None
     for body in bodies:
@@ -85,7 +85,7 @@ def _cloudflare(prompt, seed):
             break
         if r.ok:
             ctype = r.headers.get("content-type", "")
-            if ctype.startswith("image/"):          # some versions return raw image bytes
+            if ctype.startswith("image/"): # some versions return raw image bytes
                 return r.content
             j = r.json()
             img = (j.get("result") or {}).get("image") or j.get("image")
@@ -106,8 +106,15 @@ def _vision_ok(jpg_bytes):
     acct, token = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
     if not (acct and token):
         return True
-    q = ("Look carefully at this image. Does it show ANY of these: a figure with wings or an angel, "
-         "a glowing or haloed holy figure, a clearly visible human face, or written text/letters? "
+    # Narrow question: a silhouette, a figure seen from behind, hands, or decorative calligraphy
+    # patterns are allowed by the channel rules, so they must not count as a "YES".
+    q = ("Look carefully at this image. Answer YES only if it clearly shows at least one of these: "
+         "(1) a figure with wings, or an angel; "
+         "(2) a glowing, haloed or radiant holy-looking figure; "
+         "(3) a human face where the eyes, nose and mouth can be seen; "
+         "(4) readable words or letters (a caption, sign or watermark). "
+         "A person seen from behind, a small distant silhouette, a face hidden in shadow, hands, "
+         "and decorative patterns on walls are all fine and mean NO. "
          "Answer with exactly one word: YES or NO.")
     img = cv2.imdecode(np.frombuffer(jpg_bytes, np.uint8), cv2.IMREAD_COLOR)
     small = cv2.imencode(".jpg", cv2.resize(img, (512, 512)), [cv2.IMWRITE_JPEG_QUALITY, 85])[1].tobytes()
@@ -141,6 +148,7 @@ def _vision_ok(jpg_bytes):
 
 def generate(prompt, setting="", vision_check=True, palette="day"):
     """Returns path to a 1024x1024 JPEG (cached)."""
+    global BACKUPS
     CACHE.mkdir(parents=True, exist_ok=True)
     full = build_prompt(prompt, setting, palette)
     h = hashlib.sha1(full.encode()).hexdigest()[:16]
@@ -149,22 +157,30 @@ def generate(prompt, setting="", vision_check=True, palette="day"):
         return out
     if not (os.environ.get("CLOUDFLARE_ACCOUNT_ID") and os.environ.get("CLOUDFLARE_API_TOKEN")):
         return placeholder(full, out)
-    for attempt in range(3):
+    # Try 1: the scene as written. Try 2: the scene's own "setting" (a place, no people).
+    # Try 3: a safe stock scene. A picture the vision check rejected is NEVER used.
+    safe_setting = setting if setting and is_safe_prompt(setting) else random.choice(SAFE_FALLBACKS)
+    plans = [full, build_prompt(safe_setting + ", no people", "", palette),
+             build_prompt(random.choice(SAFE_FALLBACKS) + ", no people", "", palette)]
+    for attempt, full in enumerate(plans):
         try:
             data = _cloudflare(full, random.randint(1, 2**31 - 1))
         except QuotaExceeded:
             raise
-        except Exception as e:   # never lose the whole video over one picture
-            global BACKUPS
+        except Exception as e: # never lose the whole video over one picture
             BACKUPS += 1
             print(f"[imagegen] image failed, using backup picture: {e}")
             return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
         if not vision_check or _vision_ok(data):
             out.write_bytes(data)
             return out
-        full = build_prompt(random.choice(SAFE_FALLBACKS), "", palette) if attempt == 1 else full
-    out.write_bytes(data)  # last resort: safe fallback prompt result
-    return out
+        print(f"[imagegen] try {attempt + 1} rejected; "
+              + ("using the scene's setting with no people" if attempt == 0 else
+                 "using a safe stock scene" if attempt == 1 else "giving up on this picture"))
+    # All 3 pictures were rejected: never use a rejected picture, use the offline backup instead.
+    BACKUPS += 1
+    print("[imagegen] all tries rejected by the vision check; using backup picture")
+    return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
 
 
 # ---------- offline placeholder (demo mode / no keys) ----------
@@ -173,7 +189,7 @@ def placeholder(prompt, out):
     rnd = random.Random(prompt)
     S = 1024
     y = np.linspace(0, 1, S, dtype=np.float32)[:, None]
-    palettes = [((40, 80, 150), (120, 190, 240), (30, 60, 110)),   # BGR: dusk gold
+    palettes = [((40, 80, 150), (120, 190, 240), (30, 60, 110)), # BGR: dusk gold
                 ((70, 60, 40), (150, 170, 200), (40, 50, 60)),
                 ((90, 70, 50), (110, 160, 220), (30, 40, 70))]
     top, mid, ground = [np.array(c, np.float32) for c in rnd.choice(palettes)]

@@ -88,6 +88,12 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      - name: Get the background nasheed for Shorts (Pixabay Content License, halal/choir)
+        run: |
+          mkdir -p sounds
+          curl -fsSL -A "Mozilla/5.0" -o sounds/nasheed.mp3 "https://cdn.pixabay.com/download/audio/2026/03/10/audio_042d96ae90.mp3?filename=i_read_quran-copyright-free-background-nasheed-60-499769.mp3" \
+            && echo "nasheed ready" || { echo "::warning::could not download the nasheed - Shorts will use the generated sound"; rm -f sounds/nasheed.mp3; }
+
       - name: Generate videos
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

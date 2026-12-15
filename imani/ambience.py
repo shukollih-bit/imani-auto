@@ -34,8 +34,10 @@ def make_ambience(kind, seconds, out_path):
     own = [p for p in SOUNDS_DIR.glob("*") if p.suffix.lower() in (".mp3", ".wav", ".ogg", ".m4a", ".flac")]
     if own and kind in ("random", "own"):
         return random.choice(own)
-    if kind in ("random", "own"):
-        kind = random.choice(list(RECIPES))
+    # No generated noise any more (rain/ocean/wind/stream are switched off).
+    # Only your own sound files in sounds/ (e.g. the nasheed) are used; otherwise silence.
+    print(f"[ambience] none (no generated noise; asked for: {kind})")
+    return None
     d = int(seconds) + 3
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", RECIPES[kind].format(d=d),

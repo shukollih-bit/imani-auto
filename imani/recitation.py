@@ -117,7 +117,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     intro_end = 0.0
     if cin:
         intro_end = times[1][0] - 1.0  # the opening is over (and silent) 1 s before the Quran starts
-        audio = cinematic.add_nature_bed(audio, intro_end, work)
+        # (no nature sound under the opening any more)
 
     # 2. background scenes (one colour mood per theme), held for minutes, slow camera
     palette = th.get("palette", "night")

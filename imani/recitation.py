@@ -123,7 +123,10 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     palette = th.get("palette", "night")
     vision = cfg.get("image_vision_check", True)
     imgs = [imagegen.generate(p, "", vision, palette) for p in th["scenes"]]
-    intro_imgs = [imagegen.generate(p, "", vision, cin.get("palette", "blush")) for p in cin["shots"]] if cin else []
+    if cin and cin.get("shots"):  # new pictures for the opening
+        intro_imgs = [imagegen.generate(p, "", vision, cin.get("palette", "blush")) for p in cin["shots"]]
+    else:  # no "shots": the opening reuses the theme's own (already made) pictures
+        intro_imgs = list(imgs) if cin else []
     if imagegen.BACKUPS > 1:
         raise RuntimeError(f"{imagegen.BACKUPS} background pictures failed – not making this video")
     rest = total - intro_end

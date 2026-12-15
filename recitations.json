@@ -1,13 +1,24 @@
 {
   "_about": "Full-surah recitation videos. Audio: murattal recordings of the King Fahd Glorious Qur'an Printing Complex (Madinah), which the Complex offers for free general use incl. broadcasting channels and the private sector (qurancomplex.gov.sa/en/?p=3979). Files are fetched ayah by ayah from everyayah.com so every ayah's Arabic + Albanian text is shown exactly while it is recited.",
   "reciters": {
-    "hudhaify": {"folder": "Hudhaify_128kbps", "name": "Shejh Ali el-Hudhejfi", "credit": "Recitimi: Shejh Ali el-Hudhejfi – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"},
-    "ayyoub": {"folder": "Muhammad_Ayyoub_128kbps", "name": "Shejh Muhamed Ejjub", "credit": "Recitimi: Shejh Muhamed Ejjub – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"}
+    "hudhaify": {
+      "folder": "Hudhaify_128kbps",
+      "name": "Shejh Ali el-Hudhejfi",
+      "credit": "Recitimi: Shejh Ali el-Hudhejfi – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"
+    },
+    "ayyoub": {
+      "folder": "Muhammad_Ayyoub_128kbps",
+      "name": "Shejh Muhamed Ejjub",
+      "credit": "Recitimi: Shejh Muhamed Ejjub – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"
+    }
   },
   "default_reciter": "hudhaify",
   "themes": [
     {
-      "id": "mulk_sleep", "surah": 67, "palette": "night", "ambience": "rain",
+      "id": "mulk_sleep",
+      "surah": 67,
+      "palette": "night",
+      "ambience": "rain",
       "title": "Sureja Mulk para gjumit | Dëgjojeni çdo natë për gjumë të qetë 🌙",
       "thumbnail_text": "Sureja *Mulk* para gjumit",
       "intro": "Sureja Mulk, para gjumit. Shtrihu, qetësohu dhe dëgjoje me zemër.",
@@ -18,10 +29,20 @@
         "a soft white pillow and folded blanket in pale moonlight beside a small brass lantern",
         "a calm starry night sky reflected in a still lake"
       ],
-      "tags": ["sureja mulk", "sure mulk para gjumit", "kuran para gjumit", "kuran per gjume", "sureja el mulk", "kuran i qete"]
+      "tags": [
+        "sureja mulk",
+        "sure mulk para gjumit",
+        "kuran para gjumit",
+        "kuran per gjume",
+        "sureja el mulk",
+        "kuran i qete"
+      ]
     },
     {
-      "id": "maryam_pregnancy", "surah": 19, "palette": "pastel", "ambience": "none",
+      "id": "maryam_pregnancy",
+      "surah": 19,
+      "palette": "pastel",
+      "ambience": "none",
       "title": "Sureja Merjem për Gratë Shtatzëna | Dëgjojeni çdo ditë për lindje të lehtë 🤲",
       "thumbnail_text": "Sureja *Merjem* për gratë shtatzëna",
       "intro": "Sureja Merjem, për ty motër shtatzënë. Dëgjoje me qetësi dhe mbështetu tek Allahu.",
@@ -32,7 +53,29 @@
         "a small wooden baby crib with a soft white blanket in a bright peaceful room",
         "a quiet garden with flowers and a small fountain at dawn"
       ],
-      "tags": ["sureja merjem", "sure merjem per shtatzena", "kuran per shtatzena", "lindje e lehte", "sureja merjem shqip", "kuran per nenat"]
+      "tags": [
+        "sureja merjem",
+        "sure merjem per shtatzena",
+        "kuran per shtatzena",
+        "lindje e lehte",
+        "sureja merjem shqip",
+        "kuran per nenat"
+      ],
+      "cinematic_intro": {
+        "narration": "Mirë se erdhe në një moment paqeje dhe qetësie. Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+        "lead": 15,
+        "title_seconds": 5,
+        "voice_rate": "-18%",
+        "voice_pitch": "-6Hz",
+        "palette": "blush",
+        "shots": [
+          "a dreamlike flower garden at dawn, soft morning mist floating just above the ground, a winding path covered with rose and white flower petals, delicate blossoms moving in the breeze, soft sunlight passing through the mist",
+          "a graceful pregnant woman in a long flowing cream modest dress and a delicate white hijab walking slowly along a path covered with rose and white petals in a misty flower garden, seen from the side at a distance with her face turned away and hidden by the hijab, one hand resting gently on her belly, faces not visible",
+          "beautiful white swans gliding gracefully on a calm misty lake with soft natural reflections, white and blush pink flowers along the shore, soft morning light",
+          "delicate translucent white veils and flowing chiffon fabric moving gently in the breeze in a sunlit garden pavilion by a lake, soft sunbeams through morning mist, a few flower petals in the air",
+          "two graceful pregnant women in elegant flowing blush and champagne modest dresses and delicate hijabs walking slowly side by side over a petal-covered path toward a misty lake with white swans, seen from behind at a distance, faces not visible"
+        ]
+      }
     },
     {
       "id": "luqman_mothers",
@@ -57,10 +100,28 @@
         "kuran per femije",
         "sureja lukman",
         "recitim kurani per shtatzena"
-      ]
+      ],
+      "cinematic_intro": {
+        "narration": "Mirë se erdhe në një moment paqeje dhe qetësie. Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+        "lead": 15,
+        "title_seconds": 5,
+        "voice_rate": "-18%",
+        "voice_pitch": "-6Hz",
+        "palette": "blush",
+        "shots": [
+          "a dreamlike flower garden at dawn, soft morning mist floating just above the ground, a winding path covered with rose and white flower petals, delicate blossoms moving in the breeze, soft sunlight passing through the mist",
+          "a graceful pregnant woman in a long flowing cream modest dress and a delicate white hijab walking slowly along a path covered with rose and white petals in a misty flower garden, seen from the side at a distance with her face turned away and hidden by the hijab, one hand resting gently on her belly, faces not visible",
+          "beautiful white swans gliding gracefully on a calm misty lake with soft natural reflections, white and blush pink flowers along the shore, soft morning light",
+          "delicate translucent white veils and flowing chiffon fabric moving gently in the breeze in a sunlit garden pavilion by a lake, soft sunbeams through morning mist, a few flower petals in the air",
+          "two graceful pregnant women in elegant flowing blush and champagne modest dresses and delicate hijabs walking slowly side by side over a petal-covered path toward a misty lake with white swans, seen from behind at a distance, faces not visible"
+        ]
+      }
     },
     {
-      "id": "kahf_friday", "surah": 18, "palette": "day", "ambience": "none",
+      "id": "kahf_friday",
+      "surah": 18,
+      "palette": "day",
+      "ambience": "none",
       "title": "Sureja Kehf – Dëgjojeni çdo të Xhuma | Recitim i plotë 🕌",
       "thumbnail_text": "Sureja *Kehf* çdo të Xhuma",
       "intro": "Sureja Kehf, për ditën e Xhuma. Dëgjoje e plotë dhe le të të ndriçojë javën.",
@@ -71,10 +132,20 @@
         "an old mosque by a calm river on a bright Friday morning, empty courtyard",
         "where two seas meet, calm water stretching to the horizon"
       ],
-      "tags": ["sureja kehf", "sure kehf e premte", "kehf xhuma", "sureja el kehf", "kuran xhuma", "sure kehf shqip"]
+      "tags": [
+        "sureja kehf",
+        "sure kehf e premte",
+        "kehf xhuma",
+        "sureja el kehf",
+        "kuran xhuma",
+        "sure kehf shqip"
+      ]
     },
     {
-      "id": "yasin", "surah": 36, "palette": "day", "ambience": "none",
+      "id": "yasin",
+      "surah": 36,
+      "palette": "day",
+      "ambience": "none",
       "title": "Sureja Jasin | Recitim i plotë me përkthim shqip 🤲",
       "thumbnail_text": "Sureja *Jasin* e plotë",
       "intro": "Sureja Jasin, zemra e Kuranit. Dëgjoje me vëmendje.",
@@ -85,10 +156,19 @@
         "a quiet old town of white stone houses with a small mosque, clear morning",
         "the traveler's hands holding a wooden tasbih, close up of the hands only"
       ],
-      "tags": ["sureja jasin", "sure jasin shqip", "jasin i plote", "kuran shqip", "sureja jasin perkthim"]
+      "tags": [
+        "sureja jasin",
+        "sure jasin shqip",
+        "jasin i plote",
+        "kuran shqip",
+        "sureja jasin perkthim"
+      ]
     },
     {
-      "id": "rahman_calm", "surah": 55, "palette": "pastel", "ambience": "stream",
+      "id": "rahman_calm",
+      "surah": 55,
+      "palette": "pastel",
+      "ambience": "stream",
       "title": "Sureja Rahman për qetësi në zemër | Recitim i qetë 🌸",
       "thumbnail_text": "Sureja *Rahman* për qetësi",
       "intro": "Sureja Rahman. Merr frymë thellë dhe dëgjoje me zemër të qetë.",
@@ -99,10 +179,19 @@
         "calm sea with pearls of light on the water, dreamy and soft",
         "a field of flowers in pale pink and lavender under a soft sky"
       ],
-      "tags": ["sureja rahman", "sure rahman shqip", "kuran per qetesi", "sureja er rahman", "kuran i qete"]
+      "tags": [
+        "sureja rahman",
+        "sure rahman shqip",
+        "kuran per qetesi",
+        "sureja er rahman",
+        "kuran i qete"
+      ]
     },
     {
-      "id": "waqiah_rizq", "surah": 56, "palette": "night", "ambience": "none",
+      "id": "waqiah_rizq",
+      "surah": 56,
+      "palette": "night",
+      "ambience": "none",
       "title": "Sureja Vakia çdo natë | Recitim i qetë me përkthim shqip 🌙",
       "thumbnail_text": "Sureja *Vakia* çdo natë",
       "intro": "Sureja Vakia. Dëgjoje sonte me qetësi.",
@@ -113,7 +202,13 @@
         "rain falling softly on a garden at night, cool blue light",
         "moonlight over calm sea waves"
       ],
-      "tags": ["sureja vakia", "sure vakia shqip", "vakia cdo nate", "kuran per rizk", "kuran i qete"]
+      "tags": [
+        "sureja vakia",
+        "sure vakia shqip",
+        "vakia cdo nate",
+        "kuran per rizk",
+        "kuran i qete"
+      ]
     }
   ]
 }

@@ -10,7 +10,7 @@
   "_voice_options": "sq-AL-AnilaNeural (female) | sq-AL-IlirNeural (male)",
   "palettes": ["day", "night", "pastel"],
   "voice_rate": "-5%",
-  "ambience": "random",
+  "ambience": "own",
   "_ambience_options": "random | rain | ocean | wind | stream | own (files in sounds/) | none",
   "ambience_volume": 0.25,
   "short": {

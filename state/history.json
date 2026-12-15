@@ -35,6 +35,12 @@
    "kind": "short",
    "format": "history",
    "topic": "albania_1967"
+  },
+  {
+   "date": "2026-12-15",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "luqman_mothers"
   }
  ]
 }

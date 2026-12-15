@@ -116,10 +116,23 @@ jobs:
         run: |
           git config user.name "imani-bot"
           git config user.email "imani-bot@users.noreply.github.com"
-          git add state/
-          git commit -m "history: ${{ needs.plan.outputs.kind }} $(date -u +%F)" || echo "nothing to commit"
-          git pull --rebase --autostash || true
-          git push
+          # Keep this run's state, take the newest state from GitHub, merge, push.
+          # Retries if another run pushed in between (no more rebase conflicts).
+          if git diff --quiet -- state/ && [ -z "$(git ls-files --others --exclude-standard state/)" ]; then
+            echo "nothing to save"; exit 0
+          fi
+          mkdir -p /tmp/state_mine && cp state/*.json /tmp/state_mine/
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 merge_state.py /tmp/state_mine state
+            git add state/
+            git diff --cached --quiet && { echo "already saved"; exit 0; }
+            git commit -q -m "history: ${{ needs.plan.outputs.kind }} $(date -u +%F)"
+            git push -q origin HEAD:main && { echo "history saved"; exit 0; }
+            echo "someone else pushed first, trying again ($i)"; sleep $((i * 5))
+          done
+          echo "could not save history"; exit 1
 
       - name: Keep a copy of the videos (downloadable for 30 days)
         if: always()

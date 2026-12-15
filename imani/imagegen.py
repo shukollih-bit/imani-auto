@@ -36,11 +36,15 @@ FORBIDDEN = [
 ]
 
 STYLE = "cinematic digital matte painting, rich detail, wide shot, film still"
+PHOTO_STYLE = ("ethereal fine-art photograph, realistic, natural proportions, shallow depth of field, "
+               "luxury cinematic film still, elegant and serene, wide shot")
 # Each video picks one colour mood (config "palettes"); no golden/yellow look.
 PALETTES = {
     "day": "clear natural daylight, true-to-life neutral colours, fresh greens and soft blue sky, crisp air, no golden tint",
     "night": "calm night, cool silver moonlight, deep blue and teal tones, soft stars, peaceful, no golden tint",
     "pastel": "soft dreamy pastel colours, gentle diffused morning light, pale pink, lavender and mint tones, airy, no golden tint",
+    # blush: for the expectant-mothers openings (white, cream, blush pink, champagne; realistic photo look)
+    "blush": "soft ethereal morning light through mist, white, cream, blush pink and champagne tones, delicate and airy, natural true-to-life colours, not oversaturated",
 }
 SAFETY = ("no text, no letters, no watermark; any people are small distant silhouettes or seen "
           "from behind, faces not visible")
@@ -64,7 +68,8 @@ def build_prompt(prompt, setting="", palette="day"):
         print(f"[imagegen] unsafe prompt replaced: {prompt[:80]}")
         prompt = setting if setting and is_safe_prompt(setting) else random.choice(SAFE_FALLBACKS)
     prompt = re.sub(r"(warm )?golden[- ]hour|golden light|sunset glow", "", prompt, flags=re.I)
-    return f"{prompt.strip().rstrip('.')}. {STYLE}, {PALETTES.get(palette, PALETTES['day'])}. {SAFETY}."
+    style = PHOTO_STYLE if palette == "blush" else STYLE
+    return f"{prompt.strip().rstrip('.')}. {style}, {PALETTES.get(palette, PALETTES['day'])}. {SAFETY}."
 
 
 def _cloudflare(prompt, seed):

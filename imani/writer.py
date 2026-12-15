@@ -108,24 +108,22 @@ def _call_github(model: str, user_prompt: str) -> str:
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt}]
     errors = []
     # GitHub Models sometimes answers 200 with just "OK" and no result. Try the request styles in turn:
-    # plain JSON (no API-version header), the newer API version, then the older Azure endpoint.
+    # plain JSON (no API-version header), then the newer API version.
     for url, mname, extra in _github_variants(model):
         try:
             text = _github_request(url, mname, extra, token, msgs)
             print(f"[github-models] {model} answered via {url.split('/')[2]} {extra or ''}".rstrip())
             return text
-        except RuntimeError as e:
-            errors.append(str(e)[:200])
+        except Exception as e:
+            errors.append(str(e)[:300])
             if "too long" in str(e) or " 429 " in str(e):
                 break  # same limit on every style, no point trying the others
     raise RuntimeError(" / ".join(errors))
 
 
 def _github_variants(model):
-    short = model.split("/", 1)[-1]  # the old endpoint wants "gpt-4.1", not "openai/gpt-4.1"
     return [("https://models.github.ai/inference/chat/completions", model, {}),
-            ("https://models.github.ai/inference/chat/completions", model, {"X-GitHub-Api-Version": "2026-03-10"}),
-            ("https://models.inference.ai.azure.com/chat/completions", short, {})]
+            ("https://models.github.ai/inference/chat/completions", model, {"X-GitHub-Api-Version": "2026-03-10"})]
 
 
 def _github_request(url, model, extra_headers, token, msgs):
@@ -144,7 +142,10 @@ def _github_request(url, model, extra_headers, token, msgs):
         try:
             ch = r.json()["choices"][0]
         except Exception:
-            raise RuntimeError(f"GitHub Models {model}: unexpected answer {r.status_code} {r.text[:300]!r}")
+            info = {k: r.headers.get(k) for k in ("content-type", "content-length", "x-github-request-id",
+                                                  "x-ratelimit-remaining-requests", "server")}
+            raise RuntimeError(f"GitHub Models {model}: unexpected answer {r.status_code} "
+                               f"{r.text[:120]!r} final-url={r.url} redirects={len(r.history)} {info}")
         if ch.get("finish_reason") == "length":
             raise RuntimeError(f"GitHub Models {model}: answer too long for the free limit")
         return ch["message"]["content"]
@@ -192,7 +193,7 @@ def _call_llm(model: str, user_prompt: str) -> dict:
         try:
             return _call_one(m, user_prompt)
         except Exception as e:
-            print(f"[llm] {m} failed: {str(e)[:300]}")
+            print(f"[llm] {m} failed: {str(e)[:900]}")
             errors.append(f"{m}: {str(e)[:200]}")
     raise RuntimeError("All text models failed: " + " | ".join(errors))
 

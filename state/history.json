@@ -41,6 +41,12 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "luqman_mothers"
+  },
+  {
+   "date": "2026-12-15",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "maryam_mothers"
   }
  ]
 }

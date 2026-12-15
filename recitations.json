@@ -18,7 +18,7 @@
       "id": "mulk_sleep",
       "surah": 67,
       "palette": "night",
-      "ambience": "rain",
+      "ambience": "none",
       "title": "Sureja Mulk para gjumit | Dëgjojeni çdo natë për gjumë të qetë 🌙",
       "thumbnail_text": "Sureja *Mulk* para gjumit",
       "intro": "Sureja Mulk, para gjumit. Shtrihu, qetësohu dhe dëgjoje me zemër.",
@@ -62,7 +62,7 @@
         "kuran per nenat"
       ],
       "cinematic_intro": {
-        "narration": "Mirë se erdhe në një moment paqeje dhe qetësie. Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+        "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
         "lead": 15,
         "title_seconds": 5,
         "voice_rate": "-18%",
@@ -102,7 +102,7 @@
         "recitim kurani per shtatzena"
       ],
       "cinematic_intro": {
-        "narration": "Mirë se erdhe në një moment paqeje dhe qetësie. Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+        "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
         "lead": 15,
         "title_seconds": 5,
         "voice_rate": "-18%",
@@ -162,7 +162,7 @@
       "id": "rahman_calm",
       "surah": 55,
       "palette": "pastel",
-      "ambience": "stream",
+      "ambience": "none",
       "title": "Sureja Rahman për qetësi në zemër | Recitim i qetë 🌸",
       "thumbnail_text": "Sureja *Rahman* për qetësi",
       "intro": "Sureja Rahman. Merr frymë thellë dhe dëgjoje me zemër të qetë.",

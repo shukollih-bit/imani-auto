@@ -140,6 +140,22 @@ jobs:
           done
           echo "could not save history"; exit 1
 
+      - name: Save preview pictures + opening sound (branch "previews", for checking a video before posting)
+        if: always()
+        run: |
+          shopt -s nullglob
+          vids=(out/*/video.mp4)
+          if [ ${#vids[@]} -eq 0 ]; then echo "no video"; exit 0; fi
+          mkdir -p /tmp/prev
+          for t in 3 9 15 21 27 33 38 45 70; do
+            ffmpeg -loglevel error -ss $t -i "${vids[0]}" -frames:v 1 -vf scale=960:-2 -q:v 3 /tmp/prev/frame_$(printf %03d $t)s.jpg || true
+          done
+          ffmpeg -loglevel error -i "${vids[0]}" -t 50 -vn -c:a libmp3lame -b:a 128k /tmp/prev/opening_sound.mp3 || true
+          cd /tmp/prev && git init -q && git checkout -q -b previews && git add . \
+            && git -c user.name=imani-bot -c user.email=imani-bot@users.noreply.github.com commit -qm "preview run ${{ github.run_number }}" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" previews \
+            && echo "previews saved" || echo "could not save previews"
+
       - name: Keep a copy of the videos (downloadable for 30 days)
         if: always()
         uses: actions/upload-artifact@v4

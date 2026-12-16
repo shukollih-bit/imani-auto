@@ -21,7 +21,7 @@ on:
         description: "recitation only: mulk_sleep, maryam_pregnancy, kahf_friday, yasin, rahman_calm, waqiah_rizq (empty = next)"
         default: ""
       upload:
-        description: "upload to YouTube? yes / no (no = just make it so you can watch it first)"
+        description: "upload to YouTube? yes / no / private (no = just make it; private = upload private only, to check claims first)"
         default: "no"
 
 permissions:
@@ -110,11 +110,12 @@ jobs:
           python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT} ${THEME:+--theme $THEME}
 
       - name: Upload to YouTube (title, description, tags, thumbnail, schedule)
-        if: ${{ env.YT_REFRESH_TOKEN != '' && (github.event_name == 'schedule' || github.event.inputs.upload == 'yes') }}
+        if: ${{ env.YT_REFRESH_TOKEN != '' && (github.event_name == 'schedule' || github.event.inputs.upload == 'yes' || github.event.inputs.upload == 'private') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          UPLOAD_PRIVATE: ${{ github.event.inputs.upload == 'private' && '1' || '' }}
         run: python upload.py
 
       - name: Save history (so verses don't repeat)

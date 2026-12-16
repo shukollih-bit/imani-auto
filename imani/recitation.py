@@ -44,6 +44,20 @@ def _get(url, binary=False):
     raise RuntimeError(f"download failed {url}: {last}")
 
 
+def _get_file(url):
+    """Download a whole-surah audio file (Wikimedia asks for a descriptive User-Agent)."""
+    last = None
+    for i in range(4):
+        try:
+            r = requests.get(url, timeout=120, headers={"User-Agent": "imani-auto/1.0 (https://www.youtube.com/@imanishqip) python-requests"})
+            r.raise_for_status()
+            return r.content
+        except Exception as e:
+            last = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError(f"download failed {url}: {last}")
+
+
 def surah_text(n, ar_ed, sq_ed):
     data = _get(SURAH_API.format(n=n, ar=ar_ed, sq=sq_ed))["data"]
     ar, sq = data[0], data[1]
@@ -106,11 +120,19 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
     if not welcome:
         parts.append(intro)
-    if th["surah"] not in (1, 9):
+    full = th.get("audio")  # one file for the whole surah (CC0 e.g. Aaqib Azeez, Copyright Free Sadaqah) + ayah start times
+    if full:
+        fa = work / ("surah." + full["url"].split("?")[0].rsplit(".", 1)[-1])
+        fa.write_bytes(_get_file(full["url"]))
+        fm = work / "surah.m4a"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(fa), "-c:a", "aac", "-b:a", "192k", str(fm)],
+                       check=True)
+        parts.append(fm)
+    elif th["surah"] not in (1, 9):
         b = work / "bismillah.mp3"
         b.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=1, a=1), binary=True))
         parts.append(b)
-    for a in ayahs:
+    for a in ([] if full else ayahs):
         f = work / f"a{a['ayah']:03d}.mp3"
         f.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=th["surah"], a=a["ayah"]), binary=True))
         parts.append(f)
@@ -185,7 +207,13 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
     off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0)  # no intro part with a welcome card
     shown = min(len(ayahs), len(times) - off)  # ayahs actually in the video
-    for a, (s, e) in zip(ayahs, times[off:]):
+    vt = times[off:]
+    if full:  # each ayah on screen from its start time inside the whole-surah file
+        s0, e0 = times[0 if welcome else 1]
+        st = [s0 + float(x) for x in full["starts"]]
+        vt = [(x, (st[i + 1] - 0.15) if i + 1 < len(st) else e0) for i, x in enumerate(st)]
+        shown = min(len(ayahs), len(vt))
+    for a, (s, e) in zip(ayahs, vt):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
     if outro:  # thank-you text while the outro voice plays
         scenes.append({"start": times[-1][0], "end": times[-1][1] + 1.5,

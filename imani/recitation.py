@@ -75,6 +75,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     th = pick_theme(conf, theme_id)
     rc = conf["reciters"][reciter or th.get("reciter") or conf["default_reciter"]]
     cin = th.get("cinematic_intro")  # optional cinematic opening (intro.py)
+    welcome = th.get("welcome")  # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
     W, H = cfg["long"]["width"], cfg["long"]["height"]
     date = dt.date.today()
     out_dir = Path(out_root) / f"{date.isoformat()}_recitation_{th['id']}"
@@ -91,9 +92,10 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if cin:
         cinematic.narrate(cin["narration"], cin.get("voice", cfg["voice"]), cin.get("voice_rate", "-18%"),
                           cin.get("voice_pitch", "-6Hz"), intro, work)
-    else:
+    elif not welcome:
         speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
-    parts.append(intro)
+    if not welcome:
+        parts.append(intro)
     if th["surah"] not in (1, 9):
         b = work / "bismillah.mp3"
         b.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=1, a=1), binary=True))
@@ -103,7 +105,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         f.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=th["surah"], a=a["ayah"]), binary=True))
         parts.append(f)
     GAP = 0.6
-    t = float(cin.get("lead", 12)) if cin else 1.5  # pictures first, then the voice
+    t = float(cin.get("lead", 12)) if cin else (float(welcome.get("seconds", 5)) if welcome else 1.5)  # pictures first
     times = []
     for i, p in enumerate(parts):
         d = duration(p)
@@ -114,6 +116,12 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     total = t + 4.0  # calm ending on the first scene
     audio = work / "recitation.m4a"
     _concat(parts, times, total, audio)
+    if welcome:  # after the silent welcome card the surah fades in softly
+        faded = work / "recitation_fade.m4a"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-af",
+                        f"afade=t=in:st={times[0][0]:.2f}:d={float(welcome.get('fade', 3)):.1f}",
+                        "-c:a", "aac", "-b:a", "160k", str(faded)], check=True)
+        audio = faded
     intro_end = 0.0
     if cin:
         intro_end = times[1][0] - 1.0  # the opening is over (and silent) 1 s before the Quran starts
@@ -152,9 +160,11 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if cin:  # title after the narration, alone on screen
         scenes = [{"start": times[0][1] + 0.6, "end": times[1][0] - 1.2, "headline": th["thumbnail_text"],
                    "words": []}]
+    elif welcome:  # "Mire se vini" on the first picture, in silence
+        scenes = [{"start": 0.3, "end": times[0][0] - 0.4, "headline": welcome["text"], "words": []}]
     else:
         scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
-    off = 2 if th["surah"] not in (1, 9) else 1
+    off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0)  # no intro part with a welcome card
     for a, (s, e) in zip(ayahs, times[off:]):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
     ass = work / "subs.ass"

@@ -59,6 +59,12 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "yasin_morning_short"
+  },
+  {
+   "date": "2026-12-16",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "anbiya_children"
   }
  ]
 }

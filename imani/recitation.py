@@ -50,8 +50,13 @@ def surah_text(n, ar_ed, sq_ed):
     out = []
     for a, t in zip(ar["ayahs"], sq["ayahs"]):
         txt = a["text"].strip()
-        if a["numberInSurah"] == 1 and n not in (1, 9) and txt.startswith(BISMILLAH):
-            txt = txt[len(BISMILLAH):].strip()
+        if a["numberInSurah"] == 1 and n not in (1, 9):
+            if txt.startswith(BISMILLAH):
+                txt = txt[len(BISMILLAH):].strip()
+            else:  # the text source writes the Bismillah with slightly different marks: drop its 4 words
+                w = txt.split()
+                if len(w) > 4 and w[0].startswith("ب") and "س" in w[0]:
+                    txt = " ".join(w[4:])
         out.append({"ayah": a["numberInSurah"], "arabic": txt, "albanian": t["text"].strip(),
                     "surah": n, "surah_name": ar["englishName"]})
     return out, ar["englishName"]
@@ -142,6 +147,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     imgs = imgs[:n] + [imgs[0]]  # end on the first picture → smooth loop
     seg = rest / (len(imgs) - 0.6)  # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
+    dim = float(th.get("dim", 0.22))  # darker background = easier to read the ayah text (bright pictures)
     items = cinematic.build_items(intro_imgs, W, H, intro_end, XFADE) if cin else []
     first_main = len(items)
     for i, img in enumerate(imgs):
@@ -153,7 +159,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     for i, it in enumerate(items):
         it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
         if i >= first_main:
-            it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, 0.22, palette, zoom=0.06))(
+            it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, dim, palette, zoom=0.06))(
                 it["img"], it["motion"])
 
     # 3. on-screen text: title over the intro, then each ayah (Arabic + Albanian) while it is recited

@@ -71,6 +71,12 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "rum_family"
+  },
+  {
+   "date": "2026-12-16",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "duha_comfort"
   }
  ]
 }

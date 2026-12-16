@@ -95,6 +95,12 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "rum_family_short"
+  },
+  {
+   "date": "2026-12-16",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "anbiya_children_short"
   }
  ]
 }

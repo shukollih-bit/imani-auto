@@ -10,6 +10,16 @@
       "folder": "Muhammad_Ayyoub_128kbps",
       "name": "Shejh Muhamed Ejjub",
       "credit": "Recitimi: Shejh Muhamed Ejjub – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"
+    },
+    "sadaqah": {
+      "folder": null,
+      "name": "Copyright Free Sadaqah",
+      "credit": "Recitimi: Copyright Free Sadaqah – CC0 1.0 (domen publik), copyright-free-sadaqah.github.io"
+    },
+    "aaqib": {
+      "folder": null,
+      "name": "Aaqib Azeez",
+      "credit": "Recitimi: Aaqib Azeez (عاقب عزيز) – CC0 1.0 (domen publik), Wikimedia Commons"
     }
   },
   "default_reciter": "hudhaify",
@@ -364,7 +374,7 @@
       "thumbnail_text": "Kuran për *dashuri* në familje",
       "about": "Sureja Rum e plotë me recitim të qetë, për qetësi, dashuri dhe mëshirë në shtëpi. Në këtë sure (ajeti 21) Allahu thotë se krijoi për ne bashkëshortë që të gjejmë qetësi tek ata, dhe vuri mes nesh dashuri e mëshirë. Dëgjojeni me familjen tuaj dhe lutuni për njëri-tjetrin.",
       "scenes": [
-        "a happy family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, warm afternoon light, faces not visible",
+        "a happy Muslim family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, the mother wearing a soft beige hijab that fully covers her hair and a long loose modest abaya with long sleeves, warm afternoon light, faces not visible",
         "a warm cozy family dinner table with home-cooked food, fresh bread and soft candle light in a welcoming home, no people",
         "a cozy living room in the evening with a crackling fireplace, soft blankets, warm lamps and cups of tea, inviting and calm",
         "a parent and a small child, seen only by their hands, building a wooden puzzle together on a soft rug in warm sunlight"
@@ -414,6 +424,137 @@
         "kuran shqip",
         "recitim kurani",
         "kuran i qete"
+      ]
+    },
+    {
+      "palette": "blush",
+      "ambience": "none",
+      "dim": 0.3,
+      "outro_file": "voice/lira_outro.mp3",
+      "outro_text": "Faleminderit që e shikuat – Imani",
+      "id": "duha_comfort",
+      "surah": 93,
+      "surah_name_sq": "Duha",
+      "reciter": "sadaqah",
+      "intro_file": "voice/lira_intro_duha.mp3",
+      "intro": "Mirë se vini në kanalin tonë, Imani. Nëse zemra jote është e lodhur sot, dëgjo Suren Duha. Allahu i thotë të Dërguarit të Tij: Zoti yt nuk të ka braktisur.",
+      "audio": {
+        "url": "https://copyright-free-sadaqah.github.io/Surah/93.%20Ad%20Duhaa.mp3",
+        "starts": [
+          7.5,
+          9.85,
+          13.6,
+          19,
+          25.15,
+          31.35,
+          37.65,
+          44.35,
+          51.25,
+          56.7,
+          63.25
+        ]
+      },
+      "title": "Kuran për Zemrën e Mërzitur 🤍 | Sureja Duha – Zoti yt nuk të ka braktisur",
+      "thumbnail_text": "Zoti yt nuk të ka braktisur",
+      "about": "Kur zemra lodhet dhe ndihesh vetëm, Sureja Duha të kujton se Allahu nuk të ka braktisur. Dëgjoje me qetësi, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+      "scenes": [
+        "a young Muslim woman wearing a soft cream hijab that fully covers her hair and a long loose modest dress with long sleeves, seen from behind, sitting by a big window at sunrise holding a warm cup of tea, golden morning light filling a calm cozy room, face not visible",
+        "golden morning sunlight rising over misty green hills and a quiet village, peaceful and hopeful",
+        "a woman's hands in long sleeves resting on an open Quran on a wooden stand beside a sunny window, soft morning light, no face",
+        "white curtains moving gently in a sunlit room with fresh white flowers on the windowsill, calm and bright, no people"
+      ],
+      "tags": [
+        "sureja duha",
+        "kuran per zemren",
+        "kuran per qetesi",
+        "zoti yt nuk te ka braktisur",
+        "kuran shqip",
+        "surja ed duha"
+      ]
+    },
+    {
+      "palette": "blush",
+      "ambience": "none",
+      "dim": 0.3,
+      "outro_file": "voice/lira_outro.mp3",
+      "outro_text": "Faleminderit që e shikuat – Imani",
+      "id": "sharh_ease",
+      "surah": 94,
+      "surah_name_sq": "Inshirah (Esh-Sherh)",
+      "reciter": "sadaqah",
+      "intro_file": "voice/lira_intro_inshirah.mp3",
+      "intro": "Mirë se vini në kanalin tonë, Imani. Ky recitim është për çdo zemër që kalon një vështirësi. Dëgjoni Suren Inshirah: me të vërtetë, pas vështirësisë vjen lehtësimi.",
+      "audio": {
+        "url": "https://copyright-free-sadaqah.github.io/Surah/94.%20Al%20Inshirah.mp3",
+        "starts": [
+          6.6,
+          10.6,
+          15.4,
+          21,
+          24.4,
+          30,
+          35.8,
+          40.1
+        ]
+      },
+      "title": "Pas Vështirësisë Vjen Lehtësimi 🤲 | Sureja Inshirah (Esh-Sherh)",
+      "thumbnail_text": "Pas vështirësisë vjen lehtësimi",
+      "about": "Për çdo zemër që kalon një kohë të vështirë: Sureja Inshirah na premton se pas vështirësisë vjen lehtësimi. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+      "scenes": [
+        "a Muslim woman wearing a light blue hijab that fully covers her hair and a long loose modest coat, seen from behind, standing on a green hill looking at a wide bright valley after rain with a rainbow in the sky, face not visible",
+        "warm sunlight breaking through dark clouds over a calm sea, hopeful and peaceful, no people",
+        "a narrow mountain path opening into a sunny green meadow full of wildflowers, no people",
+        "a Muslim mother wearing a beige hijab and a long loose abaya, seen from behind, holding the hand of a small child as they walk toward a bright sunrise, faces not visible"
+      ],
+      "tags": [
+        "sureja inshirah",
+        "sureja sherh",
+        "pas veshtiresise vjen lehtesimi",
+        "kuran per veshtiresi",
+        "kuran per qetesi",
+        "kuran shqip"
+      ]
+    },
+    {
+      "palette": "blush",
+      "ambience": "none",
+      "dim": 0.3,
+      "outro_file": "voice/lira_outro.mp3",
+      "outro_text": "Faleminderit që e shikuat – Imani",
+      "id": "fatiha_home",
+      "surah": 1,
+      "surah_name_sq": "Fatiha",
+      "reciter": "aaqib",
+      "intro_file": "voice/lira_intro_fatiha.mp3",
+      "intro": "Mirë se vini në kanalin tonë, Imani. Le ta fillojmë me Suren Fatiha, nënën e Kuranit, lutjen që e themi në çdo namaz. Allahu e mbushtë shtëpinë tuaj me bekim.",
+      "audio": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Chapter_1%2C_Al-Fatiha_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
+        "starts": [
+          7.65,
+          14.3,
+          20.4,
+          25.2,
+          30,
+          37.55,
+          43.85
+        ]
+      },
+      "title": "Sureja Fatiha për Bekim në Shtëpi 🏡 | Nëna e Kuranit",
+      "thumbnail_text": "Fatiha – bekim për shtëpinë",
+      "about": "Sureja Fatiha, nëna e Kuranit dhe lutja që e themi në çdo namaz. Dëgjoje për bekim në shtëpinë dhe familjen tënde, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+      "scenes": [
+        "a bright clean family home in the morning, sunlight falling on a prayer rug laid by the window, fresh flowers on a table, calm and blessed, no people",
+        "a Muslim mother wearing a soft white hijab that fully covers her hair and a long loose modest dress with long sleeves, seen from behind, opening the curtains to let warm morning light into a cozy living room, face not visible",
+        "a family breakfast table with fresh bread, honey, dates and tea in warm morning light, no people",
+        "a peaceful garden courtyard with a small stone fountain, roses and lemon trees in soft morning sun, no people"
+      ],
+      "tags": [
+        "sureja fatiha",
+        "fatiha",
+        "kuran per bekim ne shtepi",
+        "nena e kuranit",
+        "kuran shqip",
+        "el fatiha"
       ]
     }
   ]

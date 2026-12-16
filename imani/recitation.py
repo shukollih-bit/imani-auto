@@ -100,6 +100,8 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if cin:
         cinematic.narrate(cin["narration"], cin.get("voice", cfg["voice"]), cin.get("voice_rate", "-18%"),
                           cin.get("voice_pitch", "-6Hz"), intro, work)
+    elif th.get("intro_file"):  # ready-made intro voice in the repo (e.g. Lira, made with Speko)
+        intro = ROOT / th["intro_file"]
     elif not welcome:
         speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
     if not welcome:
@@ -115,6 +117,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         if short and sum(duration(p) + 0.6 for p in parts) > float(short.get("max_seconds", 58)) - 2:
             parts.pop()  # this ayah would make the Short longer than 1 minute
             break
+    outro = ROOT / th["outro_file"] if th.get("outro_file") else None  # e.g. Lira: "Faleminderit..."
+    if outro:
+        parts.append(outro)
     GAP = 0.6
     t = float(cin.get("lead", 12)) if cin else (float(welcome.get("seconds", 5)) if welcome else 1.5)  # pictures first
     times = []
@@ -182,6 +187,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     shown = min(len(ayahs), len(times) - off)  # ayahs actually in the video
     for a, (s, e) in zip(ayahs, times[off:]):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
+    if outro:  # thank-you text while the outro voice plays
+        scenes.append({"start": times[-1][0], "end": times[-1][1] + 1.5,
+                       "headline": th.get("outro_text", "Faleminderit që e shikuat"), "words": []})
     ass = work / "subs.ass"
     captions.build(ass, W, H, scenes, cfg["fonts"], cfg["channel_name"], total)
 

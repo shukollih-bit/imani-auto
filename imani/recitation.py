@@ -82,6 +82,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     cin = th.get("cinematic_intro")  # optional cinematic opening (intro.py)
     welcome = th.get("welcome")  # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
     W, H = cfg["long"]["width"], cfg["long"]["height"]
+    short = th.get("short")  # vertical Short (max ~1 min): {"max_seconds": 58, "hook_seconds": 4.5}
+    if short:
+        W, H = cfg.get("short", {}).get("width", 1080), cfg.get("short", {}).get("height", 1920)
     date = dt.date.today()
     out_dir = Path(out_root) / f"{date.isoformat()}_recitation_{th['id']}"
     work = out_dir / "_work"
@@ -109,6 +112,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         f = work / f"a{a['ayah']:03d}.mp3"
         f.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=th["surah"], a=a["ayah"]), binary=True))
         parts.append(f)
+        if short and sum(duration(p) + 0.6 for p in parts) > float(short.get("max_seconds", 58)) - 2:
+            parts.pop()  # this ayah would make the Short longer than 1 minute
+            break
     GAP = 0.6
     t = float(cin.get("lead", 12)) if cin else (float(welcome.get("seconds", 5)) if welcome else 1.5)  # pictures first
     times = []
@@ -118,13 +124,14 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         t += d + GAP
         if i == 0 and cin:
             t += float(cin.get("title_seconds", 5))  # the title, alone, before the Bismillah
-    total = t + 4.0  # calm ending on the first scene
+    total = t + (1.0 if short else 4.0)  # calm ending on the first scene
     audio = work / "recitation.m4a"
     _concat(parts, times, total, audio)
     if welcome:  # after the silent welcome card the surah fades in softly
         faded = work / "recitation_fade.m4a"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-af",
-                        f"afade=t=in:st={times[0][0]:.2f}:d={float(welcome.get('fade', 3)):.1f}",
+                        f"afade=t=in:st={times[0][0]:.2f}:d={float(welcome.get('fade', 3)):.1f}"
+                        + (f",afade=t=out:st={total - 2.5:.2f}:d=2.5" if short else ""),
                         "-c:a", "aac", "-b:a", "160k", str(faded)], check=True)
         audio = faded
     intro_end = 0.0
@@ -143,7 +150,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if imagegen.BACKUPS > 1:
         raise RuntimeError(f"{imagegen.BACKUPS} background pictures failed – not making this video")
     rest = total - intro_end
-    n = max(2, min(len(imgs), int(rest // 90) + 1))  # at least ~1.5 min per scene
+    n = len(imgs) if short else max(2, min(len(imgs), int(rest // 90) + 1))  # at least ~1.5 min per scene
     imgs = imgs[:n] + [imgs[0]]  # end on the first picture → smooth loop
     seg = rest / (len(imgs) - 0.6)  # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
@@ -167,10 +174,12 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         scenes = [{"start": times[0][1] + 0.6, "end": times[1][0] - 1.2, "headline": th["thumbnail_text"],
                    "words": []}]
     elif welcome:  # "Mire se vini" on the first picture, in silence
-        scenes = [{"start": 0.3, "end": times[0][0] - 0.4, "headline": welcome["text"], "words": []}]
+        hook_end = float(short.get("hook_seconds", 4.5)) if short else times[0][0] - 0.4  # a Short: hook over the opening
+        scenes = [{"start": 0.3, "end": hook_end, "headline": welcome["text"], "words": []}]
     else:
         scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
     off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0)  # no intro part with a welcome card
+    shown = min(len(ayahs), len(times) - off)  # ayahs actually in the video
     for a, (s, e) in zip(ayahs, times[off:]):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
     ass = work / "subs.ass"
@@ -186,8 +195,8 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     mins = int(total // 60)
     desc = "\n".join([
         th["about"], "",
-        f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {len(ayahs)} ajete, me tekstin arab dhe përkthimin shqip për çdo ajet.",
-        f"⏱️ Kohëzgjatja: rreth {mins} minuta.", "",
+        f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {('ajetet 1–' + str(shown)) if short else (str(len(ayahs)) + ' ajete')}, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+        ("⏱️ 1 minutë Kuran për bekime gjatë gjithë ditës." if short else f"⏱️ Kohëzgjatja: rreth {mins} minuta."), "",
         f"🔔 Abonohu: https://www.youtube.com/@imanishqip?sub_confirmation=1",
         "🤲 Shkruaj në komente një lutje për veten dhe familjen tënde.", "",
         rc["credit"], cfg["translation_credit"], cfg.get("arabic_credit", ""), "",
@@ -195,7 +204,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     ])
     tags = list(dict.fromkeys(th["tags"] + ["kuran", "kurani shqip", "recitim kurani", rc["name"].lower()]))
     meta = {"title": th["title"][:100], "description": desc, "tags": tags, "hashtags": ["#kurani", "#islam", "#imani"],
-            "kind": "long", "format": "recitation", "theme": th["id"], "palette": palette,
+            "kind": "short" if short else "long", "format": "recitation", "theme": th["id"], "palette": palette,
             "duration_sec": round(total, 1), "categoryId": cfg.get("youtube", {}).get("category_id", "27")}
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 

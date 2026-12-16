@@ -11,6 +11,7 @@ ahead, the video is uploaded private and YouTube publishes it at that time.
 import argparse
 import datetime as dt
 import json
+import os
 import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -98,7 +99,13 @@ def main():
         else:
             when = publish_at(kind, ycfg, seen.get(kind, 0))
             seen[kind] = seen.get(kind, 0) + 1
+        private_only = os.environ.get("UPLOAD_PRIVATE") == "1"  # upload=private: keep it private, no schedule
+        if private_only:
+            when = None
+            print("   (private only, not scheduled)")
         body = body_for(meta, ycfg, when)
+        if private_only:
+            body["status"]["privacyStatus"] = "private"
         print(f"\n▶ {meta['title']}  [{kind}]  publish: {when or 'now'}")
         if args.dry_run:
             print(json.dumps(body, ensure_ascii=False, indent=2))
@@ -122,7 +129,7 @@ def main():
                 print(f"  playlist skipped: {e}")
 
         st = yt.status(vid)
-        locked = (not when) and st.get("privacyStatus") == "private"
+        locked = (not when) and not private_only and st.get("privacyStatus") == "private"
         if locked:
             problems.append(vid)
             print("  ⚠️ YouTube kept this video PRIVATE although it was sent as public. Your API project "

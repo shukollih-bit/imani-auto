@@ -276,6 +276,43 @@
         "kuran i qete"
       ],
       "dim": 0.45
+    },
+    {
+      "id": "yasin_morning_short",
+      "surah": 36,
+      "palette": "day",
+      "ambience": "none",
+      "title": "1 Minutë Kuran për Bekime Gjatë Gjithë Ditës 🤲 | Sureja Jasin #shorts",
+      "thumbnail_text": "1 minutë Kuran për *bekime*",
+      "surah_name_sq": "Jasin",
+      "welcome": {
+        "text": "1 minutë Kuran për bekime gjatë gjithë ditës",
+        "seconds": 0.3,
+        "fade": 2
+      },
+      "intro": "",
+      "about": "1 minutë Kuran për bekime gjatë gjithë ditës 🤲 Fillimi i Suresë Jasin me recitim të qetë. Dëgjoje në mëngjes dhe sill bekimet në shtëpi. Versioni i plotë është në kanal.",
+      "scenes": [
+        "soft morning sunlight streaming through a window with sheer white curtains into a calm cozy living room with green plants and a folded prayer rug, peaceful, no people",
+        "a cup of tea and a small plate of dates on a wooden table by a sunlit window at sunrise, white curtains moving gently, warm calm home",
+        "a peaceful home courtyard garden at sunrise with a small stone fountain, roses and lemon trees, morning dew and soft light",
+        "sunrise over gentle misty hills seen from a cozy home balcony with flowers in pots, fresh calm morning light"
+      ],
+      "tags": [
+        "kuran 1 minute",
+        "kuran per bekim",
+        "kuran per mengjes",
+        "sureja jasin",
+        "kuran shorts",
+        "kuran per bereqet",
+        "sure jasin shqip",
+        "kuran i qete"
+      ],
+      "dim": 0.45,
+      "short": {
+        "max_seconds": 58,
+        "hook_seconds": 4.5
+      }
     }
   ]
 }

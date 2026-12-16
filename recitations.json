@@ -241,6 +241,40 @@
         "kuran per rizk",
         "kuran i qete"
       ]
+    },
+    {
+      "id": "yasin_morning_home",
+      "surah": 36,
+      "palette": "day",
+      "ambience": "none",
+      "title": "Kuran për ta Nisur Ditën me Bekime në Shtëpi 🤲 | Sureja Jasin në Mëngjes për Bereqet",
+      "thumbnail_text": "Kuran për *bekime* në shtëpi",
+      "surah_name_sq": "Jasin",
+      "welcome": {
+        "text": "Mirë se vini në kanalin tonë",
+        "seconds": 5,
+        "fade": 3
+      },
+      "intro": "",
+      "about": "Fillojeni ditën me Kuran dhe sillni bekimet brenda në shtëpi. Sureja Jasin e plotë me recitim të qetë, për ta dëgjuar çdo mëngjes me familjen: para punës, gjatë kafes së mëngjesit ose kur shkoni për të filluar ditën. Lëreni shtëpinë të mbushet me fjalët e Allahut, me qetësi, mëshirë dhe bereqet.",
+      "scenes": [
+        "soft morning sunlight streaming through a window with sheer white curtains into a calm cozy living room with green plants and a folded prayer rug, peaceful, no people",
+        "a cup of tea and a small plate of dates on a wooden table by a sunlit window at sunrise, white curtains moving gently, warm calm home",
+        "a peaceful home courtyard garden at sunrise with a small stone fountain, roses and lemon trees, morning dew and soft light",
+        "sunrise over gentle misty hills seen from a cozy home balcony with flowers in pots, fresh calm morning light"
+      ],
+      "tags": [
+        "kuran per mengjes",
+        "kuran per bekim ne shtepi",
+        "kuran per bereqet",
+        "sureja jasin",
+        "sureja jasin e plote",
+        "sure jasin shqip",
+        "kuran ne mengjes",
+        "kuran per shtepi",
+        "recitim kurani",
+        "kuran i qete"
+      ]
     }
   ]
 }

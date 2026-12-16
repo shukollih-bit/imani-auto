@@ -313,6 +313,108 @@
         "max_seconds": 58,
         "hook_seconds": 4.5
       }
+    },
+    {
+      "palette": "blush",
+      "ambience": "none",
+      "dim": 0.3,
+      "reciter": "ayyoub",
+      "outro_file": "voice/lira_outro.mp3",
+      "outro_text": "Faleminderit që e shikuat – Imani",
+      "intro": "",
+      "id": "anbiya_children",
+      "surah": 21,
+      "surah_name_sq": "Enbija",
+      "intro_file": "voice/lira_intro_femije.mp3",
+      "title": "Kuran për Ata që Duan Fëmijë 🤲 | Sureja Enbija me Lutjen e Zekerijasë",
+      "thumbnail_text": "Kuran për ata që duan *fëmijë*",
+      "about": "Sureja Enbija e plotë me recitim të qetë, për çiftet që e duan një fëmijë dhe luten për të. Në këtë sure (ajeti 89) është lutja e pejgamberit Zekerija: “Zoti im, mos më lë vetëm, e Ti je trashëgimtari më i mirë”, dhe Allahu ia pranoi lutjen. Dëgjojeni së bashku, me durim dhe shpresë në mëshirën e Allahut.",
+      "scenes": [
+        "a young married couple seen from behind sitting close together on a wooden porch swing at golden sunset, her head on his shoulder, warm hopeful light, faces not visible",
+        "tiny white baby shoes and a soft knitted blanket on a sunlit bed with fresh flowers, warm cozy morning light",
+        "a bright cozy nursery with a wooden crib, soft plush toys and morning sunlight through white curtains, warm and welcoming",
+        "a blooming spring garden with white blossom trees, green grass and gentle sunlight, peaceful and joyful"
+      ],
+      "tags": [
+        "kuran per ata qe duan femije",
+        "lutje per femije",
+        "dua per femije",
+        "sureja enbija",
+        "lutja e zekerijas",
+        "kuran per shtatzeni",
+        "kuran per cifte",
+        "rabbi la tedherni ferden",
+        "kuran shqip",
+        "recitim kurani"
+      ]
+    },
+    {
+      "palette": "blush",
+      "ambience": "none",
+      "dim": 0.3,
+      "reciter": "ayyoub",
+      "outro_file": "voice/lira_outro.mp3",
+      "outro_text": "Faleminderit që e shikuat – Imani",
+      "intro": "",
+      "id": "rum_family",
+      "surah": 30,
+      "surah_name_sq": "Rum",
+      "intro_file": "voice/lira_intro_familje.mp3",
+      "title": "Kuran për Qetësi dhe Dashuri në Familje 🤍 | Sureja Rum e Plotë",
+      "thumbnail_text": "Kuran për *dashuri* në familje",
+      "about": "Sureja Rum e plotë me recitim të qetë, për qetësi, dashuri dhe mëshirë në shtëpi. Në këtë sure (ajeti 21) Allahu thotë se krijoi për ne bashkëshortë që të gjejmë qetësi tek ata, dhe vuri mes nesh dashuri e mëshirë. Dëgjojeni me familjen tuaj dhe lutuni për njëri-tjetrin.",
+      "scenes": [
+        "a happy family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, warm afternoon light, faces not visible",
+        "a warm cozy family dinner table with home-cooked food, fresh bread and soft candle light in a welcoming home, no people",
+        "a cozy living room in the evening with a crackling fireplace, soft blankets, warm lamps and cups of tea, inviting and calm",
+        "a parent and a small child, seen only by their hands, building a wooden puzzle together on a soft rug in warm sunlight"
+      ],
+      "tags": [
+        "kuran per familje",
+        "kuran per qetesi ne shtepi",
+        "kuran per dashuri",
+        "sureja rum",
+        "sureja rum e plote",
+        "kuran per bashkeshortet",
+        "dashuri dhe meshire",
+        "kuran shqip",
+        "recitim kurani",
+        "kuran i qete"
+      ]
+    },
+    {
+      "id": "isra_parents",
+      "surah": 17,
+      "surah_name_sq": "Isra",
+      "palette": "blush",
+      "ambience": "none",
+      "dim": 0.3,
+      "reciter": "ayyoub",
+      "intro": "",
+      "intro_file": "voice/lira_intro_prinderit.mp3",
+      "outro_file": "voice/lira_outro.mp3",
+      "outro_text": "Faleminderit që e shikuat – Imani",
+      "title": "Kuran për Nënën dhe Prindërit 🤲 | Sureja Isra e Plotë",
+      "thumbnail_text": "Kuran për *nënën* dhe prindërit",
+      "about": "Sureja Isra e plotë me recitim të qetë, për nënën, për babain dhe për të gjithë prindërit tanë. Në këtë sure (ajetet 23–24) Allahu na urdhëron të jemi të mirë me prindërit, t’u flasim me fjalë të buta dhe të lutemi: “Zoti im, mëshiroji ata, siç më rritën kur isha i vogël.” Dëgjojeni dhe bëni një lutje për prindërit tuaj.",
+      "scenes": [
+        "an elderly couple seen from behind sitting together on a wooden bench in a golden autumn park, holding hands, warm peaceful light, faces not visible",
+        "a young hand gently holding the wrinkled hand of an elderly mother on a soft blanket, warm window light, only hands visible",
+        "a cozy traditional kitchen at sunrise with warm tea, fresh bread and fruit on a wooden table, homely and calm",
+        "a peaceful village house with a blooming garden, green fields and soft morning sunlight, warm and nostalgic"
+      ],
+      "tags": [
+        "kuran per nenen",
+        "kuran per prinderit",
+        "lutje per prinderit",
+        "sureja isra",
+        "sureja isra e plote",
+        "rabbi rhamhuma",
+        "kuran per babain",
+        "kuran shqip",
+        "recitim kurani",
+        "kuran i qete"
+      ]
     }
   ]
 }

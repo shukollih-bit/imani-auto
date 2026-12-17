@@ -1,0 +1,68 @@
+name: Post custom videos
+
+# Uploads ready-made videos kept in custom/<folder>/ (video split into video.mp4.part-* files,
+# metadata.json, optional thumbnail.jpg) one after another, "gap" hours apart from "start" (Europe/Belgrade).
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "first video goes public at (local time)"
+        default: "2026-12-17T09:30"
+      gap:
+        description: "hours between videos"
+        default: "0.5"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: imani-videos
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Put the custom videos together
+        run: |
+          mkdir -p out_custom
+          for d in custom/*/; do
+            n=$(basename "$d")
+            [ -f "$d/metadata.json" ] || continue
+            mkdir -p "out_custom/$n"
+            cat $(ls "$d"video.mp4.part-* | sort) > "out_custom/$n/video.mp4"
+            cp "$d/metadata.json" "out_custom/$n/"
+            [ -f "$d/thumbnail.jpg" ] && cp "$d/thumbnail.jpg" "out_custom/$n/"
+            ls -la "out_custom/$n"
+          done
+      - name: Upload to YouTube in a row
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python upload.py --out out_custom --start "${{ github.event.inputs.start }}" --gap-hours "${{ github.event.inputs.gap }}"
+      - name: Save upload log
+        if: always()
+        run: |
+          git config user.name "imani-bot"
+          git config user.email "imani-bot@users.noreply.github.com"
+          if git diff --quiet -- state/ && [ -z "$(git ls-files --others --exclude-standard state/)" ]; then
+            echo "nothing to save"; exit 0
+          fi
+          mkdir -p /tmp/state_mine && cp state/*.json /tmp/state_mine/
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 merge_state.py /tmp/state_mine state
+            git add state/
+            git diff --cached --quiet && { echo "already saved"; exit 0; }
+            git commit -q -m "posted custom videos $(date -u +%F)"
+            git push -q origin HEAD:main && { echo "upload log saved"; exit 0; }
+            echo "someone else pushed first, trying again ($i)"; sleep $((i * 5))
+          done
+          echo "could not save the upload log"; exit 1

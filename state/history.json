@@ -101,6 +101,12 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "anbiya_children_short"
+  },
+  {
+   "date": "2026-12-18",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "fatiha_home"
   }
  ]
 }

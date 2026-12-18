@@ -107,6 +107,12 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "fatiha_home"
+  },
+  {
+   "date": "2026-12-18",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "rum_family_short"
   }
  ]
 }

@@ -1,7 +1,9 @@
 """Full-surah recitation videos (16:9), e.g. "Sureja Mulk para gjumit".
 
-* Audio: one ayah file at a time from a King Fahd Complex murattal (see recitations.json),
-  so every ayah's Arabic text + Albanian translation (Sherif Ahmeti) is on screen exactly while it is recited.
+* Audio: ONLY from the no-claim library (quran_library.json, Approved CC0 recordings: Aaqib Azeez,
+  Copyright Free Sadaqah), one file per surah. Each ayah's start time is found automatically
+  (align.py, saved in state/ayah_starts.json), so every ayah's Arabic text + Albanian translation
+  (Sherif Ahmeti) is on screen exactly while it is recited.
 * Short spoken intro (Albanian voice) + Bismillah, then the surah.
 * Themes with a "cinematic_intro" block get a longer opening instead (see intro.py): flower garden,
   mist, petals, swans and veils, a soft slow narration, the title, then the recitation.
@@ -17,17 +19,16 @@ from pathlib import Path
 
 import requests
 
-from . import ambience, captions, imagegen, intro as cinematic, thumbs
+from . import align, ambience, captions, imagegen, intro as cinematic, library, thumbs
 from .tts import duration
 from .video import ImageScene, Timeline, encode
 
 ROOT = Path(__file__).resolve().parent.parent
 CONF = ROOT / "recitations.json"
 HISTORY = ROOT / "state" / "history.json"
-AUDIO_URL = "https://everyayah.com/data/{folder}/{s:03d}{a:03d}.mp3"
 SURAH_API = "https://api.alquran.cloud/v1/surah/{n}/editions/{ar},{sq}"
-FPS = 24  # calm, slow motion: 24 fps is plenty and renders faster
-XFADE = 4.0  # long soft crossfade between scenes
+FPS = 24 # calm, slow motion: 24 fps is plenty and renders faster
+XFADE = 4.0 # long soft crossfade between scenes
 BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 
 
@@ -67,7 +68,7 @@ def surah_text(n, ar_ed, sq_ed):
         if a["numberInSurah"] == 1 and n not in (1, 9):
             if txt.startswith(BISMILLAH):
                 txt = txt[len(BISMILLAH):].strip()
-            else:  # the text source writes the Bismillah with slightly different marks: drop its 4 words
+            else: # the text source writes the Bismillah with slightly different marks: drop its 4 words
                 w = txt.split()
                 if len(w) > 4 and w[0].startswith("ب") and "س" in w[0]:
                     txt = " ".join(w[4:])
@@ -92,11 +93,14 @@ def pick_theme(conf, theme_id=None):
 def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     conf = json.loads(CONF.read_text(encoding="utf-8"))
     th = pick_theme(conf, theme_id)
-    rc = conf["reciters"][reciter or th.get("reciter") or conf["default_reciter"]]
-    cin = th.get("cinematic_intro")  # optional cinematic opening (intro.py)
-    welcome = th.get("welcome")  # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
+    reciter_key = reciter or th.get("reciter") or conf["default_reciter"]
+    if reciter_key not in library.SOURCES:  # only the no-claim library reciters are allowed
+        raise RuntimeError(f"reciter '{reciter_key}' is not in the no-claim library (allowed: {list(library.SOURCES)})")
+    rc = conf["reciters"][reciter_key]
+    cin = th.get("cinematic_intro") # optional cinematic opening (intro.py)
+    welcome = th.get("welcome") # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
     W, H = cfg["long"]["width"], cfg["long"]["height"]
-    short = th.get("short")  # vertical Short (max ~1 min): {"max_seconds": 58, "hook_seconds": 4.5}
+    short = th.get("short") # vertical Short (max ~1 min): {"max_seconds": 58, "hook_seconds": 4.5}
     if short:
         W, H = cfg.get("short", {}).get("width", 1080), cfg.get("short", {}).get("height", 1920)
     date = dt.date.today()
@@ -109,52 +113,71 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     ayahs, sname = surah_text(th["surah"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
 
     # 1. audio parts: intro voice, Bismillah, every ayah
-    parts, segs = [], []  # segs: (start, end, ayah dict or None)
+    parts, segs = [], [] # segs: (start, end, ayah dict or None)
     intro = work / "intro.mp3"
     if cin:
         cinematic.narrate(cin["narration"], cin.get("voice", cfg["voice"]), cin.get("voice_rate", "-18%"),
                           cin.get("voice_pitch", "-6Hz"), intro, work)
-    elif th.get("intro_file"):  # ready-made intro voice in the repo (e.g. Lira, made with Speko)
+    elif th.get("intro_file"): # ready-made intro voice in the repo (e.g. Lira, made with Speko)
         intro = ROOT / th["intro_file"]
     elif not welcome:
         speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
     if not welcome:
         parts.append(intro)
-    full = th.get("audio")  # one file for the whole surah (CC0 e.g. Aaqib Azeez, Copyright Free Sadaqah) + ayah start times
-    if full:
-        fa = work / ("surah." + full["url"].split("?")[0].rsplit(".", 1)[-1])
-        fa.write_bytes(_get_file(full["url"]))
-        fm = work / "surah.m4a"
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(fa), "-c:a", "aac", "-b:a", "192k", str(fm)],
-                       check=True)
-        parts.append(fm)
-    elif th["surah"] not in (1, 9):
-        b = work / "bismillah.mp3"
-        b.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=1, a=1), binary=True))
-        parts.append(b)
-    for a in ([] if full else ayahs):
-        f = work / f"a{a['ayah']:03d}.mp3"
-        f.write_bytes(_get(AUDIO_URL.format(folder=rc["folder"], s=th["surah"], a=a["ayah"]), binary=True))
-        parts.append(f)
-        if short and sum(duration(p) + 0.6 for p in parts) > float(short.get("max_seconds", 58)) - 2:
-            parts.pop()  # this ayah would make the Short longer than 1 minute
-            break
     outro = ROOT / th["outro_file"] if th.get("outro_file") else None  # e.g. Lira: "Faleminderit..."
+    # The surah audio comes ONLY from the no-claim library (quran_library.json): one CC0 file per surah.
+    full = dict(th.get("audio") or {})
+    if full.get("url"):
+        entry = library.find(full["url"])
+    else:
+        entry = library.pick(th["surah"], reciter_key, full.get("style"))
+        full["url"] = entry["url"]
+    if entry is None:
+        raise RuntimeError(f"{full['url']} is not in the no-claim library (quran_library.json) - refusing to use it")
+    print(f"[recitation] audio: {entry['reciter']} - {entry['style']} - {entry['licence']} ({entry['source']})")
+    fa = work / ("surah." + full["url"].split("?")[0].rsplit(".", 1)[-1])
+    fa.write_bytes(_get_file(full["url"]))
+    starts = full.get("starts")
+    texts = [a["arabic"] for a in ayahs]
+    if starts:  # hand-checked times win; still compare with the automatic finder, as a check of it
+        try:
+            auto, _, _ = align.find_starts(fa, texts)
+            diff = max(abs(a - b) for a, b in zip(auto, starts))
+            print(f"[align] check against the hand-made times: largest difference {diff:.2f}s")
+        except Exception as e:
+            print(f"[align] check skipped: {e}")
+    else:
+        starts = align.starts_for(library.key(full["url"]), fa, texts)
+    fm = work / "surah.m4a"
+    cut = []
+    if short:  # a Short keeps only the ayahs that fit in about a minute
+        other = (duration(intro) + 0.6 if not welcome else 0) + (duration(outro) + 0.6 if outro else 0)
+        lead = float(welcome.get("seconds", 5)) if welcome else 1.5
+        budget = float(short.get("max_seconds", 58)) - 2 - other - lead
+        keep = max(1, sum(1 for i in range(1, len(starts)) if starts[i] - 0.1 <= budget))
+        if keep < len(starts):
+            cut = ["-t", f"{starts[keep] - 0.1:.2f}"]
+            starts = starts[:keep]
+        print(f"[recitation] Short: ayahs 1-{len(starts)}")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(fa), *cut, "-c:a", "aac", "-b:a", "192k", str(fm)],
+                   check=True)
+    full["starts"] = starts
+    parts.append(fm)
     if outro:
         parts.append(outro)
     GAP = 0.6
-    t = float(cin.get("lead", 12)) if cin else (float(welcome.get("seconds", 5)) if welcome else 1.5)  # pictures first
+    t = float(cin.get("lead", 12)) if cin else (float(welcome.get("seconds", 5)) if welcome else 1.5) # pictures first
     times = []
     for i, p in enumerate(parts):
         d = duration(p)
         times.append((t, t + d))
         t += d + GAP
         if i == 0 and cin:
-            t += float(cin.get("title_seconds", 5))  # the title, alone, before the Bismillah
-    total = t + (1.0 if short else 4.0)  # calm ending on the first scene
+            t += float(cin.get("title_seconds", 5)) # the title, alone, before the Bismillah
+    total = t + (1.0 if short else 4.0) # calm ending on the first scene
     audio = work / "recitation.m4a"
     _concat(parts, times, total, audio)
-    if welcome:  # after the silent welcome card the surah fades in softly
+    if welcome: # after the silent welcome card the surah fades in softly
         faded = work / "recitation_fade.m4a"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-af",
                         f"afade=t=in:st={times[0][0]:.2f}:d={float(welcome.get('fade', 3)):.1f}"
@@ -163,30 +186,30 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         audio = faded
     intro_end = 0.0
     if cin:
-        intro_end = times[1][0] - 1.0  # the opening is over (and silent) 1 s before the Quran starts
+        intro_end = times[1][0] - 1.0 # the opening is over (and silent) 1 s before the Quran starts
         # (no nature sound under the opening any more)
 
     # 2. background scenes (one colour mood per theme), held for minutes, slow camera
     palette = th.get("palette", "night")
     vision = cfg.get("image_vision_check", True)
     imgs = [imagegen.generate(p, "", vision, palette) for p in th["scenes"]]
-    if cin and cin.get("shots"):  # new pictures for the opening
+    if cin and cin.get("shots"): # new pictures for the opening
         intro_imgs = [imagegen.generate(p, "", vision, cin.get("palette", "blush")) for p in cin["shots"]]
-    else:  # no "shots": the opening reuses the theme's own (already made) pictures
+    else: # no "shots": the opening reuses the theme's own (already made) pictures
         intro_imgs = list(imgs) if cin else []
     if imagegen.BACKUPS > 1:
         raise RuntimeError(f"{imagegen.BACKUPS} background pictures failed – not making this video")
     rest = total - intro_end
-    n = len(imgs) if short else max(2, min(len(imgs), int(rest // 90) + 1))  # at least ~1.5 min per scene
-    imgs = imgs[:n] + [imgs[0]]  # end on the first picture → smooth loop
-    seg = rest / (len(imgs) - 0.6)  # last (loop) scene is shorter
+    n = len(imgs) if short else max(2, min(len(imgs), int(rest // 90) + 1)) # at least ~1.5 min per scene
+    imgs = imgs[:n] + [imgs[0]] # end on the first picture → smooth loop
+    seg = rest / (len(imgs) - 0.6) # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
-    dim = float(th.get("dim", 0.22))  # darker background = easier to read the ayah text (bright pictures)
+    dim = float(th.get("dim", 0.22)) # darker background = easier to read the ayah text (bright pictures)
     items = cinematic.build_items(intro_imgs, W, H, intro_end, XFADE) if cin else []
     first_main = len(items)
     for i, img in enumerate(imgs):
         if cin:
-            vstart = intro_end - XFADE + i * seg  # crossfade out of the opening
+            vstart = intro_end - XFADE + i * seg # crossfade out of the opening
         else:
             vstart = 0.0 if i == 0 else i * seg - XFADE
         items.append({"vstart": vstart, "img": img, "motion": motions[i % 4]})
@@ -197,25 +220,25 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
                 it["img"], it["motion"])
 
     # 3. on-screen text: title over the intro, then each ayah (Arabic + Albanian) while it is recited
-    if cin:  # title after the narration, alone on screen
+    if cin: # title after the narration, alone on screen
         scenes = [{"start": times[0][1] + 0.6, "end": times[1][0] - 1.2, "headline": th["thumbnail_text"],
                    "words": []}]
-    elif welcome:  # "Mire se vini" on the first picture, in silence
-        hook_end = float(short.get("hook_seconds", 4.5)) if short else times[0][0] - 0.4  # a Short: hook over the opening
+    elif welcome: # "Mire se vini" on the first picture, in silence
+        hook_end = float(short.get("hook_seconds", 4.5)) if short else times[0][0] - 0.4 # a Short: hook over the opening
         scenes = [{"start": 0.3, "end": hook_end, "headline": welcome["text"], "words": []}]
     else:
         scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
-    off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0)  # no intro part with a welcome card
-    shown = min(len(ayahs), len(times) - off)  # ayahs actually in the video
+    off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0) # no intro part with a welcome card
+    shown = min(len(ayahs), len(times) - off) # ayahs actually in the video
     vt = times[off:]
-    if full:  # each ayah on screen from its start time inside the whole-surah file
+    if full: # each ayah on screen from its start time inside the whole-surah file
         s0, e0 = times[0 if welcome else 1]
         st = [s0 + float(x) for x in full["starts"]]
         vt = [(x, (st[i + 1] - 0.15) if i + 1 < len(st) else e0) for i, x in enumerate(st)]
         shown = min(len(ayahs), len(vt))
     for a, (s, e) in zip(ayahs, vt):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
-    if outro:  # thank-you text while the outro voice plays
+    if outro: # thank-you text while the outro voice plays
         scenes.append({"start": times[-1][0], "end": times[-1][1] + 1.5,
                        "headline": th.get("outro_text", "Faleminderit që e shikuat"), "words": []})
     ass = work / "subs.ass"

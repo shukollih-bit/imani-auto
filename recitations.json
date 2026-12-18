@@ -1,649 +1,649 @@
 {
-  "_about": "Full-surah recitation videos. Audio: murattal recordings of the King Fahd Glorious Qur'an Printing Complex (Madinah), which the Complex offers for free general use incl. broadcasting channels and the private sector (qurancomplex.gov.sa/en/?p=3979). Files are fetched ayah by ayah from everyayah.com so every ayah's Arabic + Albanian text is shown exactly while it is recited.",
-  "reciters": {
-    "hudhaify": {
-      "folder": "Hudhaify_128kbps",
-      "name": "Shejh Ali el-Hudhejfi",
-      "credit": "Recitimi: Shejh Ali el-Hudhejfi – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"
-    },
-    "ayyoub": {
-      "folder": "Muhammad_Ayyoub_128kbps",
-      "name": "Shejh Muhamed Ejjub",
-      "credit": "Recitimi: Shejh Muhamed Ejjub – regjistrim i Kompleksit të Mbretit Fahd për Shtypjen e Kuranit (Medine)"
-    },
-    "sadaqah": {
-      "folder": null,
-      "name": "Copyright Free Sadaqah",
-      "credit": "Recitimi: Copyright Free Sadaqah – CC0 1.0 (domen publik), copyright-free-sadaqah.github.io"
-    },
-    "aaqib": {
-      "folder": null,
-      "name": "Aaqib Azeez",
-      "credit": "Recitimi: Aaqib Azeez (عاقب عزيز) – CC0 1.0 (domen publik), Wikimedia Commons"
-    }
+ "_about": "Full-surah recitation videos. Audio ONLY from the Imani no-claim library (quran_library.json = the Approved CC0 rows of Imani_Quran_audio_library_approved.xlsx): Aaqib Azeez (Wikimedia Commons) and Copyright Free Sadaqah. One file per surah; each ayah's start time is found automatically (state/ayah_starts.json) unless a theme gives \"audio\": {\"starts\": [...]}. A theme may pin a file with \"audio\": {\"url\": ...} (it must be in the library) or a style with \"audio\": {\"style\": \"Mujawwad\"}. King Fahd / EveryAyah reciters (Hudhaify, Ayyoub) are removed: they get Content ID claims.",
+ "reciters": {
+  "sadaqah": {
+   "folder": null,
+   "name": "Copyright Free Sadaqah",
+   "credit": "Recitimi: Copyright Free Sadaqah – CC0 1.0 (domen publik), copyright-free-sadaqah.github.io"
   },
-  "default_reciter": "hudhaify",
-  "themes": [
-    {
-      "id": "mulk_sleep",
-      "surah": 67,
-      "palette": "night",
-      "ambience": "none",
-      "title": "Sureja Mulk para gjumit | Dëgjojeni çdo natë për gjumë të qetë 🌙",
-      "thumbnail_text": "Sureja *Mulk* para gjumit",
-      "intro": "Sureja Mulk, para gjumit. Shtrihu, qetësohu dhe dëgjoje me zemër.",
-      "about": "Sureja Mulk (Sundimi) me recitim të qetë, për ta dëgjuar çdo natë para gjumit. Mbylle ditën me fjalët e Allahut dhe lëre zemrën të qetësohet.",
-      "scenes": [
-        "the traveler, a faceless figure in an off-white robe seen from behind, resting peacefully on a simple bed by an open window at night, face not visible",
-        "a full moon shining slowly over quiet hills and a sleeping village",
-        "a soft white pillow and folded blanket in pale moonlight beside a small brass lantern",
-        "a calm starry night sky reflected in a still lake"
-      ],
-      "tags": [
-        "sureja mulk",
-        "sure mulk para gjumit",
-        "kuran para gjumit",
-        "kuran per gjume",
-        "sureja el mulk",
-        "kuran i qete"
-      ]
-    },
-    {
-      "id": "maryam_pregnancy",
-      "surah": 19,
-      "palette": "pastel",
-      "ambience": "none",
-      "title": "Sureja Merjem për Gratë Shtatzëna | Dëgjojeni çdo ditë për lindje të lehtë 🤲",
-      "thumbnail_text": "Sureja *Merjem* për gratë shtatzëna",
-      "intro": "Sureja Merjem, për ty motër shtatzënë. Dëgjoje me qetësi dhe mbështetu tek Allahu.",
-      "about": "Sureja Merjem me recitim të qetë, për gratë shtatzëna dhe për çdo nënë. Një kujtesë e bukur për durimin, besimin dhe mëshirën e Allahut.",
-      "scenes": [
-        "a tall date palm tree heavy with ripe dates beside a gentle clear stream, soft morning light",
-        "a mother's hands gently resting on her pregnant belly over a soft pastel dress, only hands visible, no face",
-        "a small wooden baby crib with a soft white blanket in a bright peaceful room",
-        "a quiet garden with flowers and a small fountain at dawn"
-      ],
-      "tags": [
-        "sureja merjem",
-        "sure merjem per shtatzena",
-        "kuran per shtatzena",
-        "lindje e lehte",
-        "sureja merjem shqip",
-        "kuran per nenat"
-      ],
-      "cinematic_intro": {
-        "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
-        "lead": 15,
-        "title_seconds": 5,
-        "voice_rate": "-18%",
-        "voice_pitch": "-6Hz",
-        "palette": "blush",
-        "shots": [
-          "a dreamlike flower garden at dawn, soft morning mist floating just above the ground, a winding path covered with rose and white flower petals, delicate blossoms moving in the breeze, soft sunlight passing through the mist",
-          "a graceful pregnant woman in a long flowing cream modest dress and a delicate white hijab walking slowly along a path covered with rose and white petals in a misty flower garden, seen from the side at a distance with her face turned away and hidden by the hijab, one hand resting gently on her belly, faces not visible",
-          "beautiful white swans gliding gracefully on a calm misty lake with soft natural reflections, white and blush pink flowers along the shore, soft morning light",
-          "delicate translucent white veils and flowing chiffon fabric moving gently in the breeze in a sunlit garden pavilion by a lake, soft sunbeams through morning mist, a few flower petals in the air",
-          "two graceful pregnant women in elegant flowing blush and champagne modest dresses and delicate hijabs walking slowly side by side over a petal-covered path toward a misty lake with white swans, seen from behind at a distance, faces not visible"
-        ]
-      }
-    },
-    {
-      "id": "luqman_mothers",
-      "surah": 31,
-      "palette": "pastel",
-      "ambience": "none",
-      "title": "Sureja Llukman për Nënat dhe Gratë Shtatzëna | Për fëmijë të mbarë e të bekuar 🤲",
-      "thumbnail_text": "Sureja *Llukman* për nënat",
-      "intro": "Sureja Llukman, për ty nënë dhe motër shtatzënë. Dëgjoje me qetësi dhe lutu për fëmijën tënd.",
-      "about": "Sureja Llukman me recitim të qetë, për gratë shtatzëna dhe për çdo nënë. Në këtë sure Allahu përmend nënën që e barti fëmijën me mundim mbi mundim, si dhe këshillat e Llukmanit për birin e tij – një kujtesë e bukur për ta rritur fëmijën me besim, mirësjellje dhe dashuri.",
-      "scenes": [
-        "a mother's hands gently holding a newborn baby's tiny hand, soft pastel blanket, only hands visible, no face",
-        "a peaceful nursery with a wooden crib, a soft white blanket and morning light through sheer curtains",
-        "a blooming olive and pomegranate garden at sunrise with a gentle stream, calm and warm",
-        "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
-      ],
-      "tags": [
-        "sureja llukman",
-        "sure llukman shqip",
-        "kuran per shtatzena",
-        "kuran per nenat",
-        "kuran per femije",
-        "sureja lukman",
-        "recitim kurani per shtatzena"
-      ],
-      "cinematic_intro": {
-        "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
-        "lead": 15,
-        "title_seconds": 5,
-        "voice_rate": "-18%",
-        "voice_pitch": "-6Hz",
-        "palette": "blush",
-        "_shots_note": "No shots: the opening reuses this theme's already made pictures. Add a shots list to make new ones."
-      }
-    },
-    {
-      "id": "maryam_mothers",
-      "surah": 19,
-      "palette": "pastel",
-      "ambience": "none",
-      "title": "Sureja Merjem e Plotë për Gratë Shtatzëna 🤲 | Kuran i qetë për nënën dhe bebin",
-      "thumbnail_text": "Sureja *Merjem* për nënat",
-      "surah_name_sq": "Merjem",
-      "intro": "Sureja Merjem, për ty nënë dhe motër shtatzënë.",
-      "about": "Sureja Merjem e plotë me recitim të qetë, për gratë shtatzëna, për nënat dhe për çdo grua që pret një fëmijë. Kjo sure tregon për Merjemen, nënën e Isait a.s., durimin e saj, besimin dhe mëshirën e Allahut ndaj saj në kohën e lindjes. Dëgjoje me qetësi, para gjumit ose gjatë ditës, dhe lutu për veten dhe për fëmijën që po rritet brenda teje.",
-      "scenes": [
-        "a mother's hands gently holding a newborn baby's tiny hand, soft pastel blanket, only hands visible, no face",
-        "a peaceful nursery with a wooden crib, a soft white blanket and morning light through sheer curtains",
-        "a blooming olive and pomegranate garden at sunrise with a gentle stream, calm and warm",
-        "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
-      ],
-      "cinematic_intro": {
-        "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
-        "lead": 15,
-        "title_seconds": 5,
-        "voice_rate": "-18%",
-        "voice_pitch": "-6Hz",
-        "palette": "blush",
-        "_shots_note": "No shots: the opening reuses this theme's already made pictures. Add a shots list to make new ones."
-      },
-      "tags": [
-        "sureja merjem",
-        "sureja merjem e plote",
-        "sure merjem per shtatzena",
-        "kuran per shtatzena",
-        "kuran per gra shtatzena",
-        "kuran per nenat",
-        "kuran per bebin",
-        "sureja merjem shqip",
-        "recitim kurani per shtatzena",
-        "kuran i qete"
-      ]
-    },
-    {
-      "id": "kahf_friday",
-      "surah": 18,
-      "palette": "day",
-      "ambience": "none",
-      "title": "Sureja Kehf – Dëgjojeni çdo të Xhuma | Recitim i plotë 🕌",
-      "thumbnail_text": "Sureja *Kehf* çdo të Xhuma",
-      "intro": "Sureja Kehf, për ditën e Xhuma. Dëgjoje e plotë dhe le të të ndriçojë javën.",
-      "about": "Sureja Kehf (Shpella) e plotë me recitim të qetë, për ta dëgjuar çdo të premte. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
-      "scenes": [
-        "the mouth of a quiet cave in green mountains under a clear sky",
-        "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, walking a mountain path",
-        "an old mosque by a calm river on a bright Friday morning, empty courtyard",
-        "where two seas meet, calm water stretching to the horizon"
-      ],
-      "tags": [
-        "sureja kehf",
-        "sure kehf e premte",
-        "kehf xhuma",
-        "sureja el kehf",
-        "kuran xhuma",
-        "sure kehf shqip"
-      ]
-    },
-    {
-      "id": "yasin",
-      "surah": 36,
-      "palette": "day",
-      "ambience": "none",
-      "title": "Sureja Jasin | Recitim i plotë me përkthim shqip 🤲",
-      "thumbnail_text": "Sureja *Jasin* e plotë",
-      "intro": "Sureja Jasin, zemra e Kuranit. Dëgjoje me vëmendje.",
-      "about": "Sureja Jasin e plotë me recitim të qetë, tekstin arab dhe përkthimin shqip për çdo ajet.",
-      "scenes": [
-        "green hills after rain with a clear stream, fresh and bright",
-        "a lone tree on a hill beneath a wide sky, peaceful",
-        "a quiet old town of white stone houses with a small mosque, clear morning",
-        "the traveler's hands holding a wooden tasbih, close up of the hands only"
-      ],
-      "tags": [
-        "sureja jasin",
-        "sure jasin shqip",
-        "jasin i plote",
-        "kuran shqip",
-        "sureja jasin perkthim"
-      ]
-    },
-    {
-      "id": "rahman_calm",
-      "surah": 55,
-      "palette": "pastel",
-      "ambience": "none",
-      "title": "Sureja Rahman për qetësi në zemër | Recitim i qetë 🌸",
-      "thumbnail_text": "Sureja *Rahman* për qetësi",
-      "intro": "Sureja Rahman. Merr frymë thellë dhe dëgjoje me zemër të qetë.",
-      "about": "Sureja Rahman (Mëshiruesi) me recitim të qetë – për qetësi, falënderim dhe kujtim të mirësive të Allahut.",
-      "scenes": [
-        "two gentle rivers flowing through a blossoming valley",
-        "pomegranate and date trees in a quiet garden with soft light",
-        "calm sea with pearls of light on the water, dreamy and soft",
-        "a field of flowers in pale pink and lavender under a soft sky"
-      ],
-      "tags": [
-        "sureja rahman",
-        "sure rahman shqip",
-        "kuran per qetesi",
-        "sureja er rahman",
-        "kuran i qete"
-      ]
-    },
-    {
-      "id": "waqiah_rizq",
-      "surah": 56,
-      "palette": "night",
-      "ambience": "none",
-      "title": "Sureja Vakia çdo natë | Recitim i qetë me përkthim shqip 🌙",
-      "thumbnail_text": "Sureja *Vakia* çdo natë",
-      "intro": "Sureja Vakia. Dëgjoje sonte me qetësi.",
-      "about": "Sureja Vakia (Ngjarja) e plotë me recitim të qetë, me tekstin arab dhe përkthimin shqip për çdo ajet.",
-      "scenes": [
-        "a quiet desert under a vast starry sky, calm and blue",
-        "the traveler, a faceless figure in an off-white robe seen from behind, sitting under the night sky with a small brass lantern",
-        "rain falling softly on a garden at night, cool blue light",
-        "moonlight over calm sea waves"
-      ],
-      "tags": [
-        "sureja vakia",
-        "sure vakia shqip",
-        "vakia cdo nate",
-        "kuran per rizk",
-        "kuran i qete"
-      ]
-    },
-    {
-      "id": "yasin_morning_home",
-      "surah": 36,
-      "palette": "day",
-      "ambience": "none",
-      "title": "Kuran për ta Nisur Ditën me Bekime në Shtëpi 🤲 | Sureja Jasin në Mëngjes për Bereqet",
-      "thumbnail_text": "Kuran për *bekime* në shtëpi",
-      "surah_name_sq": "Jasin",
-      "welcome": {
-        "text": "Mirë se vini në kanalin tonë",
-        "seconds": 5,
-        "fade": 3
-      },
-      "intro": "",
-      "about": "Fillojeni ditën me Kuran dhe sillni bekimet brenda në shtëpi. Sureja Jasin e plotë me recitim të qetë, për ta dëgjuar çdo mëngjes me familjen: para punës, gjatë kafes së mëngjesit ose kur shkoni për të filluar ditën. Lëreni shtëpinë të mbushet me fjalët e Allahut, me qetësi, mëshirë dhe bereqet.",
-      "scenes": [
-        "soft morning sunlight streaming through a window with sheer white curtains into a calm cozy living room with green plants and a folded prayer rug, peaceful, no people",
-        "a cup of tea and a small plate of dates on a wooden table by a sunlit window at sunrise, white curtains moving gently, warm calm home",
-        "a peaceful home courtyard garden at sunrise with a small stone fountain, roses and lemon trees, morning dew and soft light",
-        "sunrise over gentle misty hills seen from a cozy home balcony with flowers in pots, fresh calm morning light"
-      ],
-      "tags": [
-        "kuran per mengjes",
-        "kuran per bekim ne shtepi",
-        "kuran per bereqet",
-        "sureja jasin",
-        "sureja jasin e plote",
-        "sure jasin shqip",
-        "kuran ne mengjes",
-        "kuran per shtepi",
-        "recitim kurani",
-        "kuran i qete"
-      ],
-      "dim": 0.45
-    },
-    {
-      "id": "yasin_morning_short",
-      "surah": 36,
-      "palette": "day",
-      "ambience": "none",
-      "title": "1 Minutë Kuran për Bekime Gjatë Gjithë Ditës 🤲 | Sureja Jasin #shorts",
-      "thumbnail_text": "1 minutë Kuran për *bekime*",
-      "surah_name_sq": "Jasin",
-      "welcome": {
-        "text": "1 minutë Kuran për bekime gjatë gjithë ditës",
-        "seconds": 0.3,
-        "fade": 2
-      },
-      "intro": "",
-      "about": "1 minutë Kuran për bekime gjatë gjithë ditës 🤲 Fillimi i Suresë Jasin me recitim të qetë. Dëgjoje në mëngjes dhe sill bekimet në shtëpi. Versioni i plotë është në kanal.",
-      "scenes": [
-        "soft morning sunlight streaming through a window with sheer white curtains into a calm cozy living room with green plants and a folded prayer rug, peaceful, no people",
-        "a cup of tea and a small plate of dates on a wooden table by a sunlit window at sunrise, white curtains moving gently, warm calm home",
-        "a peaceful home courtyard garden at sunrise with a small stone fountain, roses and lemon trees, morning dew and soft light",
-        "sunrise over gentle misty hills seen from a cozy home balcony with flowers in pots, fresh calm morning light"
-      ],
-      "tags": [
-        "kuran 1 minute",
-        "kuran per bekim",
-        "kuran per mengjes",
-        "sureja jasin",
-        "kuran shorts",
-        "kuran per bereqet",
-        "sure jasin shqip",
-        "kuran i qete"
-      ],
-      "dim": 0.45,
-      "short": {
-        "max_seconds": 58,
-        "hook_seconds": 4.5
-      }
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.3,
-      "reciter": "ayyoub",
-      "outro_file": "voice/lira_outro.mp3",
-      "outro_text": "Faleminderit që e shikuat – Imani",
-      "intro": "",
-      "id": "anbiya_children",
-      "surah": 21,
-      "surah_name_sq": "Enbija",
-      "intro_file": "voice/lira_intro_femije.mp3",
-      "title": "Kuran për Ata që Duan Fëmijë 🤲 | Sureja Enbija me Lutjen e Zekerijasë",
-      "thumbnail_text": "Kuran për ata që duan *fëmijë*",
-      "about": "Sureja Enbija e plotë me recitim të qetë, për çiftet që e duan një fëmijë dhe luten për të. Në këtë sure (ajeti 89) është lutja e pejgamberit Zekerija: “Zoti im, mos më lë vetëm, e Ti je trashëgimtari më i mirë”, dhe Allahu ia pranoi lutjen. Dëgjojeni së bashku, me durim dhe shpresë në mëshirën e Allahut.",
-      "scenes": [
-        "a young married couple seen from behind sitting close together on a wooden porch swing at golden sunset, her head on his shoulder, warm hopeful light, faces not visible",
-        "tiny white baby shoes and a soft knitted blanket on a sunlit bed with fresh flowers, warm cozy morning light",
-        "a bright cozy nursery with a wooden crib, soft plush toys and morning sunlight through white curtains, warm and welcoming",
-        "a blooming spring garden with white blossom trees, green grass and gentle sunlight, peaceful and joyful"
-      ],
-      "tags": [
-        "kuran per ata qe duan femije",
-        "lutje per femije",
-        "dua per femije",
-        "sureja enbija",
-        "lutja e zekerijas",
-        "kuran per shtatzeni",
-        "kuran per cifte",
-        "rabbi la tedherni ferden",
-        "kuran shqip",
-        "recitim kurani"
-      ]
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.3,
-      "reciter": "ayyoub",
-      "outro_file": "voice/lira_outro.mp3",
-      "outro_text": "Faleminderit që e shikuat – Imani",
-      "intro": "",
-      "id": "rum_family",
-      "surah": 30,
-      "surah_name_sq": "Rum",
-      "intro_file": "voice/lira_intro_familje.mp3",
-      "title": "Kuran për Qetësi dhe Dashuri në Familje 🤍 | Sureja Rum e Plotë",
-      "thumbnail_text": "Kuran për *dashuri* në familje",
-      "about": "Sureja Rum e plotë me recitim të qetë, për qetësi, dashuri dhe mëshirë në shtëpi. Në këtë sure (ajeti 21) Allahu thotë se krijoi për ne bashkëshortë që të gjejmë qetësi tek ata, dhe vuri mes nesh dashuri e mëshirë. Dëgjojeni me familjen tuaj dhe lutuni për njëri-tjetrin.",
-      "scenes": [
-        "a happy Muslim family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, the mother wearing a soft beige hijab that fully covers her hair and a long loose modest abaya with long sleeves, warm afternoon light, faces not visible",
-        "a warm cozy family dinner table with home-cooked food, fresh bread and soft candle light in a welcoming home, no people",
-        "a cozy living room in the evening with a crackling fireplace, soft blankets, warm lamps and cups of tea, inviting and calm",
-        "a parent and a small child, seen only by their hands, building a wooden puzzle together on a soft rug in warm sunlight"
-      ],
-      "tags": [
-        "kuran per familje",
-        "kuran per qetesi ne shtepi",
-        "kuran per dashuri",
-        "sureja rum",
-        "sureja rum e plote",
-        "kuran per bashkeshortet",
-        "dashuri dhe meshire",
-        "kuran shqip",
-        "recitim kurani",
-        "kuran i qete"
-      ]
-    },
-    {
-      "id": "isra_parents",
-      "surah": 17,
-      "surah_name_sq": "Isra",
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.3,
-      "reciter": "ayyoub",
-      "intro": "",
-      "intro_file": "voice/lira_intro_prinderit.mp3",
-      "outro_file": "voice/lira_outro.mp3",
-      "outro_text": "Faleminderit që e shikuat – Imani",
-      "title": "Kuran për Nënën dhe Prindërit 🤲 | Sureja Isra e Plotë",
-      "thumbnail_text": "Kuran për *nënën* dhe prindërit",
-      "about": "Sureja Isra e plotë me recitim të qetë, për nënën, për babain dhe për të gjithë prindërit tanë. Në këtë sure (ajetet 23–24) Allahu na urdhëron të jemi të mirë me prindërit, t’u flasim me fjalë të buta dhe të lutemi: “Zoti im, mëshiroji ata, siç më rritën kur isha i vogël.” Dëgjojeni dhe bëni një lutje për prindërit tuaj.",
-      "scenes": [
-        "an elderly couple seen from behind sitting together on a wooden bench in a golden autumn park, holding hands, warm peaceful light, faces not visible",
-        "a young hand gently holding the wrinkled hand of an elderly mother on a soft blanket, warm window light, only hands visible",
-        "a cozy traditional kitchen at sunrise with warm tea, fresh bread and fruit on a wooden table, homely and calm",
-        "a peaceful village house with a blooming garden, green fields and soft morning sunlight, warm and nostalgic"
-      ],
-      "tags": [
-        "kuran per nenen",
-        "kuran per prinderit",
-        "lutje per prinderit",
-        "sureja isra",
-        "sureja isra e plote",
-        "rabbi rhamhuma",
-        "kuran per babain",
-        "kuran shqip",
-        "recitim kurani",
-        "kuran i qete"
-      ]
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.3,
-      "outro_file": "voice/lira_outro.mp3",
-      "outro_text": "Faleminderit që e shikuat – Imani",
-      "id": "duha_comfort",
-      "surah": 93,
-      "surah_name_sq": "Duha",
-      "reciter": "sadaqah",
-      "intro_file": "voice/lira_intro_duha.mp3",
-      "intro": "Mirë se vini në kanalin tonë, Imani. Nëse zemra jote është e lodhur sot, dëgjo Suren Duha. Allahu i thotë të Dërguarit të Tij: Zoti yt nuk të ka braktisur.",
-      "audio": {
-        "url": "https://copyright-free-sadaqah.github.io/Surah/93.%20Ad%20Duhaa.mp3",
-        "starts": [
-          7.5,
-          9.85,
-          13.6,
-          19,
-          25.15,
-          31.35,
-          37.65,
-          44.35,
-          51.25,
-          56.7,
-          63.25
-        ]
-      },
-      "title": "Kuran për Zemrën e Mërzitur 🤍 | Sureja Duha – Zoti yt nuk të ka braktisur",
-      "thumbnail_text": "Zoti yt nuk të ka braktisur",
-      "about": "Kur zemra lodhet dhe ndihesh vetëm, Sureja Duha të kujton se Allahu nuk të ka braktisur. Dëgjoje me qetësi, me tekstin arab dhe përkthimin shqip për çdo ajet.",
-      "scenes": [
-        "a young Muslim woman wearing a soft cream hijab that fully covers her hair and a long loose modest dress with long sleeves, seen from behind, sitting by a big window at sunrise holding a warm cup of tea, golden morning light filling a calm cozy room, face not visible",
-        "golden morning sunlight rising over misty green hills and a quiet village, peaceful and hopeful",
-        "a woman's hands in long sleeves resting on an open Quran on a wooden stand beside a sunny window, soft morning light, no face",
-        "white curtains moving gently in a sunlit room with fresh white flowers on the windowsill, calm and bright, no people"
-      ],
-      "tags": [
-        "sureja duha",
-        "kuran per zemren",
-        "kuran per qetesi",
-        "zoti yt nuk te ka braktisur",
-        "kuran shqip",
-        "surja ed duha"
-      ]
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.3,
-      "outro_file": "voice/lira_outro.mp3",
-      "outro_text": "Faleminderit që e shikuat – Imani",
-      "id": "sharh_ease",
-      "surah": 94,
-      "surah_name_sq": "Inshirah (Esh-Sherh)",
-      "reciter": "sadaqah",
-      "intro_file": "voice/lira_intro_inshirah.mp3",
-      "intro": "Mirë se vini në kanalin tonë, Imani. Ky recitim është për çdo zemër që kalon një vështirësi. Dëgjoni Suren Inshirah: me të vërtetë, pas vështirësisë vjen lehtësimi.",
-      "audio": {
-        "url": "https://copyright-free-sadaqah.github.io/Surah/94.%20Al%20Inshirah.mp3",
-        "starts": [
-          6.6,
-          10.6,
-          15.4,
-          21,
-          24.4,
-          30,
-          35.8,
-          40.1
-        ]
-      },
-      "title": "Pas Vështirësisë Vjen Lehtësimi 🤲 | Sureja Inshirah (Esh-Sherh)",
-      "thumbnail_text": "Pas vështirësisë vjen lehtësimi",
-      "about": "Për çdo zemër që kalon një kohë të vështirë: Sureja Inshirah na premton se pas vështirësisë vjen lehtësimi. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
-      "scenes": [
-        "a Muslim woman wearing a light blue hijab that fully covers her hair and a long loose modest coat, seen from behind, standing on a green hill looking at a wide bright valley after rain with a rainbow in the sky, face not visible",
-        "warm sunlight breaking through dark clouds over a calm sea, hopeful and peaceful, no people",
-        "a narrow mountain path opening into a sunny green meadow full of wildflowers, no people",
-        "a Muslim mother wearing a beige hijab and a long loose abaya, seen from behind, holding the hand of a small child as they walk toward a bright sunrise, faces not visible"
-      ],
-      "tags": [
-        "sureja inshirah",
-        "sureja sherh",
-        "pas veshtiresise vjen lehtesimi",
-        "kuran per veshtiresi",
-        "kuran per qetesi",
-        "kuran shqip"
-      ]
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.3,
-      "outro_file": "voice/lira_outro.mp3",
-      "outro_text": "Faleminderit që e shikuat – Imani",
-      "id": "fatiha_home",
-      "surah": 1,
-      "surah_name_sq": "Fatiha",
-      "reciter": "aaqib",
-      "intro_file": "voice/lira_intro_fatiha.mp3",
-      "intro": "Mirë se vini në kanalin tonë, Imani. Le ta fillojmë me Suren Fatiha, nënën e Kuranit, lutjen që e themi në çdo namaz. Allahu e mbushtë shtëpinë tuaj me bekim.",
-      "audio": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Chapter_1%2C_Al-Fatiha_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
-        "starts": [
-          7.65,
-          14.3,
-          20.4,
-          25.2,
-          30,
-          37.55,
-          43.85
-        ]
-      },
-      "title": "Sureja Fatiha për Bekim në Shtëpi 🏡 | Nëna e Kuranit",
-      "thumbnail_text": "Fatiha – bekim për shtëpinë",
-      "about": "Sureja Fatiha, nëna e Kuranit dhe lutja që e themi në çdo namaz. Dëgjoje për bekim në shtëpinë dhe familjen tënde, me tekstin arab dhe përkthimin shqip për çdo ajet.",
-      "scenes": [
-        "a bright clean family home in the morning, sunlight falling on a prayer rug laid by the window, fresh flowers on a table, calm and blessed, no people",
-        "a Muslim mother wearing a soft white hijab that fully covers her hair and a long loose modest dress with long sleeves, seen from behind, opening the curtains to let warm morning light into a cozy living room, face not visible",
-        "a family breakfast table with fresh bread, honey, dates and tea in warm morning light, no people",
-        "a peaceful garden courtyard with a small stone fountain, roses and lemon trees in soft morning sun, no people"
-      ],
-      "tags": [
-        "sureja fatiha",
-        "fatiha",
-        "kuran per bekim ne shtepi",
-        "nena e kuranit",
-        "kuran shqip",
-        "el fatiha"
-      ]
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.45,
-      "reciter": "ayyoub",
-      "surah": 30,
-      "surah_name_sq": "Rum",
-      "intro": "",
-      "outro_file": "voice/lira_outro_kanali.mp3",
-      "outro_text": "Videon e plotë të sures e gjeni në kanalin tonë",
-      "short": {
-        "max_seconds": 52,
-        "hook_seconds": 4.5
-      },
-      "id": "rum_family_short",
-      "title": "Kuran për Qetësi dhe Dashuri në Familje 🤍 | Sureja Rum #shorts",
-      "thumbnail_text": "Kuran për qetësi dhe dashuri në familje",
-      "welcome": {
-        "text": "Kuran për qetësi dhe dashuri në familje",
-        "seconds": 0.3,
-        "fade": 2
-      },
-      "about": "Ajetet e para të Sures Rum, me tekstin arab dhe përkthimin shqip. Videon e plotë të sures e gjeni në kanalin tonë: https://www.youtube.com/@imanishqip",
-      "scenes": [
-        "a happy Muslim family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, the mother wearing a soft beige hijab that fully covers her hair and a long loose modest abaya with long sleeves, warm afternoon light, faces not visible",
-        "a warm cozy family dinner table with home-cooked food, fresh bread and soft candle light in a welcoming home, no people",
-        "a cozy living room in the evening with a crackling fireplace, soft blankets, warm lamps and cups of tea, inviting and calm",
-        "a parent and a small child, seen only by their hands, building a wooden puzzle together on a soft rug in warm sunlight"
-      ],
-      "tags": [
-        "kuran per familje",
-        "kuran per qetesi ne shtepi",
-        "kuran per dashuri",
-        "sureja rum",
-        "sureja rum e plote",
-        "kuran per bashkeshortet",
-        "dashuri dhe meshire",
-        "kuran shqip",
-        "recitim kurani",
-        "kuran i qete",
-        "shorts",
-        "kuran shorts"
-      ]
-    },
-    {
-      "palette": "blush",
-      "ambience": "none",
-      "dim": 0.45,
-      "reciter": "ayyoub",
-      "surah": 21,
-      "surah_name_sq": "Enbija",
-      "intro": "",
-      "outro_file": "voice/lira_outro_kanali.mp3",
-      "outro_text": "Videon e plotë të sures e gjeni në kanalin tonë",
-      "short": {
-        "max_seconds": 52,
-        "hook_seconds": 4.5
-      },
-      "id": "anbiya_children_short",
-      "title": "Kuran për Ata që Duan Fëmijë 🤲 | Sureja Enbija #shorts",
-      "thumbnail_text": "Kuran për ata që duan fëmijë",
-      "welcome": {
-        "text": "Kuran për ata që duan fëmijë",
-        "seconds": 0.3,
-        "fade": 2
-      },
-      "about": "Ajetet e para të Sures Enbija, me tekstin arab dhe përkthimin shqip. Videon e plotë të sures e gjeni në kanalin tonë: https://youtu.be/azTzpHEja_M",
-      "scenes": [
-        "a young Muslim married couple seen from behind sitting close together on a wooden porch swing at golden sunset, the wife wearing a soft beige hijab that fully covers her hair and a long loose modest dress with long sleeves, warm hopeful light, faces not visible",
-        "tiny white baby shoes and a soft knitted blanket on a sunlit bed with fresh flowers, warm cozy morning light",
-        "a bright cozy nursery with a wooden crib, soft plush toys and morning sunlight through white curtains, warm and welcoming",
-        "a blooming spring garden with white blossom trees, green grass and gentle sunlight, peaceful and joyful"
-      ],
-      "tags": [
-        "kuran per ata qe duan femije",
-        "lutje per femije",
-        "dua per femije",
-        "sureja enbija",
-        "lutja e zekerijas",
-        "kuran per shtatzeni",
-        "kuran per cifte",
-        "rabbi la tedherni ferden",
-        "kuran shqip",
-        "recitim kurani",
-        "shorts",
-        "kuran shorts"
-      ]
-    }
-  ]
+  "aaqib": {
+   "folder": null,
+   "name": "Aaqib Azeez",
+   "credit": "Recitimi: Aaqib Azeez (عاقب عزيز) – CC0 1.0 (domen publik), Wikimedia Commons"
+  }
+ },
+ "default_reciter": "aaqib",
+ "themes": [
+  {
+   "id": "mulk_sleep",
+   "surah": 67,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Sureja Mulk para gjumit | Dëgjojeni çdo natë për gjumë të qetë 🌙",
+   "thumbnail_text": "Sureja *Mulk* para gjumit",
+   "intro": "Sureja Mulk, para gjumit. Shtrihu, qetësohu dhe dëgjoje me zemër.",
+   "about": "Sureja Mulk (Sundimi) me recitim të qetë, për ta dëgjuar çdo natë para gjumit. Mbylle ditën me fjalët e Allahut dhe lëre zemrën të qetësohet.",
+   "scenes": [
+    "the traveler, a faceless figure in an off-white robe seen from behind, resting peacefully on a simple bed by an open window at night, face not visible",
+    "a full moon shining slowly over quiet hills and a sleeping village",
+    "a soft white pillow and folded blanket in pale moonlight beside a small brass lantern",
+    "a calm starry night sky reflected in a still lake"
+   ],
+   "tags": [
+    "sureja mulk",
+    "sure mulk para gjumit",
+    "kuran para gjumit",
+    "kuran per gjume",
+    "sureja el mulk",
+    "kuran i qete"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "maryam_pregnancy",
+   "surah": 19,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Sureja Merjem për Gratë Shtatzëna | Dëgjojeni çdo ditë për lindje të lehtë 🤲",
+   "thumbnail_text": "Sureja *Merjem* për gratë shtatzëna",
+   "intro": "Sureja Merjem, për ty motër shtatzënë. Dëgjoje me qetësi dhe mbështetu tek Allahu.",
+   "about": "Sureja Merjem me recitim të qetë, për gratë shtatzëna dhe për çdo nënë. Një kujtesë e bukur për durimin, besimin dhe mëshirën e Allahut.",
+   "scenes": [
+    "a tall date palm tree heavy with ripe dates beside a gentle clear stream, soft morning light",
+    "a mother's hands gently resting on her pregnant belly over a soft pastel dress, only hands visible, no face",
+    "a small wooden baby crib with a soft white blanket in a bright peaceful room",
+    "a quiet garden with flowers and a small fountain at dawn"
+   ],
+   "tags": [
+    "sureja merjem",
+    "sure merjem per shtatzena",
+    "kuran per shtatzena",
+    "lindje e lehte",
+    "sureja merjem shqip",
+    "kuran per nenat"
+   ],
+   "cinematic_intro": {
+    "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+    "lead": 15,
+    "title_seconds": 5,
+    "voice_rate": "-18%",
+    "voice_pitch": "-6Hz",
+    "palette": "blush",
+    "shots": [
+     "a dreamlike flower garden at dawn, soft morning mist floating just above the ground, a winding path covered with rose and white flower petals, delicate blossoms moving in the breeze, soft sunlight passing through the mist",
+     "a graceful pregnant woman in a long flowing cream modest dress and a delicate white hijab walking slowly along a path covered with rose and white petals in a misty flower garden, seen from the side at a distance with her face turned away and hidden by the hijab, one hand resting gently on her belly, faces not visible",
+     "beautiful white swans gliding gracefully on a calm misty lake with soft natural reflections, white and blush pink flowers along the shore, soft morning light",
+     "delicate translucent white veils and flowing chiffon fabric moving gently in the breeze in a sunlit garden pavilion by a lake, soft sunbeams through morning mist, a few flower petals in the air",
+     "two graceful pregnant women in elegant flowing blush and champagne modest dresses and delicate hijabs walking slowly side by side over a petal-covered path toward a misty lake with white swans, seen from behind at a distance, faces not visible"
+    ]
+   },
+   "reciter": "aaqib"
+  },
+  {
+   "id": "luqman_mothers",
+   "surah": 31,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Sureja Llukman për Nënat dhe Gratë Shtatzëna | Për fëmijë të mbarë e të bekuar 🤲",
+   "thumbnail_text": "Sureja *Llukman* për nënat",
+   "intro": "Sureja Llukman, për ty nënë dhe motër shtatzënë. Dëgjoje me qetësi dhe lutu për fëmijën tënd.",
+   "about": "Sureja Llukman me recitim të qetë, për gratë shtatzëna dhe për çdo nënë. Në këtë sure Allahu përmend nënën që e barti fëmijën me mundim mbi mundim, si dhe këshillat e Llukmanit për birin e tij – një kujtesë e bukur për ta rritur fëmijën me besim, mirësjellje dhe dashuri.",
+   "scenes": [
+    "a mother's hands gently holding a newborn baby's tiny hand, soft pastel blanket, only hands visible, no face",
+    "a peaceful nursery with a wooden crib, a soft white blanket and morning light through sheer curtains",
+    "a blooming olive and pomegranate garden at sunrise with a gentle stream, calm and warm",
+    "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
+   ],
+   "tags": [
+    "sureja llukman",
+    "sure llukman shqip",
+    "kuran per shtatzena",
+    "kuran per nenat",
+    "kuran per femije",
+    "sureja lukman",
+    "recitim kurani per shtatzena"
+   ],
+   "cinematic_intro": {
+    "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+    "lead": 15,
+    "title_seconds": 5,
+    "voice_rate": "-18%",
+    "voice_pitch": "-6Hz",
+    "palette": "blush",
+    "_shots_note": "No shots: the opening reuses this theme's already made pictures. Add a shots list to make new ones."
+   },
+   "reciter": "aaqib"
+  },
+  {
+   "id": "maryam_mothers",
+   "surah": 19,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Sureja Merjem e Plotë për Gratë Shtatzëna 🤲 | Kuran i qetë për nënën dhe bebin",
+   "thumbnail_text": "Sureja *Merjem* për nënat",
+   "surah_name_sq": "Merjem",
+   "intro": "Sureja Merjem, për ty nënë dhe motër shtatzënë.",
+   "about": "Sureja Merjem e plotë me recitim të qetë, për gratë shtatzëna, për nënat dhe për çdo grua që pret një fëmijë. Kjo sure tregon për Merjemen, nënën e Isait a.s., durimin e saj, besimin dhe mëshirën e Allahut ndaj saj në kohën e lindjes. Dëgjoje me qetësi, para gjumit ose gjatë ditës, dhe lutu për veten dhe për fëmijën që po rritet brenda teje.",
+   "scenes": [
+    "a mother's hands gently holding a newborn baby's tiny hand, soft pastel blanket, only hands visible, no face",
+    "a peaceful nursery with a wooden crib, a soft white blanket and morning light through sheer curtains",
+    "a blooming olive and pomegranate garden at sunrise with a gentle stream, calm and warm",
+    "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
+   ],
+   "cinematic_intro": {
+    "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
+    "lead": 15,
+    "title_seconds": 5,
+    "voice_rate": "-18%",
+    "voice_pitch": "-6Hz",
+    "palette": "blush",
+    "_shots_note": "No shots: the opening reuses this theme's already made pictures. Add a shots list to make new ones."
+   },
+   "tags": [
+    "sureja merjem",
+    "sureja merjem e plote",
+    "sure merjem per shtatzena",
+    "kuran per shtatzena",
+    "kuran per gra shtatzena",
+    "kuran per nenat",
+    "kuran per bebin",
+    "sureja merjem shqip",
+    "recitim kurani per shtatzena",
+    "kuran i qete"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "kahf_friday",
+   "surah": 18,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Sureja Kehf – Dëgjojeni çdo të Xhuma | Recitim i plotë 🕌",
+   "thumbnail_text": "Sureja *Kehf* çdo të Xhuma",
+   "intro": "Sureja Kehf, për ditën e Xhuma. Dëgjoje e plotë dhe le të të ndriçojë javën.",
+   "about": "Sureja Kehf (Shpella) e plotë me recitim të qetë, për ta dëgjuar çdo të premte. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "the mouth of a quiet cave in green mountains under a clear sky",
+    "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, walking a mountain path",
+    "an old mosque by a calm river on a bright Friday morning, empty courtyard",
+    "where two seas meet, calm water stretching to the horizon"
+   ],
+   "tags": [
+    "sureja kehf",
+    "sure kehf e premte",
+    "kehf xhuma",
+    "sureja el kehf",
+    "kuran xhuma",
+    "sure kehf shqip"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "yasin",
+   "surah": 36,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Sureja Jasin | Recitim i plotë me përkthim shqip 🤲",
+   "thumbnail_text": "Sureja *Jasin* e plotë",
+   "intro": "Sureja Jasin, zemra e Kuranit. Dëgjoje me vëmendje.",
+   "about": "Sureja Jasin e plotë me recitim të qetë, tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "green hills after rain with a clear stream, fresh and bright",
+    "a lone tree on a hill beneath a wide sky, peaceful",
+    "a quiet old town of white stone houses with a small mosque, clear morning",
+    "the traveler's hands holding a wooden tasbih, close up of the hands only"
+   ],
+   "tags": [
+    "sureja jasin",
+    "sure jasin shqip",
+    "jasin i plote",
+    "kuran shqip",
+    "sureja jasin perkthim"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "rahman_calm",
+   "surah": 55,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Sureja Rahman për qetësi në zemër | Recitim i qetë 🌸",
+   "thumbnail_text": "Sureja *Rahman* për qetësi",
+   "intro": "Sureja Rahman. Merr frymë thellë dhe dëgjoje me zemër të qetë.",
+   "about": "Sureja Rahman (Mëshiruesi) me recitim të qetë – për qetësi, falënderim dhe kujtim të mirësive të Allahut.",
+   "scenes": [
+    "two gentle rivers flowing through a blossoming valley",
+    "pomegranate and date trees in a quiet garden with soft light",
+    "calm sea with pearls of light on the water, dreamy and soft",
+    "a field of flowers in pale pink and lavender under a soft sky"
+   ],
+   "tags": [
+    "sureja rahman",
+    "sure rahman shqip",
+    "kuran per qetesi",
+    "sureja er rahman",
+    "kuran i qete"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "waqiah_rizq",
+   "surah": 56,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Sureja Vakia çdo natë | Recitim i qetë me përkthim shqip 🌙",
+   "thumbnail_text": "Sureja *Vakia* çdo natë",
+   "intro": "Sureja Vakia. Dëgjoje sonte me qetësi.",
+   "about": "Sureja Vakia (Ngjarja) e plotë me recitim të qetë, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a quiet desert under a vast starry sky, calm and blue",
+    "the traveler, a faceless figure in an off-white robe seen from behind, sitting under the night sky with a small brass lantern",
+    "rain falling softly on a garden at night, cool blue light",
+    "moonlight over calm sea waves"
+   ],
+   "tags": [
+    "sureja vakia",
+    "sure vakia shqip",
+    "vakia cdo nate",
+    "kuran per rizk",
+    "kuran i qete"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "yasin_morning_home",
+   "surah": 36,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Kuran për ta Nisur Ditën me Bekime në Shtëpi 🤲 | Sureja Jasin në Mëngjes për Bereqet",
+   "thumbnail_text": "Kuran për *bekime* në shtëpi",
+   "surah_name_sq": "Jasin",
+   "welcome": {
+    "text": "Mirë se vini në kanalin tonë",
+    "seconds": 5,
+    "fade": 3
+   },
+   "intro": "",
+   "about": "Fillojeni ditën me Kuran dhe sillni bekimet brenda në shtëpi. Sureja Jasin e plotë me recitim të qetë, për ta dëgjuar çdo mëngjes me familjen: para punës, gjatë kafes së mëngjesit ose kur shkoni për të filluar ditën. Lëreni shtëpinë të mbushet me fjalët e Allahut, me qetësi, mëshirë dhe bereqet.",
+   "scenes": [
+    "soft morning sunlight streaming through a window with sheer white curtains into a calm cozy living room with green plants and a folded prayer rug, peaceful, no people",
+    "a cup of tea and a small plate of dates on a wooden table by a sunlit window at sunrise, white curtains moving gently, warm calm home",
+    "a peaceful home courtyard garden at sunrise with a small stone fountain, roses and lemon trees, morning dew and soft light",
+    "sunrise over gentle misty hills seen from a cozy home balcony with flowers in pots, fresh calm morning light"
+   ],
+   "tags": [
+    "kuran per mengjes",
+    "kuran per bekim ne shtepi",
+    "kuran per bereqet",
+    "sureja jasin",
+    "sureja jasin e plote",
+    "sure jasin shqip",
+    "kuran ne mengjes",
+    "kuran per shtepi",
+    "recitim kurani",
+    "kuran i qete"
+   ],
+   "dim": 0.45,
+   "reciter": "aaqib"
+  },
+  {
+   "id": "yasin_morning_short",
+   "surah": 36,
+   "palette": "day",
+   "ambience": "none",
+   "title": "1 Minutë Kuran për Bekime Gjatë Gjithë Ditës 🤲 | Sureja Jasin #shorts",
+   "thumbnail_text": "1 minutë Kuran për *bekime*",
+   "surah_name_sq": "Jasin",
+   "welcome": {
+    "text": "1 minutë Kuran për bekime gjatë gjithë ditës",
+    "seconds": 0.3,
+    "fade": 2
+   },
+   "intro": "",
+   "about": "1 minutë Kuran për bekime gjatë gjithë ditës 🤲 Fillimi i Suresë Jasin me recitim të qetë. Dëgjoje në mëngjes dhe sill bekimet në shtëpi. Versioni i plotë është në kanal.",
+   "scenes": [
+    "soft morning sunlight streaming through a window with sheer white curtains into a calm cozy living room with green plants and a folded prayer rug, peaceful, no people",
+    "a cup of tea and a small plate of dates on a wooden table by a sunlit window at sunrise, white curtains moving gently, warm calm home",
+    "a peaceful home courtyard garden at sunrise with a small stone fountain, roses and lemon trees, morning dew and soft light",
+    "sunrise over gentle misty hills seen from a cozy home balcony with flowers in pots, fresh calm morning light"
+   ],
+   "tags": [
+    "kuran 1 minute",
+    "kuran per bekim",
+    "kuran per mengjes",
+    "sureja jasin",
+    "kuran shorts",
+    "kuran per bereqet",
+    "sure jasin shqip",
+    "kuran i qete"
+   ],
+   "dim": 0.45,
+   "short": {
+    "max_seconds": 58,
+    "hook_seconds": 4.5
+   },
+   "reciter": "aaqib"
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.3,
+   "reciter": "aaqib",
+   "outro_file": "voice/lira_outro.mp3",
+   "outro_text": "Faleminderit që e shikuat – Imani",
+   "intro": "",
+   "id": "anbiya_children",
+   "surah": 21,
+   "surah_name_sq": "Enbija",
+   "intro_file": "voice/lira_intro_femije.mp3",
+   "title": "Kuran për Ata që Duan Fëmijë 🤲 | Sureja Enbija me Lutjen e Zekerijasë",
+   "thumbnail_text": "Kuran për ata që duan *fëmijë*",
+   "about": "Sureja Enbija e plotë me recitim të qetë, për çiftet që e duan një fëmijë dhe luten për të. Në këtë sure (ajeti 89) është lutja e pejgamberit Zekerija: “Zoti im, mos më lë vetëm, e Ti je trashëgimtari më i mirë”, dhe Allahu ia pranoi lutjen. Dëgjojeni së bashku, me durim dhe shpresë në mëshirën e Allahut.",
+   "scenes": [
+    "a young married couple seen from behind sitting close together on a wooden porch swing at golden sunset, her head on his shoulder, warm hopeful light, faces not visible",
+    "tiny white baby shoes and a soft knitted blanket on a sunlit bed with fresh flowers, warm cozy morning light",
+    "a bright cozy nursery with a wooden crib, soft plush toys and morning sunlight through white curtains, warm and welcoming",
+    "a blooming spring garden with white blossom trees, green grass and gentle sunlight, peaceful and joyful"
+   ],
+   "tags": [
+    "kuran per ata qe duan femije",
+    "lutje per femije",
+    "dua per femije",
+    "sureja enbija",
+    "lutja e zekerijas",
+    "kuran per shtatzeni",
+    "kuran per cifte",
+    "rabbi la tedherni ferden",
+    "kuran shqip",
+    "recitim kurani"
+   ]
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.3,
+   "reciter": "aaqib",
+   "outro_file": "voice/lira_outro.mp3",
+   "outro_text": "Faleminderit që e shikuat – Imani",
+   "intro": "",
+   "id": "rum_family",
+   "surah": 30,
+   "surah_name_sq": "Rum",
+   "intro_file": "voice/lira_intro_familje.mp3",
+   "title": "Kuran për Qetësi dhe Dashuri në Familje 🤍 | Sureja Rum e Plotë",
+   "thumbnail_text": "Kuran për *dashuri* në familje",
+   "about": "Sureja Rum e plotë me recitim të qetë, për qetësi, dashuri dhe mëshirë në shtëpi. Në këtë sure (ajeti 21) Allahu thotë se krijoi për ne bashkëshortë që të gjejmë qetësi tek ata, dhe vuri mes nesh dashuri e mëshirë. Dëgjojeni me familjen tuaj dhe lutuni për njëri-tjetrin.",
+   "scenes": [
+    "a happy Muslim family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, the mother wearing a soft beige hijab that fully covers her hair and a long loose modest abaya with long sleeves, warm afternoon light, faces not visible",
+    "a warm cozy family dinner table with home-cooked food, fresh bread and soft candle light in a welcoming home, no people",
+    "a cozy living room in the evening with a crackling fireplace, soft blankets, warm lamps and cups of tea, inviting and calm",
+    "a parent and a small child, seen only by their hands, building a wooden puzzle together on a soft rug in warm sunlight"
+   ],
+   "tags": [
+    "kuran per familje",
+    "kuran per qetesi ne shtepi",
+    "kuran per dashuri",
+    "sureja rum",
+    "sureja rum e plote",
+    "kuran per bashkeshortet",
+    "dashuri dhe meshire",
+    "kuran shqip",
+    "recitim kurani",
+    "kuran i qete"
+   ]
+  },
+  {
+   "id": "isra_parents",
+   "surah": 17,
+   "surah_name_sq": "Isra",
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.3,
+   "reciter": "aaqib",
+   "intro": "",
+   "intro_file": "voice/lira_intro_prinderit.mp3",
+   "outro_file": "voice/lira_outro.mp3",
+   "outro_text": "Faleminderit që e shikuat – Imani",
+   "title": "Kuran për Nënën dhe Prindërit 🤲 | Sureja Isra e Plotë",
+   "thumbnail_text": "Kuran për *nënën* dhe prindërit",
+   "about": "Sureja Isra e plotë me recitim të qetë, për nënën, për babain dhe për të gjithë prindërit tanë. Në këtë sure (ajetet 23–24) Allahu na urdhëron të jemi të mirë me prindërit, t’u flasim me fjalë të buta dhe të lutemi: “Zoti im, mëshiroji ata, siç më rritën kur isha i vogël.” Dëgjojeni dhe bëni një lutje për prindërit tuaj.",
+   "scenes": [
+    "an elderly couple seen from behind sitting together on a wooden bench in a golden autumn park, holding hands, warm peaceful light, faces not visible",
+    "a young hand gently holding the wrinkled hand of an elderly mother on a soft blanket, warm window light, only hands visible",
+    "a cozy traditional kitchen at sunrise with warm tea, fresh bread and fruit on a wooden table, homely and calm",
+    "a peaceful village house with a blooming garden, green fields and soft morning sunlight, warm and nostalgic"
+   ],
+   "tags": [
+    "kuran per nenen",
+    "kuran per prinderit",
+    "lutje per prinderit",
+    "sureja isra",
+    "sureja isra e plote",
+    "rabbi rhamhuma",
+    "kuran per babain",
+    "kuran shqip",
+    "recitim kurani",
+    "kuran i qete"
+   ]
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.3,
+   "outro_file": "voice/lira_outro.mp3",
+   "outro_text": "Faleminderit që e shikuat – Imani",
+   "id": "duha_comfort",
+   "surah": 93,
+   "surah_name_sq": "Duha",
+   "reciter": "sadaqah",
+   "intro_file": "voice/lira_intro_duha.mp3",
+   "intro": "Mirë se vini në kanalin tonë, Imani. Nëse zemra jote është e lodhur sot, dëgjo Suren Duha. Allahu i thotë të Dërguarit të Tij: Zoti yt nuk të ka braktisur.",
+   "audio": {
+    "url": "https://copyright-free-sadaqah.github.io/Surah/93.%20Ad%20Duhaa.mp3",
+    "starts": [
+     7.5,
+     9.85,
+     13.6,
+     19,
+     25.15,
+     31.35,
+     37.65,
+     44.35,
+     51.25,
+     56.7,
+     63.25
+    ]
+   },
+   "title": "Kuran për Zemrën e Mërzitur 🤍 | Sureja Duha – Zoti yt nuk të ka braktisur",
+   "thumbnail_text": "Zoti yt nuk të ka braktisur",
+   "about": "Kur zemra lodhet dhe ndihesh vetëm, Sureja Duha të kujton se Allahu nuk të ka braktisur. Dëgjoje me qetësi, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a young Muslim woman wearing a soft cream hijab that fully covers her hair and a long loose modest dress with long sleeves, seen from behind, sitting by a big window at sunrise holding a warm cup of tea, golden morning light filling a calm cozy room, face not visible",
+    "golden morning sunlight rising over misty green hills and a quiet village, peaceful and hopeful",
+    "a woman's hands in long sleeves resting on an open Quran on a wooden stand beside a sunny window, soft morning light, no face",
+    "white curtains moving gently in a sunlit room with fresh white flowers on the windowsill, calm and bright, no people"
+   ],
+   "tags": [
+    "sureja duha",
+    "kuran per zemren",
+    "kuran per qetesi",
+    "zoti yt nuk te ka braktisur",
+    "kuran shqip",
+    "surja ed duha"
+   ]
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.3,
+   "outro_file": "voice/lira_outro.mp3",
+   "outro_text": "Faleminderit që e shikuat – Imani",
+   "id": "sharh_ease",
+   "surah": 94,
+   "surah_name_sq": "Inshirah (Esh-Sherh)",
+   "reciter": "sadaqah",
+   "intro_file": "voice/lira_intro_inshirah.mp3",
+   "intro": "Mirë se vini në kanalin tonë, Imani. Ky recitim është për çdo zemër që kalon një vështirësi. Dëgjoni Suren Inshirah: me të vërtetë, pas vështirësisë vjen lehtësimi.",
+   "audio": {
+    "url": "https://copyright-free-sadaqah.github.io/Surah/94.%20Al%20Inshirah.mp3",
+    "starts": [
+     6.6,
+     10.6,
+     15.4,
+     21,
+     24.4,
+     30,
+     35.8,
+     40.1
+    ]
+   },
+   "title": "Pas Vështirësisë Vjen Lehtësimi 🤲 | Sureja Inshirah (Esh-Sherh)",
+   "thumbnail_text": "Pas vështirësisë vjen lehtësimi",
+   "about": "Për çdo zemër që kalon një kohë të vështirë: Sureja Inshirah na premton se pas vështirësisë vjen lehtësimi. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a Muslim woman wearing a light blue hijab that fully covers her hair and a long loose modest coat, seen from behind, standing on a green hill looking at a wide bright valley after rain with a rainbow in the sky, face not visible",
+    "warm sunlight breaking through dark clouds over a calm sea, hopeful and peaceful, no people",
+    "a narrow mountain path opening into a sunny green meadow full of wildflowers, no people",
+    "a Muslim mother wearing a beige hijab and a long loose abaya, seen from behind, holding the hand of a small child as they walk toward a bright sunrise, faces not visible"
+   ],
+   "tags": [
+    "sureja inshirah",
+    "sureja sherh",
+    "pas veshtiresise vjen lehtesimi",
+    "kuran per veshtiresi",
+    "kuran per qetesi",
+    "kuran shqip"
+   ]
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.3,
+   "outro_file": "voice/lira_outro.mp3",
+   "outro_text": "Faleminderit që e shikuat – Imani",
+   "id": "fatiha_home",
+   "surah": 1,
+   "surah_name_sq": "Fatiha",
+   "reciter": "aaqib",
+   "intro_file": "voice/lira_intro_fatiha.mp3",
+   "intro": "Mirë se vini në kanalin tonë, Imani. Le ta fillojmë me Suren Fatiha, nënën e Kuranit, lutjen që e themi në çdo namaz. Allahu e mbushtë shtëpinë tuaj me bekim.",
+   "audio": {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Chapter_1%2C_Al-Fatiha_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3",
+    "starts": [
+     7.65,
+     14.3,
+     20.4,
+     25.2,
+     30,
+     37.55,
+     43.85
+    ]
+   },
+   "title": "Sureja Fatiha për Bekim në Shtëpi 🏡 | Nëna e Kuranit",
+   "thumbnail_text": "Fatiha – bekim për shtëpinë",
+   "about": "Sureja Fatiha, nëna e Kuranit dhe lutja që e themi në çdo namaz. Dëgjoje për bekim në shtëpinë dhe familjen tënde, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a bright clean family home in the morning, sunlight falling on a prayer rug laid by the window, fresh flowers on a table, calm and blessed, no people",
+    "a Muslim mother wearing a soft white hijab that fully covers her hair and a long loose modest dress with long sleeves, seen from behind, opening the curtains to let warm morning light into a cozy living room, face not visible",
+    "a family breakfast table with fresh bread, honey, dates and tea in warm morning light, no people",
+    "a peaceful garden courtyard with a small stone fountain, roses and lemon trees in soft morning sun, no people"
+   ],
+   "tags": [
+    "sureja fatiha",
+    "fatiha",
+    "kuran per bekim ne shtepi",
+    "nena e kuranit",
+    "kuran shqip",
+    "el fatiha"
+   ]
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.45,
+   "reciter": "aaqib",
+   "surah": 30,
+   "surah_name_sq": "Rum",
+   "intro": "",
+   "outro_file": "voice/lira_outro_kanali.mp3",
+   "outro_text": "Videon e plotë të sures e gjeni në kanalin tonë",
+   "short": {
+    "max_seconds": 52,
+    "hook_seconds": 4.5
+   },
+   "id": "rum_family_short",
+   "title": "Kuran për Qetësi dhe Dashuri në Familje 🤍 | Sureja Rum #shorts",
+   "thumbnail_text": "Kuran për qetësi dhe dashuri në familje",
+   "welcome": {
+    "text": "Kuran për qetësi dhe dashuri në familje",
+    "seconds": 0.3,
+    "fade": 2
+   },
+   "about": "Ajetet e para të Sures Rum, me tekstin arab dhe përkthimin shqip. Videon e plotë të sures e gjeni në kanalin tonë: https://www.youtube.com/@imanishqip",
+   "scenes": [
+    "a happy Muslim family of four seen from behind walking hand in hand through a sunny green meadow with wildflowers, the mother wearing a soft beige hijab that fully covers her hair and a long loose modest abaya with long sleeves, warm afternoon light, faces not visible",
+    "a warm cozy family dinner table with home-cooked food, fresh bread and soft candle light in a welcoming home, no people",
+    "a cozy living room in the evening with a crackling fireplace, soft blankets, warm lamps and cups of tea, inviting and calm",
+    "a parent and a small child, seen only by their hands, building a wooden puzzle together on a soft rug in warm sunlight"
+   ],
+   "tags": [
+    "kuran per familje",
+    "kuran per qetesi ne shtepi",
+    "kuran per dashuri",
+    "sureja rum",
+    "sureja rum e plote",
+    "kuran per bashkeshortet",
+    "dashuri dhe meshire",
+    "kuran shqip",
+    "recitim kurani",
+    "kuran i qete",
+    "shorts",
+    "kuran shorts"
+   ]
+  },
+  {
+   "palette": "blush",
+   "ambience": "none",
+   "dim": 0.45,
+   "reciter": "aaqib",
+   "surah": 21,
+   "surah_name_sq": "Enbija",
+   "intro": "",
+   "outro_file": "voice/lira_outro_kanali.mp3",
+   "outro_text": "Videon e plotë të sures e gjeni në kanalin tonë",
+   "short": {
+    "max_seconds": 52,
+    "hook_seconds": 4.5
+   },
+   "id": "anbiya_children_short",
+   "title": "Kuran për Ata që Duan Fëmijë 🤲 | Sureja Enbija #shorts",
+   "thumbnail_text": "Kuran për ata që duan fëmijë",
+   "welcome": {
+    "text": "Kuran për ata që duan fëmijë",
+    "seconds": 0.3,
+    "fade": 2
+   },
+   "about": "Ajetet e para të Sures Enbija, me tekstin arab dhe përkthimin shqip. Videon e plotë të sures e gjeni në kanalin tonë: https://youtu.be/azTzpHEja_M",
+   "scenes": [
+    "a young Muslim married couple seen from behind sitting close together on a wooden porch swing at golden sunset, the wife wearing a soft beige hijab that fully covers her hair and a long loose modest dress with long sleeves, warm hopeful light, faces not visible",
+    "tiny white baby shoes and a soft knitted blanket on a sunlit bed with fresh flowers, warm cozy morning light",
+    "a bright cozy nursery with a wooden crib, soft plush toys and morning sunlight through white curtains, warm and welcoming",
+    "a blooming spring garden with white blossom trees, green grass and gentle sunlight, peaceful and joyful"
+   ],
+   "tags": [
+    "kuran per ata qe duan femije",
+    "lutje per femije",
+    "dua per femije",
+    "sureja enbija",
+    "lutja e zekerijas",
+    "kuran per shtatzeni",
+    "kuran per cifte",
+    "rabbi la tedherni ferden",
+    "kuran shqip",
+    "recitim kurani",
+    "shorts",
+    "kuran shorts"
+   ]
+  }
+ ]
 }

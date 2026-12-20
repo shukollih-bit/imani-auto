@@ -78,6 +78,20 @@ def pick_reflection():
     return theme, random.choice(pool)
 
 
+def _cached(out_root, date, kind, key, write, demo=False):
+    """Keep the script of this run: if the video is made again (backup voice), the same script is used
+    and no text model is asked twice."""
+    f = Path(out_root) / ".scripts" / f"{date.isoformat()}_{kind}_{_slug(str(key))}.json"
+    if f.exists() and not demo:
+        print(f"[{kind}] using the script already written in this run")
+        return load_json(f)
+    script = write()
+    if not demo:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(script, ensure_ascii=False), encoding="utf-8")
+    return script
+
+
 def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=None):
     date = dt.date.today()
     pair = cfg.get("daily_pair", False)   # every day: 1 long history video + its teaser Short, same topic
@@ -90,7 +104,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         topic = topic or (today_history_topic(date) if pair else None) or pick_history_topic()
         teaser = pair and kind == "short"
         print(f"[{kind}/history{' teaser' if teaser else ''}] {topic['title']}")
-        script = llm.history(topic, kind, teaser=teaser)
+        script = _cached(out_root, date, kind, topic["id"], lambda: llm.history(topic, kind, teaser=teaser), demo)
         record["topic"] = topic["id"]; theme_name = topic["title"]
         if teaser:
             record["teaser"] = True
@@ -99,7 +113,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         v = quran.get_verse(ref, cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
         verses = [v]
         print(f"[{kind}/reflection] {theme['name']} {ref}")
-        script = llm.reflection(theme["name"], v, kind)
+        script = _cached(out_root, date, kind, ref, lambda: llm.reflection(theme["name"], v, kind), demo)
         record.update(theme=theme["id"], refs=[ref]); theme_name = theme["name"]
 
     out_dir = Path(out_root) / f"{date.isoformat()}_{kind}_{_slug(script.get('slug') or script['title'])}"

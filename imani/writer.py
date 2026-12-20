@@ -10,6 +10,7 @@ import json
 import os
 import re
 import time
+import uuid
 
 import requests
 
@@ -97,8 +98,36 @@ def is_quota_error(status, text):
 
 # Free text models, tried in this order after the configured one.
 # github: = GitHub Models, free with the workflow's own GITHUB_TOKEN (no key needed).
+# speko: = Speko's /v1/complete (paid from the Speko balance, a few cents a script): the last resort,
+# so a video is still made when the free models fail or are used up for the day.
 TEXT_CHAIN = ["github:openai/gpt-4.1", "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-              "github:openai/gpt-4o-mini"]
+              "github:openai/gpt-4o-mini", "speko:auto"]
+
+
+def _call_speko(model: str, user_prompt: str) -> str:
+    key = os.environ.get("SPEKO_API_KEY")
+    if not key:
+        raise RuntimeError("SPEKO_API_KEY is not set")
+    body = {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt}],
+            "intent": {"language": "sq", "optimizeFor": "accuracy"}, "maxTokens": 12000, "temperature": 0.7}
+    if model and model != "auto":
+        body["constraints"] = {"allowedProviders": {"llm": [model]}}
+    last = None
+    for attempt in range(3):
+        try:
+            r = requests.post(os.environ.get("SPEKO_COMPLETE_URL", "https://api.speko.dev/v1/complete"), json=body,
+                              timeout=300, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                                    "Idempotency-Key": str(uuid.uuid4())})
+            if r.ok:
+                print(f"[speko-llm] answered by {r.json().get('provider')}:{r.json().get('model')}")
+                return r.json()["text"]
+            last = f"{r.status_code} {r.text[:300]}"
+            if r.status_code not in (408, 429, 500, 502, 503, 504):
+                break
+        except requests.RequestException as e:
+            last = str(e)
+        time.sleep(20 * (attempt + 1))
+    raise RuntimeError(f"Speko LLM failed: {last}")
 
 
 def _call_github(model: str, user_prompt: str) -> str:
@@ -207,6 +236,8 @@ def _call_one(model: str, user_prompt: str) -> dict:
         text = _call_cloudflare(name, user_prompt)
     elif provider == "gemini":
         text = _call_gemini(name, user_prompt)
+    elif provider == "speko":
+        text = _call_speko(name, user_prompt)
     else:
         text = _call_claude(name, user_prompt)
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text.strip())

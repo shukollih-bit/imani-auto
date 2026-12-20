@@ -82,40 +82,66 @@ def _chunks(text, limit=MAX_CHARS):
     return [p for p in parts if p.strip()]
 
 
-def _speko_request(text, vkey, backup):
-    key = os.environ["SPEKO_API_KEY"]
-    url = os.environ.get("SPEKO_API_URL", "https://router.speko.dev/v1/tts/speech")
+PLATFORM_URL = os.environ.get("SPEKO_SYNTH_URL", "https://api.speko.dev/v1/synthesize")
+ROUTER_URL = os.environ.get("SPEKO_API_URL", "https://router.speko.dev/v1/tts/speech")
+RETRY = (408, 409, 425, 429, 500, 502, 503, 504)
+
+
+def _voice(vkey, backup):
     if backup:
-        payload = {"model": "tts-rt-v2", "input": text, "voice": SPEKO_BACKUP.get(vkey, "Adrian"),
-                   "constraints": {"allowedProviders": {"tts": ["soniox:tts-rt-v2"]}}}
+        return SPEKO_BACKUP.get(vkey, "Adrian"), None, "soniox:tts-rt-v2", "tts-rt-v2"
+    if vkey in SPEKO_VOICES:
+        vid, instr = SPEKO_VOICES[vkey]
     else:
-        if vkey in SPEKO_VOICES:
-            voice_id, instructions = SPEKO_VOICES[vkey]
-        else:
-            by_id = {vid.lower(): (vid, instr) for vid, instr in SPEKO_VOICES.values()}
-            voice_id, instructions = by_id.get(vkey, SPEKO_VOICES["besnik"])
-        payload = {"model": "gemini-3.8-flash-tts", "input": text, "voice": voice_id, "instructions": instructions,
-                   "constraints": {"allowedProviders": {"tts": ["google-tts:gemini-3.8-flash-tts"]}}}
-    payload["audio"] = {"encoding": "pcm_s16le", "sample_rate_hz": 24000, "channels": 1}
-    payload["intent"] = {"language": "sq", "optimizeFor": "accuracy"}
-    waits = [3, 8, 15, 25, 40, 60]
-    for attempt in range(1, len(waits) + 2):
+        by_id = {v.lower(): (v, i) for v, i in SPEKO_VOICES.values()}
+        vid, instr = by_id.get(vkey, SPEKO_VOICES["besnik"])
+    return vid, instr, "google-tts:gemini-3.8-flash-tts", "gemini-3.8-flash-tts"
+
+
+def _post(url, payload, tries, waits, label):
+    key = os.environ["SPEKO_API_KEY"]
+    why = "no answer"
+    for attempt in range(1, tries + 1):
         try:
             r = requests.post(url, json=payload, timeout=150, headers={
                 "Authorization": f"Bearer {key}", "Idempotency-Key": str(uuid.uuid4()),
                 "Content-Type": "application/json", "User-Agent": "imani-auto"})
-            if r.ok:
-                return _audio_bytes(r)
-            if r.status_code not in (408, 409, 425, 429, 500, 502, 503, 504):
-                raise RuntimeError(f"Speko TTS error {r.status_code}: {r.text[:400]}")
+            if r.ok and r.content:
+                return r
+            if not r.ok and r.status_code not in RETRY:
+                raise RuntimeError(f"Speko {label} error {r.status_code}: {r.text[:400]}")
             why = f"got {r.status_code}"
         except requests.RequestException as e:
             why = f"network error ({e.__class__.__name__})"
-        if attempt > len(waits):
-            break
-        print(f"[speko{' backup' if backup else ''}] attempt {attempt} {why}, retrying in {waits[attempt-1]}s...")
-        time.sleep(waits[attempt - 1])
-    raise SpekoUnavailable(f"Speko {'backup ' if backup else ''}voice failed {len(waits)+1} times ({why})")
+        if attempt < tries:
+            w = waits[min(attempt - 1, len(waits) - 1)]
+            print(f"[speko {label}] attempt {attempt} {why}, retrying in {w}s...")
+            time.sleep(w)
+    raise SpekoUnavailable(f"Speko {label} failed {tries} times ({why})")
+
+
+def _speko_request(text, vkey, backup):
+    """One short piece of text → raw 24 kHz mono PCM. Platform endpoint first (it fails over between
+    provider replicas by itself), then the Router; always the same voice."""
+    vid, instr, pin, model = _voice(vkey, backup)
+    label = "backup" if backup else "voice"
+    body = {"text": text, "voice": vid, "intent": {"language": "sq", "optimizeFor": "accuracy"},
+            "sampleRate": 24000, "workload": "narration",
+            "constraints": {"allowedProviders": {"tts": [pin]}}}
+    if instr:
+        body["instructions"] = instr
+    try:
+        r = _post(PLATFORM_URL, body, 5, [5, 12, 25, 45], label)
+    except (SpekoUnavailable, RuntimeError) as e:
+        print(f"[speko {label}] platform endpoint: {e} - trying the Router")
+        payload = {"model": model, "input": text, "voice": vid,
+                   "audio": {"encoding": "pcm_s16le", "sample_rate_hz": 24000, "channels": 1},
+                   "constraints": {"allowedProviders": {"tts": [pin]}},
+                   "intent": {"language": "sq", "optimizeFor": "accuracy"}}
+        if instr:
+            payload["instructions"] = instr
+        r = _post(ROUTER_URL, payload, 3, [10, 30], label)
+    return _to_pcm(_audio_bytes(r), r.headers.get("content-type", ""))
 
 
 def _audio_bytes(r):
@@ -130,12 +156,16 @@ def _audio_bytes(r):
     return r.content
 
 
-def _to_pcm(audio_bytes, path):
-    """Speko returns raw 24 kHz mono PCM (or an mp3): always keep raw PCM so chunks can be joined."""
-    if audio_bytes[:3] == b"ID3" or audio_bytes[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2") or audio_bytes[:4] == b"RIFF":
-        return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "pipe:0", "-f", "s16le", "-ar", "24000",
-                               "-ac", "1", "pipe:1"], input=audio_bytes, capture_output=True, check=True).stdout
-    return audio_bytes
+def _to_pcm(audio_bytes, ctype=""):
+    """Always raw 24 kHz mono s16 PCM, so the pieces can be joined."""
+    raw_pcm = ("pcm" in ctype or "l16" in ctype or not ctype) and audio_bytes[:4] != b"RIFF" \
+        and audio_bytes[:3] != b"ID3" and audio_bytes[:2] not in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")
+    m = re.search(r"rate=(\d+)", ctype)
+    if raw_pcm and (not m or m.group(1) == "24000"):
+        return audio_bytes
+    inp = ["-f", "s16le", "-ar", m.group(1), "-ac", "1"] if raw_pcm else []
+    return subprocess.run(["ffmpeg", "-loglevel", "error", *inp, "-i", "pipe:0", "-f", "s16le", "-ar", "24000",
+                           "-ac", "1", "pipe:1"], input=audio_bytes, capture_output=True, check=True).stdout
 
 
 def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
@@ -145,7 +175,7 @@ def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
     for i, part in enumerate(_chunks(text)):
         if i:
             pcm += pause
-        pcm += _to_pcm(_speko_request(part, vkey, USE_BACKUP), out_mp3)
+        pcm += _speko_request(part, vkey, USE_BACKUP)
     if not pcm:
         pcm = b"\x00\x00" * 12000
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",

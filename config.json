@@ -54,8 +54,9 @@
   "youtube": {
     "timezone": "Europe/Belgrade",
     "publish_time": {
-      "short": "18:00",
-      "long": "19:30"
+      "short": "17:00",
+      "long": "17:30",
+      "recitation": "19:00"
     },
     "_publish_time_note": "Local time the video goes public. If the run happens after this time, it publishes immediately.",
     "category_id": "27",

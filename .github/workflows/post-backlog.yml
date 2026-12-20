@@ -11,6 +11,12 @@ on:
       gap:
         description: "hours between videos"
         default: "2"
+      artifact:
+        description: "optional: specific artifact name (e.g. imani-recitation-36); empty = all"
+        default: ""
+      private:
+        description: "true = upload as private only (no schedule)"
+        default: "false"
 
 permissions:
   contents: write
@@ -34,9 +40,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p out dl
+          TARGET="${{ github.event.inputs.artifact }}"
           gh api "repos/${{ github.repository }}/actions/artifacts?per_page=100" \
             --jq '.artifacts[] | select(.expired==false) | select(.name|startswith("imani-")) | "\(.id) \(.name)"' |
           while read id name; do
+            if [ -n "$TARGET" ] && [ "$name" != "$TARGET" ]; then continue; fi
             echo "downloading $name"
             gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > "dl/$name.zip"
             unzip -o -q "dl/$name.zip" -d out/
@@ -47,6 +55,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          UPLOAD_PRIVATE: ${{ github.event.inputs.private == 'true' && '1' || '' }}
         run: python upload.py --start "${{ github.event.inputs.start }}" --gap-hours "${{ github.event.inputs.gap }}"
       - name: Save upload log
         if: always()

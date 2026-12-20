@@ -12,6 +12,7 @@ import base64
 import os
 import re
 import subprocess
+import uuid
 from xml.sax.saxutils import escape
 
 import requests
@@ -71,7 +72,7 @@ def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
     }
     r = requests.post(
         url,
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "imani-auto"},
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "imani-auto", "Idempotency-Key": str(uuid.uuid4())},
         json=payload,
         timeout=120,
     )

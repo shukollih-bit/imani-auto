@@ -100,8 +100,9 @@ def is_quota_error(status, text):
 # github: = GitHub Models, free with the workflow's own GITHUB_TOKEN (no key needed).
 # speko: = Speko's /v1/complete (paid from the Speko balance, a few cents a script): the last resort,
 # so a video is still made when the free models fail or are used up for the day.
-TEXT_CHAIN = ["github:openai/gpt-4.1", "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-              "github:openai/gpt-4o-mini", "speko:auto"]
+# Speko comes before Cloudflare so Cloudflare's free daily allowance is kept for the pictures.
+TEXT_CHAIN = ["github:openai/gpt-4.1", "github:openai/gpt-4o-mini", "speko:auto",
+              "cloudflare:@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
 
 
 def _call_speko(model: str, user_prompt: str) -> str:

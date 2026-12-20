@@ -117,12 +117,14 @@
   {
    "id": "maryam_mothers",
    "surah": 19,
-   "palette": "pastel",
+   "palette": "blush",
+   "dim": 0.3,
    "ambience": "none",
    "title": "Sureja Merjem e Plotë për Gratë Shtatzëna 🤲 | Kuran i qetë për nënën dhe bebin",
    "thumbnail_text": "Sureja *Merjem* për nënat",
    "surah_name_sq": "Merjem",
-   "intro": "Sureja Merjem, për ty nënë dhe motër shtatzënë.",
+   "intro": "",
+   "welcome": { "text": "Sureja Merjem – për nënat dhe gratë shtatzëna", "seconds": 4, "fade": 3, "fade_out": 3 },
    "about": "Sureja Merjem e plotë me recitim të qetë, për gratë shtatzëna, për nënat dhe për çdo grua që pret një fëmijë. Kjo sure tregon për Merjemen, nënën e Isait a.s., durimin e saj, besimin dhe mëshirën e Allahut ndaj saj në kohën e lindjes. Dëgjoje me qetësi, para gjumit ose gjatë ditës, dhe lutu për veten dhe për fëmijën që po rritet brenda teje.",
    "scenes": [
     "a mother's hands gently holding a newborn baby's tiny hand, soft pastel blanket, only hands visible, no face",
@@ -130,15 +132,6 @@
     "a blooming olive and pomegranate garden at sunrise with a gentle stream, calm and warm",
     "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
    ],
-   "cinematic_intro": {
-    "narration": "Le të jetë ky lexim i Kur’anit një kujtim i bukur i dashurisë, mëshirës dhe bekimit për ty dhe jetën që po rritet brenda teje. Merr frymë ngadalë… dhe lëre zemrën të gjejë qetësi.",
-    "lead": 15,
-    "title_seconds": 5,
-    "voice_rate": "-18%",
-    "voice_pitch": "-6Hz",
-    "palette": "blush",
-    "_shots_note": "No shots: the opening reuses this theme's already made pictures. Add a shots list to make new ones."
-   },
    "tags": [
     "sureja merjem",
     "sureja merjem e plote",

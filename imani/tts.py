@@ -66,7 +66,11 @@ def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
         "input": text,
         "voice": voice_id,
         "instructions": instructions,
-        "response_format": "mp3",
+        "audio": {
+            "encoding": "pcm_s16le",
+            "sample_rate_hz": 24000,
+            "channels": 1,
+        },
         "constraints": {"allowedProviders": {"tts": ["google-tts:gemini-3.8-flash-tts"]}},
         "intent": {"language": "sq", "optimizeFor": "accuracy"},
     }
@@ -90,8 +94,16 @@ def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
             raise RuntimeError(f"Unexpected Speko JSON response: {list(data)}")
     else:
         audio_bytes = r.content
-    with open(out_mp3, "wb") as f:
-        f.write(audio_bytes)
+    if audio_bytes[:3] == b"ID3" or audio_bytes[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"):
+        with open(out_mp3, "wb") as f:
+            f.write(audio_bytes)
+    else:
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
+             "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "192k", str(out_mp3)],
+            input=audio_bytes,
+            check=True,
+        )
     d = duration(out_mp3)
     return _estimate_words(text, d), d
 

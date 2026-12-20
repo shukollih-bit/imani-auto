@@ -8,12 +8,22 @@ Fallback: edge-tts (same voices, no key, but it is an unofficial use of the
 Edge read-aloud service, so its licensing for published videos is unclear).
 """
 import asyncio
+import base64
 import os
 import re
 import subprocess
 from xml.sax.saxutils import escape
 
 import requests
+
+
+SPEKO_VOICES = {
+    "arta": ("Vindemiatrix", "Native Albanian speaker. A 35-year-old documentary narrator, the main voice of the channel, gentle and trustworthy. Warm. Steady, unhurried pace. Clear pronunciation."),
+    "besnik": ("Iapetus", "Native Albanian speaker. A 50-year-old history professor who tells stories of Islamic history, thoughtful and precise. Serious but warm. Measured pace. Clear pronunciation."),
+    "driton": ("Enceladus", "Native Albanian speaker. A 40-year-old night-time storyteller who reads calm reminders before sleep, soft and intimate. Peaceful and soothing. Slow pace. Clear pronunciation."),
+    "merita": ("Erinome", "Native Albanian speaker. A 40-year-old researcher of Arabic language and Quran commentary, precise and modest. Focused and kind. Measured pace. Clear pronunciation."),
+    "xheli": ("Puck", "Native Albanian speaker. A 32-year-old funny uncle and bakery owner who makes everyone smile with gentle, respectful humor. Playful and cheerful, with a smile in the voice. Lively pace with small comic pauses. Clear pronunciation."),
+}
 
 
 def duration(path) -> float:
@@ -39,6 +49,50 @@ def _estimate_words(text, total, weigh=None):
         out.append({"w": w, "start": t, "end": t + wt * unit * 0.9})
         t += wt * unit
     return out
+
+
+def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
+    key = os.environ["SPEKO_API_KEY"]
+    url = os.environ.get("SPEKO_API_URL", "https://router.speko.dev/v1/tts/speech")
+    vkey = (voice or "besnik").strip().lower()
+    if vkey in SPEKO_VOICES:
+        voice_id, instructions = SPEKO_VOICES[vkey]
+    else:
+        by_id = {vid.lower(): (vid, instr) for vid, instr in SPEKO_VOICES.values()}
+        voice_id, instructions = by_id.get(vkey, SPEKO_VOICES["besnik"])
+    payload = {
+        "model": "gemini-3.8-flash-tts",
+        "input": text,
+        "voice": voice_id,
+        "instructions": instructions,
+        "response_format": "mp3",
+        "constraints": {"allowedProviders": {"tts": ["google-tts:gemini-3.8-flash-tts"]}},
+        "intent": {"language": "sq", "optimizeFor": "accuracy"},
+    }
+    r = requests.post(
+        url,
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "imani-auto"},
+        json=payload,
+        timeout=120,
+    )
+    if not r.ok:
+        raise RuntimeError(f"Speko TTS error {r.status_code}: {r.text[:400]}")
+    ctype = r.headers.get("content-type", "")
+    if "application/json" in ctype:
+        data = r.json()
+        b64 = data.get("audio") or data.get("audio_base64") or data.get("data")
+        if b64:
+            audio_bytes = base64.b64decode(b64)
+        elif data.get("url") or data.get("audio_url"):
+            audio_bytes = requests.get(data.get("url") or data.get("audio_url"), timeout=120).content
+        else:
+            raise RuntimeError(f"Unexpected Speko JSON response: {list(data)}")
+    else:
+        audio_bytes = r.content
+    with open(out_mp3, "wb") as f:
+        f.write(audio_bytes)
+    d = duration(out_mp3)
+    return _estimate_words(text, d), d
 
 
 def _azure(text, voice, rate, out_mp3, pitch="+0Hz"):
@@ -87,6 +141,8 @@ async def _edge(text, voice, rate, out_mp3, pitch="+0Hz"):
 
 def speak(text, voice, rate, out_mp3, pitch="+0Hz"):
     """Synthesize `text` to out_mp3. Returns (words, duration_seconds)."""
+    if os.environ.get("SPEKO_API_KEY"):
+        return _speko(text, voice, rate, str(out_mp3), pitch)
     if os.environ.get("AZURE_SPEECH_KEY"):
         return _azure(text, voice, rate, str(out_mp3), pitch)
     words = asyncio.run(_edge(text, voice, rate, str(out_mp3), pitch))

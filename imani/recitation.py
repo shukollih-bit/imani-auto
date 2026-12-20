@@ -181,7 +181,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         faded = work / "recitation_fade.m4a"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(audio), "-af",
                         f"afade=t=in:st={times[0][0]:.2f}:d={float(welcome.get('fade', 3)):.1f}"
-                        + (f",afade=t=out:st={total - 2.5:.2f}:d=2.5" if short else ""),
+                        + f",afade=t=out:st={max(0.0, times[-1][1] - float(welcome.get('fade_out', 2.5))):.2f}:d={float(welcome.get('fade_out', 2.5)):.1f}",
                         "-c:a", "aac", "-b:a", "160k", str(faded)], check=True)
         audio = faded
     intro_end = 0.0

@@ -119,8 +119,12 @@ def _call_speko(model: str, user_prompt: str) -> str:
                               timeout=300, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                                     "Idempotency-Key": str(uuid.uuid4())})
             if r.ok:
-                print(f"[speko-llm] answered by {r.json().get('provider')}:{r.json().get('model')}")
-                return r.json()["text"]
+                try:
+                    data = r.json()
+                except ValueError:
+                    raise RuntimeError(f"Speko LLM: not JSON ({r.headers.get('content-type')}): {r.text[:300]!r}")
+                print(f"[speko-llm] answered by {data.get('provider')}:{data.get('model')}")
+                return data.get("text") or data["choices"][0]["message"]["content"]
             last = f"{r.status_code} {r.text[:300]}"
             if r.status_code not in (408, 429, 500, 502, 503, 504):
                 break

@@ -12,6 +12,7 @@ import base64
 import os
 import re
 import subprocess
+import time
 import uuid
 from xml.sax.saxutils import escape
 
@@ -74,14 +75,30 @@ def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
         "constraints": {"allowedProviders": {"tts": ["google-tts:gemini-3.8-flash-tts"]}},
         "intent": {"language": "sq", "optimizeFor": "accuracy"},
     }
-    r = requests.post(
-        url,
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "imani-auto", "Idempotency-Key": str(uuid.uuid4())},
-        json=payload,
-        timeout=120,
-    )
-    if not r.ok:
-        raise RuntimeError(f"Speko TTS error {r.status_code}: {r.text[:400]}")
+    r = None
+    for attempt in range(1, 5):
+        try:
+            r = requests.post(
+                url,
+                headers={
+                    "Authorization": f"Bearer {key}",
+                    "Idempotency-Key": str(uuid.uuid4()),
+                    "Content-Type": "application/json",
+                    "User-Agent": "imani-auto",
+                },
+                json=payload,
+                timeout=120,
+            )
+            if r.ok:
+                break
+            if r.status_code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise RuntimeError(f"Speko TTS error {r.status_code}: {r.text[:400]}")
+            print(f"[speko] attempt {attempt} got {r.status_code}, retrying...")
+        except requests.RequestException as e:
+            if attempt == 4:
+                raise RuntimeError(f"Speko TTS request failed: {e}") from e
+            print(f"[speko] attempt {attempt} network error ({e}), retrying...")
+        time.sleep(2 * attempt)
     ctype = r.headers.get("content-type", "")
     if "application/json" in ctype:
         data = r.json()

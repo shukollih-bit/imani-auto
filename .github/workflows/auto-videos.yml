@@ -3,7 +3,8 @@ name: Imani auto videos
 on:
   schedule:
     # GitHub often starts scheduled runs late, so it wakes every 2 hours (06:17-22:17 local);
-    # plan.py schedules only what hasn't been uploaded yet today: 1 short + 1 long daily, + 1 recitation on Tue/Thu.
+    # plan.py schedules only what hasn't been uploaded yet today: 1 long history video + its teaser Short
+    # (both public 17:00) and 1 full-surah recitation (public 19:00). A failed part is retried by the next wake-up.
     - cron: "17 5-21/2 * * *"
   workflow_dispatch:
     inputs:
@@ -42,6 +43,7 @@ jobs:
       kind: ${{ steps.plan.outputs.kind }}
       count: ${{ steps.plan.outputs.count }}
       skip: ${{ steps.plan.outputs.skip }}
+      groups: ${{ steps.plan.outputs.groups }}
     steps:
       - uses: actions/checkout@v4
       - name: Decide what to make
@@ -52,6 +54,7 @@ jobs:
             echo "kind=${{ github.event.inputs.kind }}" >> $GITHUB_OUTPUT
             echo "count=${{ github.event.inputs.count }}" >> $GITHUB_OUTPUT
             echo "skip=false" >> $GITHUB_OUTPUT
+            echo 'groups=[{"name":"manual","tasks":"${{ github.event.inputs.kind }}"}]' >> $GITHUB_OUTPUT
           else
             python3 plan.py
           fi
@@ -60,7 +63,12 @@ jobs:
     needs: plan
     if: ${{ needs.plan.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    name: make (${{ matrix.group.name }})
     steps:
       - uses: actions/checkout@v4
 
@@ -101,16 +109,17 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
-          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            for t in ${{ needs.plan.outputs.tasks }}; do
-              python run.py "$t"
+            # each part on its own: if one fails, the others are still made and posted
+            failed=0
+            for t in ${{ matrix.group.tasks }}; do
+              python run.py "$t" || { echo "::error::$t failed - the next scheduled run will try it again"; failed=1; }
             done
+            echo "MAKE_FAILED=$failed" >> $GITHUB_ENV
           else
             FMT="${{ github.event.inputs.format }}"
             THEME="${{ github.event.inputs.theme }}"
@@ -118,7 +127,7 @@ jobs:
           fi
 
       - name: Upload to YouTube (title, description, tags, thumbnail, schedule)
-        if: ${{ env.YT_REFRESH_TOKEN != '' && (github.event_name == 'schedule' || github.event.inputs.upload == 'yes' || github.event.inputs.upload == 'private') }}
+        if: ${{ !cancelled() && env.YT_REFRESH_TOKEN != '' && (github.event_name == 'schedule' || github.event.inputs.upload == 'yes' || github.event.inputs.upload == 'private') }}
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
@@ -143,13 +152,13 @@ jobs:
             python3 merge_state.py /tmp/state_mine state
             git add state/
             git diff --cached --quiet && { echo "already saved"; exit 0; }
-            git commit -q -m "history: ${{ needs.plan.outputs.kind }} $(date -u +%F)"
+            git commit -q -m "history: ${{ matrix.group.name }} $(date -u +%F)"
             git push -q origin HEAD:main && { echo "history saved"; exit 0; }
             echo "someone else pushed first, trying again ($i)"; sleep $((i * 5))
           done
           echo "could not save history"; exit 1
 
-      - name: Save preview pictures + opening sound (branch "previews", for checking a video before posting)
+      - name: Save preview pictures + opening sound (branch "previews-<part>", for checking a video before posting)
         if: always()
         run: |
           shopt -s nullglob
@@ -162,13 +171,19 @@ jobs:
           ffmpeg -loglevel error -i "${vids[0]}" -t 50 -vn -c:a libmp3lame -b:a 128k /tmp/prev/opening_sound.mp3 || true
           cd /tmp/prev && git init -q && git checkout -q -b previews && git add . \
             && git -c user.name=imani-bot -c user.email=imani-bot@users.noreply.github.com commit -qm "preview run ${{ github.run_number }}" \
-            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" previews \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:previews-${{ matrix.group.name }} \
             && echo "previews saved" || echo "could not save previews"
 
       - name: Keep a copy of the videos (downloadable for 30 days)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: imani-${{ needs.plan.outputs.kind }}-${{ github.run_number }}
+          name: imani-${{ matrix.group.name == 'manual' && needs.plan.outputs.kind || matrix.group.name }}-${{ github.run_number }}
           path: out/
           retention-days: 30
+
+      - name: Report a failed part
+        if: ${{ env.MAKE_FAILED == '1' }}
+        run: |
+          echo "::error::A video could not be made this time (see 'Generate videos'). It will be tried again at the next scheduled run."
+          exit 1

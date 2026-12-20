@@ -124,7 +124,12 @@
    "thumbnail_text": "Sureja *Merjem* për nënat",
    "surah_name_sq": "Merjem",
    "intro": "",
-   "welcome": { "text": "Sureja Merjem – për nënat dhe gratë shtatzëna", "seconds": 4, "fade": 3, "fade_out": 3 },
+   "welcome": {
+    "text": "Sureja Merjem – për nënat dhe gratë shtatzëna",
+    "seconds": 4,
+    "fade": 3,
+    "fade_out": 3
+   },
    "about": "Sureja Merjem e plotë me recitim të qetë, për gratë shtatzëna, për nënat dhe për çdo grua që pret një fëmijë. Kjo sure tregon për Merjemen, nënën e Isait a.s., durimin e saj, besimin dhe mëshirën e Allahut ndaj saj në kohën e lindjes. Dëgjoje me qetësi, para gjumit ose gjatë ditës, dhe lutu për veten dhe për fëmijën që po rritet brenda teje.",
    "scenes": [
     "a mother's hands gently holding a newborn baby's tiny hand, soft pastel blanket, only hands visible, no face",
@@ -637,6 +642,330 @@
     "shorts",
     "kuran shorts"
    ]
+  },
+  {
+   "id": "junus_shifa",
+   "surah": 10,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Kuran për Shërim dhe Shëndet 🤲 | Sureja Junus e plotë me përkthim shqip",
+   "thumbnail_text": "Kuran për *shërim* dhe shëndet",
+   "intro": "Mirë se vini në kanalin Imani. Për ty që po lufton me një sëmundje, apo lutesh për shëndetin e dikujt që e do. Dëgjo Suren Junus me qetësi, dhe kërko shërimin nga Allahu.",
+   "about": "Sureja Junus e plotë me recitim të qetë, për çdo njeri që lutet për shërim dhe shëndet, për veten apo për familjen. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a calm sunlit room with a glass of clear water and a folded prayer mat beside an open window, soft morning light, no people",
+    "gentle green hills after rain with fresh air and a soft rainbow, peaceful",
+    "hands in long sleeves raised in dua over an open Quran on a wooden stand, no face",
+    "a clear mountain stream flowing over smooth stones in a quiet forest"
+   ],
+   "tags": [
+    "kuran per sherim",
+    "kuran per shendet",
+    "sureja junus",
+    "sure junus shqip",
+    "dua per sherim",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "taha_anxiety",
+   "surah": 20,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Kuran për Ankthin dhe Stresin 🤍 | Sureja Taha – qetësi për zemrën",
+   "thumbnail_text": "Kuran kundër *ankthit*",
+   "intro": "Mirë se vini në kanalin Imani. Nëse mendimet nuk të lënë të qetë dhe zemra të rëndohet, ndalo pak. Merr frymë thellë dhe dëgjo Suren Taha.",
+   "about": "Sureja Taha e plotë me recitim të qetë, për ditët kur ankthi dhe stresi e rëndojnë zemrën. Dëgjoje me qetësi, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, sitting calmly on a hill above a misty valley at dawn",
+    "soft clouds drifting slowly over a quiet lake, pastel sky",
+    "a small brass lantern glowing on a windowsill with light rain outside",
+    "a peaceful garden path with white flowers moving in a gentle breeze"
+   ],
+   "tags": [
+    "kuran per ankthin",
+    "kuran per stres",
+    "sureja taha",
+    "sure taha shqip",
+    "kuran per qetesi",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "rad_heart",
+   "surah": 13,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Kuran për Qetësinë e Zemrës 🌙 | Sureja Rad e plotë me përkthim shqip",
+   "thumbnail_text": "Zemrat *qetësohen* me Kuran",
+   "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Rad. Lëre telefonin pak mënjanë, mbyll sytë, dhe le të qetësohet zemra me fjalët e Allahut.",
+   "about": "Sureja Rad (Bubullima) e plotë me recitim të qetë, për zemrat që kërkojnë qetësi. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "soft rain clouds with distant gentle lightning over a calm night sea",
+    "rain drops on a window at night with a warm lamp inside, cozy",
+    "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, standing under a covered stone archway watching the rain",
+    "a calm starry sky after the rain over quiet hills"
+   ],
+   "tags": [
+    "sureja rad",
+    "sure rad shqip",
+    "kuran per zemren",
+    "kuran per qetesi",
+    "kuran para gjumit",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "ibrahim_bereqet",
+   "surah": 14,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Kuran për Bereqet dhe Rizk 🤲 | Sureja Ibrahim – falënderimi sjell më shumë",
+   "thumbnail_text": "Kuran për *bereqet* në rizk",
+   "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Ibrahim. Dëgjoje me zemër falënderuese, dhe lutu që Allahu të të japë bereqet në rizk, në shtëpi dhe në familje.",
+   "about": "Sureja Ibrahim e plotë me recitim të qetë, një kujtesë për falënderimin dhe bereqetin. Dëgjoje me qetësi, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a wooden table with fresh bread, dates and a jug of milk in soft morning light, no people",
+    "golden wheat fields moving in the wind under a bright sky",
+    "hands in long sleeves holding a wooden tasbih over a prayer mat, no face",
+    "a fruit orchard with ripe pomegranates and a small stone fountain"
+   ],
+   "tags": [
+    "kuran per rizk",
+    "kuran per bereqet",
+    "sureja ibrahim",
+    "sure ibrahim shqip",
+    "dua per rizk",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "nur_home",
+   "surah": 24,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Kuran për Dritë dhe Bekim në Shtëpi 🏡 | Sureja Nur e plotë",
+   "thumbnail_text": "Dritë dhe *bekim* në shtëpi",
+   "intro": "Mirë se vini në kanalin Imani. Lëshoje këtë sure në shtëpinë tënde. Sureja Nur, me lutjen që Allahu ta mbushë shtëpinë tënde me dritë, paqe dhe bekim.",
+   "about": "Sureja Nur (Drita) e plotë me recitim të qetë, për ta dëgjuar në shtëpi me familjen. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a warm clean living room with a hanging lantern and soft light through lace curtains, no people",
+    "an old brass oil lamp glowing in a stone niche, light rays",
+    "a quiet courtyard of a traditional house with flowers and a small fountain",
+    "morning light filling a hallway with a folded prayer mat"
+   ],
+   "tags": [
+    "sureja nur",
+    "sure nur shqip",
+    "kuran per shtepine",
+    "kuran per bekim",
+    "kuran ne shtepi",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "furkan_marriage",
+   "surah": 25,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Kuran për Martesë të Bekuar 🤍 | Sureja Furkan – lutje për bashkëshortin",
+   "thumbnail_text": "Kuran për *martesë* të bekuar",
+   "intro": "Mirë se vini në kanalin Imani. Për ty që lutesh për një martesë të mirë, apo për dashuri e paqe me bashkëshortin. Dëgjo Suren Furkan me qetësi.",
+   "about": "Sureja Furkan e plotë me recitim të qetë, për çdo njeri që lutet për bashkëshort të mirë dhe për paqe në martesë. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "two cups of tea on a small wooden table by a window with soft pastel morning light, no people",
+    "a garden bench under a blooming tree with petals falling slowly",
+    "two hands in long sleeves holding one wooden tasbih together, no faces",
+    "a calm river with two small boats moving side by side at dawn"
+   ],
+   "tags": [
+    "kuran per martese",
+    "dua per bashkeshort",
+    "sureja furkan",
+    "sure furkan shqip",
+    "kuran per familjen",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "sexhde_sleep",
+   "surah": 32,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Kuran para Gjumit 🌙 | Sureja Sexhde e plotë – për një natë të qetë",
+   "thumbnail_text": "Sureja *Sexhde* para gjumit",
+   "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Sexhde. Shtrihu, qetësohu, dhe mbylle ditën me fjalët e Allahut.",
+   "about": "Sureja Sexhde e plotë me recitim të qetë, për ta dëgjuar para gjumit. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a quiet bedroom at night with moonlight through an open window and a small lantern, no people",
+    "a full moon over a sleeping village with soft mist",
+    "a prayer mat on a wooden floor in dim blue moonlight",
+    "a still lake reflecting stars at night"
+   ],
+   "tags": [
+    "kuran para gjumit",
+    "sureja sexhde",
+    "sure sexhde shqip",
+    "kuran per gjume",
+    "kuran i qete nate",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "feth_success",
+   "surah": 48,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Kuran për Sukses dhe Fitore 🤲 | Sureja Fet'h – për provime dhe punë",
+   "thumbnail_text": "Kuran për *sukses*",
+   "intro": "Mirë se vini në kanalin Imani. Para një provimi, një interviste, apo një dite të vështirë pune. Dëgjo Suren Fet'h dhe mbështetu tek Allahu.",
+   "about": "Sureja Fet'h (Fitorja) e plotë me recitim të qetë, për studentët, punëtorët dhe çdo njeri që lutet për sukses. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "an open notebook, a pen and a cup of tea on a desk by a sunny window, no people",
+    "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, climbing a mountain path toward the sunrise",
+    "a wide open door letting bright morning light into a stone room",
+    "a sunrise over a wide green valley with a clear road ahead"
+   ],
+   "tags": [
+    "kuran per sukses",
+    "kuran per provime",
+    "sureja fet'h",
+    "sure fetih shqip",
+    "dua per sukses",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "huxhurat_family",
+   "surah": 49,
+   "palette": "pastel",
+   "ambience": "none",
+   "title": "Kuran për Paqe në Familje 🤍 | Sureja Huxhurat e plotë me përkthim shqip",
+   "thumbnail_text": "Paqe dhe *dashuri* në familje",
+   "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Huxhurat, që na mëson sjelljen e mirë dhe paqen mes njerëzve. Dëgjoje me familjen tënde.",
+   "about": "Sureja Huxhurat e plotë me recitim të qetë, për paqe, respekt dhe dashuri në familje dhe mes njerëzve. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "a family dining table set with bread and tea in warm soft light, no people",
+    "several pairs of shoes neatly placed at a doorway of a cozy home",
+    "a garden with old olive trees and soft afternoon light",
+    "hands in long sleeves pouring tea for a guest, no faces"
+   ],
+   "tags": [
+    "kuran per familjen",
+    "sureja huxhurat",
+    "sure huxhurat shqip",
+    "paqe ne familje",
+    "kuran per shtepine",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "talak_rizq",
+   "surah": 65,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Kuran për Rizk nga ku nuk e pret 🤲 | Sureja Talak e plotë",
+   "thumbnail_text": "Rizk nga ku *nuk e pret*",
+   "intro": "Mirë se vini në kanalin Imani. Nëse po kalon një kohë të vështirë me punën apo me paratë, mos e humb shpresën. Dëgjo Suren Talak dhe mbështetu tek Allahu.",
+   "about": "Sureja Talak e plotë me recitim të qetë, për çdo njeri që lutet për rizk dhe për një rrugëdalje. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, walking on a road between green fields toward the morning light",
+    "a small market stall with fresh fruit and baskets in soft morning light, no faces",
+    "rain falling on a dry field turning green",
+    "a door slightly open with bright light shining through"
+   ],
+   "tags": [
+    "kuran per rizk",
+    "sureja talak",
+    "sure talak shqip",
+    "dua per rizk",
+    "kuran per pune",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "nuh_istigfar",
+   "surah": 71,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Kuran për Fëmijë dhe Bereqet 🤲 | Sureja Nuh – kërko falje nga Allahu",
+   "thumbnail_text": "*Istigfari* hap dyert e mirësisë",
+   "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Nuh, një kujtesë për kërkimin e faljes nga Allahu. Dëgjoje me qetësi, dhe thuaj: Estagfirullah.",
+   "about": "Sureja Nuh e plotë me recitim të qetë, për çdo njeri që lutet për fëmijë, për bereqet dhe për falje. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "rain clouds over a wide sea at dusk with soft light breaking through",
+    "an old wooden ship on calm water under a cloudy sky",
+    "hands in long sleeves holding a wooden tasbih in dim lamp light, no face",
+    "green gardens and rivers after rain under a soft sky"
+   ],
+   "tags": [
+    "sureja nuh",
+    "sure nuh shqip",
+    "istigfar",
+    "kuran per femije",
+    "kuran per bereqet",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
+  },
+  {
+   "id": "muzemmil_night",
+   "surah": 73,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Kuran për Natën 🌙 | Sureja Muzzemmil e plotë – qetësi para gjumit",
+   "thumbnail_text": "Sureja *Muzzemmil* natën",
+   "intro": "Mirë se vini në kanalin Imani. Natën, kur gjithçka hesht, zemra dëgjon më mirë. Kjo është Sureja Muzzemmil.",
+   "about": "Sureja Muzzemmil e plotë me recitim të qetë, për orët e natës dhe para gjumit. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
+   "scenes": [
+    "the traveler, a faceless figure in an off-white robe and dark green shawl seen from behind, wrapped in a shawl sitting on a prayer mat in a dark room with a small lantern",
+    "a quiet desert under a vast starry sky",
+    "moonlight over calm sea waves",
+    "an old mosque courtyard at night with soft lantern light"
+   ],
+   "tags": [
+    "sureja muzzemmil",
+    "sure muzemmil shqip",
+    "kuran natën",
+    "kuran para gjumit",
+    "namazi i nates",
+    "kuran shqip",
+    "kuran i qete",
+    "recitim kurani"
+   ],
+   "reciter": "aaqib"
   }
  ]
 }

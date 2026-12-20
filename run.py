@@ -7,7 +7,7 @@
   python run.py short --count 3
   python run.py short --demo               # offline test: no keys, placeholder images/map/voice
 
-Keys: GEMINI_API_KEY (scripts), AZURE_SPEECH_KEY + AZURE_SPEECH_REGION (voice),
+Keys: SPEKO_API_KEY (the only voice), GITHUB_TOKEN / Cloudflare (scripts),
 CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (images). All have free tiers.
 """
 import argparse
@@ -27,8 +27,8 @@ class LLM:
     def __init__(self, model):
         self.model = model
 
-    def history(self, topic, kind):
-        return story.write_history(self.model, topic, kind)
+    def history(self, topic, kind, teaser=False):
+        return story.write_history(self.model, topic, kind, teaser=teaser)
 
     def reflection(self, theme, verse, kind):
         return story.write_reflection(self.model, theme, verse, kind)
@@ -95,7 +95,7 @@ DEMO_REFLECTION = {
 
 
 class DemoLLM:
-    def history(self, topic, kind):
+    def history(self, topic, kind, teaser=False):
         return DEMO_HISTORY
 
     def reflection(self, theme, verse, kind):
@@ -109,7 +109,7 @@ DEMO_VERSE = {"ref": "2:153", "surah": 2, "ayah": 153, "surah_name": "Al-Baqara"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["short", "long", "both", "recitation"])
+    ap.add_argument("kind", choices=["short", "long", "both", "recitation"])  # both = long first, then its teaser Short
     ap.add_argument("--theme", help="recitation theme id from recitations.json (empty = next one)")
     ap.add_argument("--format", choices=["history", "reflection"])
     ap.add_argument("--count", type=int, default=1)
@@ -118,7 +118,7 @@ def main():
     args = ap.parse_args()
 
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-    kinds = ["short", "long"] if args.kind == "both" else [args.kind]
+    kinds = ["long", "short"] if args.kind == "both" else [args.kind]
     if args.demo:
         os.environ["IMANI_OFFLINE"] = "1"
         quran.get_verse = lambda *a, **k: DEMO_VERSE
@@ -126,14 +126,30 @@ def main():
     else:
         from imani import tts
         llm, speak = LLM(cfg["script_model"]), tts.speak
+    def with_voice_backup(job):
+        """Speko's main voice timed out again and again: make the whole video once more with the
+        backup Speko voice (never a mix of two voices in one video, never a non-Speko voice)."""
+        if args.demo:
+            return job()
+        from imani import tts
+        try:
+            return job()
+        except tts.SpekoUnavailable as e:
+            print(f"::warning::{e} - making this video again with the backup Speko voice")
+            tts.USE_BACKUP = True
+            try:
+                return job()
+            finally:
+                tts.USE_BACKUP = False
+
     if args.kind == "recitation":
         from imani import recitation
         for _ in range(args.count):
-            recitation.make(cfg, speak, args.out, theme_id=args.theme or None)
+            with_voice_backup(lambda: recitation.make(cfg, speak, args.out, theme_id=args.theme or None))
         return
     for kind in kinds:
         for _ in range(args.count):
-            pipeline.make_video(kind, cfg, llm, speak, args.out, demo=args.demo, fmt=args.format)
+            with_voice_backup(lambda: pipeline.make_video(kind, cfg, llm, speak, args.out, demo=args.demo, fmt=args.format))
 
 
 if __name__ == "__main__":

@@ -1,20 +1,17 @@
-"""Albanian voice-over.
+"""Albanian voice-over: ONLY Speko (router.speko.dev).
 
-Preferred: Azure AI Speech (official Microsoft service, free tier F0 = 500,000
-characters/month, licensed for use in your videos). Set AZURE_SPEECH_KEY and
-AZURE_SPEECH_REGION.
-
-Fallback: edge-tts (same voices, no key, but it is an unofficial use of the
-Edge read-aloud service, so its licensing for published videos is unclear).
+Main voice: Gemini TTS via Speko (the Imani cast below). Text is sent in short pieces
+(sentence by sentence) with patient retries, because long requests time out at the
+provider (504 request_timeout). If the main voice still fails, SpekoUnavailable is raised
+and run.py makes the whole video again with the backup Speko voice (Soniox), so one video
+never mixes two voices. No other TTS (edge-tts, Azure) is ever used.
 """
-import asyncio
 import base64
 import os
 import re
 import subprocess
 import time
 import uuid
-from xml.sax.saxutils import escape
 
 import requests
 
@@ -53,127 +50,112 @@ def _estimate_words(text, total, weigh=None):
     return out
 
 
-def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
+class SpekoUnavailable(RuntimeError):
+    """Speko's main voice kept failing: run.py makes the whole video again with the backup Speko voice."""
+
+
+# Backup voices, also routed through Speko (only used if the main Gemini voice keeps timing out).
+SPEKO_BACKUP = {"arta": "Grace", "merita": "Grace", "besnik": "Adrian", "driton": "Daniel", "xheli": "Daniel"}
+USE_BACKUP = os.environ.get("SPEKO_USE_BACKUP") == "1"
+MAX_CHARS = 380          # short requests: long ones are what time out at the provider
+
+
+def _chunks(text, limit=MAX_CHARS):
+    """Split at sentence ends (then commas) so every Speko request stays short."""
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= limit:
+        return [text] if text else []
+    parts, cur = [], ""
+    for sent in re.split(r"(?<=[.!?…;:])\s+", text):
+        pieces = [sent] if len(sent) <= limit else re.split(r"(?<=,)\s+", sent)
+        for pc in pieces:
+            while len(pc) > limit:                      # very long clause: cut at a space
+                cut = pc.rfind(" ", 0, limit)
+                cut = cut if cut > 0 else limit
+                parts.append(pc[:cut]); pc = pc[cut:].strip()
+            if cur and len(cur) + 1 + len(pc) > limit:
+                parts.append(cur); cur = pc
+            else:
+                cur = f"{cur} {pc}".strip()
+    if cur:
+        parts.append(cur)
+    return [p for p in parts if p.strip()]
+
+
+def _speko_request(text, vkey, backup):
     key = os.environ["SPEKO_API_KEY"]
     url = os.environ.get("SPEKO_API_URL", "https://router.speko.dev/v1/tts/speech")
-    vkey = (voice or "besnik").strip().lower()
-    if vkey in SPEKO_VOICES:
-        voice_id, instructions = SPEKO_VOICES[vkey]
+    if backup:
+        payload = {"model": "tts-rt-v2", "input": text, "voice": SPEKO_BACKUP.get(vkey, "Adrian"),
+                   "constraints": {"allowedProviders": {"tts": ["soniox:tts-rt-v2"]}}}
     else:
-        by_id = {vid.lower(): (vid, instr) for vid, instr in SPEKO_VOICES.values()}
-        voice_id, instructions = by_id.get(vkey, SPEKO_VOICES["besnik"])
-    payload = {
-        "model": "gemini-3.8-flash-tts",
-        "input": text,
-        "voice": voice_id,
-        "instructions": instructions,
-        "audio": {
-            "encoding": "pcm_s16le",
-            "sample_rate_hz": 24000,
-            "channels": 1,
-        },
-        "constraints": {"allowedProviders": {"tts": ["google-tts:gemini-3.8-flash-tts"]}},
-        "intent": {"language": "sq", "optimizeFor": "accuracy"},
-    }
-    r = None
-    for attempt in range(1, 5):
+        if vkey in SPEKO_VOICES:
+            voice_id, instructions = SPEKO_VOICES[vkey]
+        else:
+            by_id = {vid.lower(): (vid, instr) for vid, instr in SPEKO_VOICES.values()}
+            voice_id, instructions = by_id.get(vkey, SPEKO_VOICES["besnik"])
+        payload = {"model": "gemini-3.8-flash-tts", "input": text, "voice": voice_id, "instructions": instructions,
+                   "constraints": {"allowedProviders": {"tts": ["google-tts:gemini-3.8-flash-tts"]}}}
+    payload["audio"] = {"encoding": "pcm_s16le", "sample_rate_hz": 24000, "channels": 1}
+    payload["intent"] = {"language": "sq", "optimizeFor": "accuracy"}
+    waits = [3, 8, 15, 25, 40, 60]
+    for attempt in range(1, len(waits) + 2):
         try:
-            r = requests.post(
-                url,
-                headers={
-                    "Authorization": f"Bearer {key}",
-                    "Idempotency-Key": str(uuid.uuid4()),
-                    "Content-Type": "application/json",
-                    "User-Agent": "imani-auto",
-                },
-                json=payload,
-                timeout=120,
-            )
+            r = requests.post(url, json=payload, timeout=150, headers={
+                "Authorization": f"Bearer {key}", "Idempotency-Key": str(uuid.uuid4()),
+                "Content-Type": "application/json", "User-Agent": "imani-auto"})
             if r.ok:
-                break
-            if r.status_code not in (429, 500, 502, 503, 504) or attempt == 4:
+                return _audio_bytes(r)
+            if r.status_code not in (408, 409, 425, 429, 500, 502, 503, 504):
                 raise RuntimeError(f"Speko TTS error {r.status_code}: {r.text[:400]}")
-            print(f"[speko] attempt {attempt} got {r.status_code}, retrying...")
+            why = f"got {r.status_code}"
         except requests.RequestException as e:
-            if attempt == 4:
-                raise RuntimeError(f"Speko TTS request failed: {e}") from e
-            print(f"[speko] attempt {attempt} network error ({e}), retrying...")
-        time.sleep(2 * attempt)
-    ctype = r.headers.get("content-type", "")
-    if "application/json" in ctype:
+            why = f"network error ({e.__class__.__name__})"
+        if attempt > len(waits):
+            break
+        print(f"[speko{' backup' if backup else ''}] attempt {attempt} {why}, retrying in {waits[attempt-1]}s...")
+        time.sleep(waits[attempt - 1])
+    raise SpekoUnavailable(f"Speko {'backup ' if backup else ''}voice failed {len(waits)+1} times ({why})")
+
+
+def _audio_bytes(r):
+    if "application/json" in r.headers.get("content-type", ""):
         data = r.json()
         b64 = data.get("audio") or data.get("audio_base64") or data.get("data")
         if b64:
-            audio_bytes = base64.b64decode(b64)
-        elif data.get("url") or data.get("audio_url"):
-            audio_bytes = requests.get(data.get("url") or data.get("audio_url"), timeout=120).content
-        else:
-            raise RuntimeError(f"Unexpected Speko JSON response: {list(data)}")
-    else:
-        audio_bytes = r.content
-    if audio_bytes[:3] == b"ID3" or audio_bytes[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2"):
-        with open(out_mp3, "wb") as f:
-            f.write(audio_bytes)
-    else:
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
-             "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "192k", str(out_mp3)],
-            input=audio_bytes,
-            check=True,
-        )
+            return base64.b64decode(b64)
+        if data.get("url") or data.get("audio_url"):
+            return requests.get(data.get("url") or data.get("audio_url"), timeout=120).content
+        raise RuntimeError(f"Unexpected Speko JSON response: {list(data)}")
+    return r.content
+
+
+def _to_pcm(audio_bytes, path):
+    """Speko returns raw 24 kHz mono PCM (or an mp3): always keep raw PCM so chunks can be joined."""
+    if audio_bytes[:3] == b"ID3" or audio_bytes[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2") or audio_bytes[:4] == b"RIFF":
+        return subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "pipe:0", "-f", "s16le", "-ar", "24000",
+                               "-ac", "1", "pipe:1"], input=audio_bytes, capture_output=True, check=True).stdout
+    return audio_bytes
+
+
+def _speko(text, voice, rate, out_mp3, pitch="+0Hz"):
+    vkey = (voice or "besnik").strip().lower()
+    pcm = b""
+    pause = b"\x00\x00" * int(24000 * 0.18)
+    for i, part in enumerate(_chunks(text)):
+        if i:
+            pcm += pause
+        pcm += _to_pcm(_speko_request(part, vkey, USE_BACKUP), out_mp3)
+    if not pcm:
+        pcm = b"\x00\x00" * 12000
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", "24000", "-ac", "1",
+                    "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "192k", str(out_mp3)], input=pcm, check=True)
     d = duration(out_mp3)
     return _estimate_words(text, d), d
-
-
-def _azure(text, voice, rate, out_mp3, pitch="+0Hz"):
-    key = os.environ["AZURE_SPEECH_KEY"]
-    region = os.environ.get("AZURE_SPEECH_REGION", "westeurope")
-    lang = "-".join(voice.split("-")[:2])
-    ssml = (
-        f"<speak version='1.0' xml:lang='{lang}'><voice name='{voice}'>"
-        f"<prosody rate='{rate}' pitch='{pitch}'>{escape(text)}</prosody></voice></speak>"
-    )
-    r = requests.post(
-        f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
-        headers={
-            "Ocp-Apim-Subscription-Key": key,
-            "Content-Type": "application/ssml+xml",
-            "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
-            "User-Agent": "imani-auto",
-        },
-        data=ssml.encode("utf-8"),
-        timeout=120,
-    )
-    r.raise_for_status()
-    with open(out_mp3, "wb") as f:
-        f.write(r.content)
-    d = duration(out_mp3)
-    return _estimate_words(text, d), d
-
-
-async def _edge(text, voice, rate, out_mp3, pitch="+0Hz"):
-    import edge_tts
-
-    try:
-        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
-    except TypeError:  # older edge-tts versions emit word boundaries by default
-        comm = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
-    words = []
-    with open(out_mp3, "wb") as f:
-        async for chunk in comm.stream():
-            if chunk["type"] == "audio":
-                f.write(chunk["data"])
-            elif chunk["type"] == "WordBoundary":
-                start = chunk["offset"] / 1e7
-                words.append({"w": chunk["text"], "start": start, "end": start + chunk["duration"] / 1e7})
-    return words
 
 
 def speak(text, voice, rate, out_mp3, pitch="+0Hz"):
-    """Synthesize `text` to out_mp3. Returns (words, duration_seconds)."""
-    if os.environ.get("SPEKO_API_KEY"):
-        return _speko(text, voice, rate, str(out_mp3), pitch)
-    if os.environ.get("AZURE_SPEECH_KEY"):
-        return _azure(text, voice, rate, str(out_mp3), pitch)
-    words = asyncio.run(_edge(text, voice, rate, str(out_mp3), pitch))
-    return words, duration(out_mp3)
+    """Synthesize `text` to out_mp3 with Speko (the ONLY voice the channel uses). Returns (words, seconds)."""
+    if not os.environ.get("SPEKO_API_KEY"):
+        raise RuntimeError("SPEKO_API_KEY is missing: the channel's voice comes only from Speko, so nothing is made")
+    return _speko(text, voice, rate, str(out_mp3), pitch)

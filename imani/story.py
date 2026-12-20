@@ -59,7 +59,14 @@ def _places_hint():
     return ", ".join(PLACES)
 
 
-def write_history(model, topic, kind):
+TEASER = """THIS SHORT IS THE TEASER of today's long video about the same story (both go out at the same time).
+Open with the most gripping moment of the story, give 2-3 striking facts, build tension, and do NOT tell the ending.
+Scene 1 headline must create curiosity. The last scene invites viewers to watch the full story, e.g.
+"Historinë e plotë e gjen te videoja e gjatë në kanalin tonë." (no question for comments).
+Title: curiosity-driven, different from a plain topic name."""
+
+
+def write_history(model, topic, kind, teaser=False):
     n = "9-12 scenes, 45-58 seconds total" if kind == "short" else "45-65 scenes, 6-8 minutes total"
     per = "8-16 words" if kind == "short" else "15-30 words"
     prompt = f"""{RULES}
@@ -71,7 +78,7 @@ Length: {n}; each narration {per}. Mix maps (where/when) and images (story momen
 Scene 1 must be the hook and must include "headline": a 6-10 word Albanian hook with 1-3 *gold* words
 (e.g. "Vendi më i madh *musliman* nuk u pushtua kurrë").
 {'' if kind == 'short' else 'Long video: structure it in 4-6 chapters; the first scene of each chapter gets "chapter": "chapter title".'}
-Last scene: a short reflection or question for comments.
+{TEASER if teaser else 'Last scene: a short reflection or question for comments.'}
 
 Allowed place keys (use ONLY these): {_places_hint()}
 Allowed country names for map highlight: {COUNTRIES}

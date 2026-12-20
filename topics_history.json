@@ -1,45 +1,670 @@
 {
-  "_note": "History topics. 'anchors' are facts the script must stay consistent with. 'places' are keys from imani/places.py. Add topics freely.",
-  "topics": [
-    {"id": "hijra", "title": "Hixhra: rruga nga Meka në Medinë", "places": ["makkah", "thawr", "quba", "madinah"],
-     "anchors": ["Hixhra ndodhi në vitin 622", "Kalendari islam (hixhri) fillon nga ky vit", "Pejgamberi a.s. dhe Ebu Bekri u fshehën në Shpellën Theur", "Mbërritën fillimisht në Kuba, ku u ndërtua xhamia e parë"]},
-    {"id": "hira", "title": "Shpallja e parë në Shpellën Hira", "places": ["makkah", "hira"],
-     "anchors": ["Shpallja e parë erdhi rreth vitit 610", "Ajetet e para ishin fillimi i sures El-Alak: 'Lexo!'", "Ndodhi në muajin Ramazan"]},
-    {"id": "abyssinia", "title": "Muslimanët e parë që gjetën strehë në Abisini", "places": ["makkah", "aksum"],
-     "anchors": ["Rreth vitit 615 një grup muslimanësh emigroi në Abisini", "Mbreti i drejtë i Abisinisë (Nexhashiu) i mbrojti", "Ishte emigrimi i parë në historinë islame"]},
-    {"id": "badr", "title": "Beteja e Bedrit", "places": ["madinah", "badr", "makkah"],
-     "anchors": ["Ndodhi në vitin 624, në muajin Ramazan", "Muslimanët ishin rreth 313", "Përmendet në Kuran (sureja Al-Imran, ajeti 123)"]},
-    {"id": "jerusalem_umar", "title": "Si u hap Jerusalemi në vitin 637", "places": ["madinah", "jerusalem"],
-     "anchors": ["Kalifi Umer erdhi vetë për të marrë çelësat e qytetit", "U dha garanci sigurie banorëve të krishterë", "Ndodhi rreth vitit 637-638"]},
-    {"id": "baghdad_wisdom", "title": "Shtëpia e Urtësisë në Bagdad", "places": ["baghdad"],
-     "anchors": ["Bagdadi u themelua në vitin 762 nga kalifi abasid El-Mensur", "Shtëpia e Urtësisë (Bejtul Hikme) ishte qendër përkthimi dhe dijeje", "Aty u përkthyen vepra greke, persiane dhe indiane"]},
-    {"id": "khwarizmi", "title": "El-Huarizmi: njeriu që na dha algoritmin", "places": ["baghdad", "bukhara"],
-     "anchors": ["Punoi në Bagdad në shekullin IX", "Fjala 'algoritëm' vjen nga emri i tij", "Fjala 'algjebër' vjen nga titulli i librit të tij 'el-xhebr'"]},
-    {"id": "ibn_sina", "title": "Ibn Sina dhe libri i mjekësisë që u mësua për shekuj", "places": ["bukhara", "isfahan"],
-     "anchors": ["Lindi rreth vitit 980 afër Buharasë", "Shkroi 'Kanuni i Mjekësisë'", "Vepra e tij u përdor në universitetet evropiane për shekuj"]},
-    {"id": "andalus", "title": "Kordoba: qyteti i dritës në Andaluzi", "places": ["damascus", "cordoba", "granada"],
-     "anchors": ["Muslimanët hynë në Spanjë në vitin 711", "Kordoba u bë një nga qytetet më të mëdha të Evropës", "Xhamia e Madhe e Kordobës u nis në vitin 785", "Granada ra në vitin 1492"]},
-    {"id": "indonesia", "title": "Indonezia: vendi më i madh musliman, pa asnjë ushtri pushtuese", "places": ["aceh", "malacca"],
-     "anchors": ["Islami u përhap kryesisht përmes tregtarëve dhe dijetarëve", "Aceh ishte nga zonat e para muslimane në Sumatra", "Sot Indonezia ka popullsinë më të madhe muslimane në botë"]},
-    {"id": "mansa_musa", "title": "Mansa Musa dhe Timbuktu, qyteti i librave", "places": ["timbuktu", "cairo", "makkah"],
-     "anchors": ["Mansa Musa ishte sundimtar i Perandorisë së Malit në shekullin XIV", "Haxhi i tij në vitin 1324 u bë i famshëm për pasurinë", "Timbuktu u bë qendër e dorëshkrimeve dhe dijes"]},
-    {"id": "constantinople", "title": "Çlirimi i Kostandinopojës në vitin 1453", "places": ["edirne", "istanbul"],
-     "anchors": ["Sulltan Mehmeti II e mori qytetin në vitin 1453", "Ishte 21 vjeç", "Anijet u tërhoqën nëpër tokë për të hyrë në Bririn e Artë"]},
-    {"id": "islam_albania", "title": "Si erdhi Islami në trojet shqiptare", "places": ["edirne", "kosovo_field", "prishtina", "tirana", "shkoder"],
-     "anchors": ["Osmanët arritën në Ballkan në shekullin XIV", "Beteja e Kosovës u zhvillua në vitin 1389", "Kalimi në Islam ishte gradual, gjatë shekujve XV-XVIII"]},
-    {"id": "fatih_prishtina", "title": "Xhamia e Mbretit në Prishtinë", "places": ["istanbul", "prishtina"],
-     "anchors": ["Njihet edhe si Xhamia e Fatihut", "U ndërtua në vitin 1461", "Lidhet me emrin e Sulltan Mehmetit II (Fatihut)"]},
-    {"id": "sinan_pasha_prizren", "title": "Xhamia e Sinan Pashës në Prizren", "places": ["prizren"],
-     "anchors": ["U ndërtua në vitin 1615", "Qëndron pranë lumit Lumbardh në qendër të Prizrenit", "Është simbol i qytetit"]},
-    {"id": "ethem_bey", "title": "Xhamia e Ethem Beut në Tiranë", "places": ["tirana"],
-     "anchors": ["Ndërtimi nisi në vitin 1789 nga Molla Beu", "U përfundua në vitin 1821 nga i biri, Ethem Beu", "Është e njohur për pikturat e muraleve me peizazhe, pemë e ujëvara", "Në vitin 1991 mijëra njerëz u falën aty, pavarësisht ndalimit të fesë"]},
-    {"id": "gazi_husrev", "title": "Xhamia e Gazi Husrev Beut në Sarajevë", "places": ["sarajevo"],
-     "anchors": ["U ndërtua në vitin 1530-1531", "U financua nga Gazi Husrev Beu, sanxhakbeu i Bosnjës", "Është nga xhamitë më të rëndësishme osmane në Ballkan"]},
-    {"id": "mostar_bridge", "title": "Ura e Mostarit", "places": ["mostar"],
-     "anchors": ["U ndërtua në vitin 1566 nga arkitekti Mimar Hajrudin", "U shkatërrua në vitin 1993", "U rindërtua dhe u hap sërish në vitin 2004"]},
-    {"id": "albania_1967", "title": "Shqipëria 1967: shteti që ndaloi fenë", "places": ["tirana", "shkoder"],
-     "anchors": ["Në vitin 1967 regjimi komunist e shpalli Shqipërinë shtet ateist", "Xhamitë u mbyllën ose u shkatërruan", "Në vitin 1990-1991 besimtarët u kthyen sërish në xhami"]},
-    {"id": "sinan", "title": "Mimar Sinani: arkitekti i qindra ndërtesave", "places": ["istanbul", "edirne"],
-     "anchors": ["Jetoi në shekullin XVI", "Xhamia Selimije në Edrene konsiderohet kryevepra e tij", "Projektoi qindra ndërtesa: xhami, ura, medrese"]}
-  ]
+ "_note": "History topics. 'anchors' are facts the script must stay consistent with. 'places' are keys from imani/places.py. Add topics freely.",
+ "topics": [
+  {
+   "id": "hijra",
+   "title": "Hixhra: rruga nga Meka në Medinë",
+   "places": [
+    "makkah",
+    "thawr",
+    "quba",
+    "madinah"
+   ],
+   "anchors": [
+    "Hixhra ndodhi në vitin 622",
+    "Kalendari islam (hixhri) fillon nga ky vit",
+    "Pejgamberi a.s. dhe Ebu Bekri u fshehën në Shpellën Theur",
+    "Mbërritën fillimisht në Kuba, ku u ndërtua xhamia e parë"
+   ]
+  },
+  {
+   "id": "hira",
+   "title": "Shpallja e parë në Shpellën Hira",
+   "places": [
+    "makkah",
+    "hira"
+   ],
+   "anchors": [
+    "Shpallja e parë erdhi rreth vitit 610",
+    "Ajetet e para ishin fillimi i sures El-Alak: 'Lexo!'",
+    "Ndodhi në muajin Ramazan"
+   ]
+  },
+  {
+   "id": "abyssinia",
+   "title": "Muslimanët e parë që gjetën strehë në Abisini",
+   "places": [
+    "makkah",
+    "aksum"
+   ],
+   "anchors": [
+    "Rreth vitit 615 një grup muslimanësh emigroi në Abisini",
+    "Mbreti i drejtë i Abisinisë (Nexhashiu) i mbrojti",
+    "Ishte emigrimi i parë në historinë islame"
+   ]
+  },
+  {
+   "id": "badr",
+   "title": "Beteja e Bedrit",
+   "places": [
+    "madinah",
+    "badr",
+    "makkah"
+   ],
+   "anchors": [
+    "Ndodhi në vitin 624, në muajin Ramazan",
+    "Muslimanët ishin rreth 313",
+    "Përmendet në Kuran (sureja Al-Imran, ajeti 123)"
+   ]
+  },
+  {
+   "id": "jerusalem_umar",
+   "title": "Si u hap Jerusalemi në vitin 637",
+   "places": [
+    "madinah",
+    "jerusalem"
+   ],
+   "anchors": [
+    "Kalifi Umer erdhi vetë për të marrë çelësat e qytetit",
+    "U dha garanci sigurie banorëve të krishterë",
+    "Ndodhi rreth vitit 637-638"
+   ]
+  },
+  {
+   "id": "baghdad_wisdom",
+   "title": "Shtëpia e Urtësisë në Bagdad",
+   "places": [
+    "baghdad"
+   ],
+   "anchors": [
+    "Bagdadi u themelua në vitin 762 nga kalifi abasid El-Mensur",
+    "Shtëpia e Urtësisë (Bejtul Hikme) ishte qendër përkthimi dhe dijeje",
+    "Aty u përkthyen vepra greke, persiane dhe indiane"
+   ]
+  },
+  {
+   "id": "khwarizmi",
+   "title": "El-Huarizmi: njeriu që na dha algoritmin",
+   "places": [
+    "baghdad",
+    "bukhara"
+   ],
+   "anchors": [
+    "Punoi në Bagdad në shekullin IX",
+    "Fjala 'algoritëm' vjen nga emri i tij",
+    "Fjala 'algjebër' vjen nga titulli i librit të tij 'el-xhebr'"
+   ]
+  },
+  {
+   "id": "ibn_sina",
+   "title": "Ibn Sina dhe libri i mjekësisë që u mësua për shekuj",
+   "places": [
+    "bukhara",
+    "isfahan"
+   ],
+   "anchors": [
+    "Lindi rreth vitit 980 afër Buharasë",
+    "Shkroi 'Kanuni i Mjekësisë'",
+    "Vepra e tij u përdor në universitetet evropiane për shekuj"
+   ]
+  },
+  {
+   "id": "andalus",
+   "title": "Kordoba: qyteti i dritës në Andaluzi",
+   "places": [
+    "damascus",
+    "cordoba",
+    "granada"
+   ],
+   "anchors": [
+    "Muslimanët hynë në Spanjë në vitin 711",
+    "Kordoba u bë një nga qytetet më të mëdha të Evropës",
+    "Xhamia e Madhe e Kordobës u nis në vitin 785",
+    "Granada ra në vitin 1492"
+   ]
+  },
+  {
+   "id": "indonesia",
+   "title": "Indonezia: vendi më i madh musliman, pa asnjë ushtri pushtuese",
+   "places": [
+    "aceh",
+    "malacca"
+   ],
+   "anchors": [
+    "Islami u përhap kryesisht përmes tregtarëve dhe dijetarëve",
+    "Aceh ishte nga zonat e para muslimane në Sumatra",
+    "Sot Indonezia ka popullsinë më të madhe muslimane në botë"
+   ]
+  },
+  {
+   "id": "mansa_musa",
+   "title": "Mansa Musa dhe Timbuktu, qyteti i librave",
+   "places": [
+    "timbuktu",
+    "cairo",
+    "makkah"
+   ],
+   "anchors": [
+    "Mansa Musa ishte sundimtar i Perandorisë së Malit në shekullin XIV",
+    "Haxhi i tij në vitin 1324 u bë i famshëm për pasurinë",
+    "Timbuktu u bë qendër e dorëshkrimeve dhe dijes"
+   ]
+  },
+  {
+   "id": "constantinople",
+   "title": "Çlirimi i Kostandinopojës në vitin 1453",
+   "places": [
+    "edirne",
+    "istanbul"
+   ],
+   "anchors": [
+    "Sulltan Mehmeti II e mori qytetin në vitin 1453",
+    "Ishte 21 vjeç",
+    "Anijet u tërhoqën nëpër tokë për të hyrë në Bririn e Artë"
+   ]
+  },
+  {
+   "id": "islam_albania",
+   "title": "Si erdhi Islami në trojet shqiptare",
+   "places": [
+    "edirne",
+    "kosovo_field",
+    "prishtina",
+    "tirana",
+    "shkoder"
+   ],
+   "anchors": [
+    "Osmanët arritën në Ballkan në shekullin XIV",
+    "Beteja e Kosovës u zhvillua në vitin 1389",
+    "Kalimi në Islam ishte gradual, gjatë shekujve XV-XVIII"
+   ]
+  },
+  {
+   "id": "fatih_prishtina",
+   "title": "Xhamia e Mbretit në Prishtinë",
+   "places": [
+    "istanbul",
+    "prishtina"
+   ],
+   "anchors": [
+    "Njihet edhe si Xhamia e Fatihut",
+    "U ndërtua në vitin 1461",
+    "Lidhet me emrin e Sulltan Mehmetit II (Fatihut)"
+   ]
+  },
+  {
+   "id": "sinan_pasha_prizren",
+   "title": "Xhamia e Sinan Pashës në Prizren",
+   "places": [
+    "prizren"
+   ],
+   "anchors": [
+    "U ndërtua në vitin 1615",
+    "Qëndron pranë lumit Lumbardh në qendër të Prizrenit",
+    "Është simbol i qytetit"
+   ]
+  },
+  {
+   "id": "ethem_bey",
+   "title": "Xhamia e Ethem Beut në Tiranë",
+   "places": [
+    "tirana"
+   ],
+   "anchors": [
+    "Ndërtimi nisi në vitin 1789 nga Molla Beu",
+    "U përfundua në vitin 1821 nga i biri, Ethem Beu",
+    "Është e njohur për pikturat e muraleve me peizazhe, pemë e ujëvara",
+    "Në vitin 1991 mijëra njerëz u falën aty, pavarësisht ndalimit të fesë"
+   ]
+  },
+  {
+   "id": "gazi_husrev",
+   "title": "Xhamia e Gazi Husrev Beut në Sarajevë",
+   "places": [
+    "sarajevo"
+   ],
+   "anchors": [
+    "U ndërtua në vitin 1530-1531",
+    "U financua nga Gazi Husrev Beu, sanxhakbeu i Bosnjës",
+    "Është nga xhamitë më të rëndësishme osmane në Ballkan"
+   ]
+  },
+  {
+   "id": "mostar_bridge",
+   "title": "Ura e Mostarit",
+   "places": [
+    "mostar"
+   ],
+   "anchors": [
+    "U ndërtua në vitin 1566 nga arkitekti Mimar Hajrudin",
+    "U shkatërrua në vitin 1993",
+    "U rindërtua dhe u hap sërish në vitin 2004"
+   ]
+  },
+  {
+   "id": "albania_1967",
+   "title": "Shqipëria 1967: shteti që ndaloi fenë",
+   "places": [
+    "tirana",
+    "shkoder"
+   ],
+   "anchors": [
+    "Në vitin 1967 regjimi komunist e shpalli Shqipërinë shtet ateist",
+    "Xhamitë u mbyllën ose u shkatërruan",
+    "Në vitin 1990-1991 besimtarët u kthyen sërish në xhami"
+   ]
+  },
+  {
+   "id": "sinan",
+   "title": "Mimar Sinani: arkitekti i qindra ndërtesave",
+   "places": [
+    "istanbul",
+    "edirne"
+   ],
+   "anchors": [
+    "Jetoi në shekullin XVI",
+    "Xhamia Selimije në Edrene konsiderohet kryevepra e tij",
+    "Projektoi qindra ndërtesa: xhami, ura, medrese"
+   ]
+  },
+  {
+   "id": "uhud",
+   "title": "Beteja e Uhudit: mësimi që nuk harrohet",
+   "places": [
+    "madinah",
+    "uhud"
+   ],
+   "anchors": [
+    "Beteja e Uhudit ndodhi në vitin 625, pranë malit Uhud, në veri të Medinës",
+    "Pejgamberi a.s. vendosi harkëtarë në një kodër dhe u tha të mos e lëshonin vendin",
+    "Kur disa harkëtarë e lanë vendin, kalorësia e Mekës sulmoi nga pas",
+    "Hamzai, xhaxhai i Pejgamberit, ra dëshmor në Uhud"
+   ]
+  },
+  {
+   "id": "khandaq",
+   "title": "Beteja e Hendekut: hendeku që shpëtoi Medinën",
+   "places": [
+    "madinah",
+    "makkah"
+   ],
+   "anchors": [
+    "Beteja e Hendekut ndodhi në vitin 627",
+    "Muslimanët hapën një hendek në anën e hapur të Medinës",
+    "Ideja e hendekut iu atribuohet Selman Farisiut",
+    "Ushtria kundërshtare rreth 10.000 veta u kthye pas disa javësh rrethimi, edhe nga era dhe të ftohtit"
+   ]
+  },
+  {
+   "id": "hudaybiyyah",
+   "title": "Marrëveshja e Hudejbijes: paqja që u bë fitore",
+   "places": [
+    "madinah",
+    "makkah"
+   ],
+   "anchors": [
+    "Marrëveshja e Hudejbijes u nënshkrua në vitin 628",
+    "Muslimanët kishin dalë për umre, por nuk u lanë të hynin në Mekë",
+    "Marrëveshja solli 10 vjet armëpushim",
+    "Kurani e quan këtë ngjarje fitore të qartë, në Suren Fet'h"
+   ]
+  },
+  {
+   "id": "fath_makkah",
+   "title": "Çlirimi i Mekës: dita e faljes së madhe",
+   "places": [
+    "madinah",
+    "makkah"
+   ],
+   "anchors": [
+    "Meka u çlirua në vitin 630, pothuajse pa luftë",
+    "Ushtria muslimane ishte rreth 10.000 veta",
+    "Idhujt rreth Qabes u hoqën",
+    "Pejgamberi a.s. i fali banorët e Mekës që e kishin përndjekur"
+   ]
+  },
+  {
+   "id": "zamzam",
+   "title": "Zemzemi: burimi që nuk shteron prej mijëra vitesh",
+   "places": [
+    "makkah"
+   ],
+   "anchors": [
+    "Zemzemi është burim pranë Qabes në Mekë",
+    "Haxheri vrapoi shtatë herë mes kodrave Safa dhe Merve duke kërkuar ujë për djalin e saj Ismailin",
+    "Haxhinjtë sot e përsërisin këtë ecje: quhet sa'j",
+    "Uji i Zemzemit pihet nga miliona haxhinj çdo vit"
+   ]
+  },
+  {
+   "id": "ashab_kahf",
+   "title": "Shokët e Shpellës: të rinjtë që fjetën 309 vjet",
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Kehf",
+    "Disa të rinj besimtarë u strehuan në një shpellë për të ruajtur besimin",
+    "Kurani thotë se qëndruan në shpellë 300 vjet dhe shtuan 9",
+    "Me ta ishte edhe qeni i tyre",
+    "Numrin e tyre të saktë e di vetëm Allahu"
+   ]
+  },
+  {
+   "id": "qarun",
+   "title": "Karuni: thesari që e gëlltiti toka",
+   "places": [
+    "cairo"
+   ],
+   "anchors": [
+    "Tregimi i Karunit është në Suren Kasas",
+    "Karuni ishte nga populli i Musait a.s. dhe ishte shumë i pasur",
+    "Çelësat e thesareve të tij i rëndonin një grup burrash të fortë",
+    "Ai u mburr se pasurinë e fitoi me diturinë e vet",
+    "Allahu e fundosi në tokë atë dhe shtëpinë e tij"
+   ]
+  },
+  {
+   "id": "ad_iram",
+   "title": "Populli Ad dhe qyteti Irem: era që zgjati 8 ditë",
+   "places": [
+    "sanaa"
+   ],
+   "anchors": [
+    "Populli Ad përmendet disa herë në Kuran",
+    "Ata jetonin në jug të Arabisë, në zonën El-Ahkaf",
+    "Kurani përmend Iremin me shtylla të larta",
+    "Ata u shkatërruan nga një erë e fortë që zgjati shtatë net dhe tetë ditë"
+   ]
+  },
+  {
+   "id": "thamud",
+   "title": "Themudët: populli që gdhendi shtëpi në shkëmbinj",
+   "places": [
+    "madinah",
+    "tabuk"
+   ],
+   "anchors": [
+    "Populli Themud përmendet në Kuran",
+    "Ata gdhendnin shtëpi në shkëmbinj malesh",
+    "Mbetjet e Hixhrit (Medain Salih) ndodhen në veriperëndim të Arabisë",
+    "Ata e therën devenë që ishte shenjë nga Allahu, dhe u shkatërruan"
+   ]
+  },
+  {
+   "id": "yunus_fish",
+   "title": "Junusi a.s. në barkun e peshkut: lutja nga errësira",
+   "places": [],
+   "anchors": [
+    "Tregimi i Junusit a.s. është në Kuran, në disa sure",
+    "Ai u largua nga populli i tij dhe hipi në një anije",
+    "U hodh në det dhe e gëlltiti një peshk i madh",
+    "Në errësirë ai iu lut Allahut dhe kërkoi falje",
+    "Allahu e shpëtoi, dhe populli i tij më vonë besoi"
+   ]
+  },
+  {
+   "id": "yarmouk",
+   "title": "Beteja e Jermukut: gjashtë ditët që ndryshuan Sirinë",
+   "places": [
+    "damascus",
+    "yarmouk"
+   ],
+   "anchors": [
+    "Beteja e Jermukut ndodhi në vitin 636, pranë lumit Jermuk",
+    "Komandant i muslimanëve ishte Halid ibn Velidi",
+    "Beteja zgjati rreth gjashtë ditë",
+    "Pas saj, Siria hyri nën sundimin musliman"
+   ]
+  },
+  {
+   "id": "kairouan",
+   "title": "Kajruani: qyteti i parë musliman në Afrikën e Veriut",
+   "places": [
+    "kairouan",
+    "cairo"
+   ],
+   "anchors": [
+    "Kajruani u themelua rreth vitit 670 nga Ukbe ibn Nafi",
+    "Xhamia e Madhe e Kajruanit është nga më të vjetrat në Afrikën e Veriut",
+    "Qyteti u bë qendër e madhe dijeje",
+    "Sot ndodhet në Tunizi dhe është në listën e UNESCO-s"
+   ]
+  },
+  {
+   "id": "qarawiyyin",
+   "title": "Karavijini: universiteti më i vjetër që ende punon, i themeluar nga një grua",
+   "places": [
+    "fez"
+   ],
+   "anchors": [
+    "Karavijini në Fes u themelua në vitin 859",
+    "E themeloi Fatima el-Fihrije, me pasurinë që trashëgoi",
+    "UNESCO dhe Guinness e njohin si institucionin arsimor më të vjetër që punon ende",
+    "Biblioteka e tij ruan dorëshkrime shumë të vjetra"
+   ]
+  },
+  {
+   "id": "salahuddin",
+   "title": "Selahudini dhe Jerusalemi i vitit 1187",
+   "places": [
+    "damascus",
+    "cairo",
+    "jerusalem"
+   ],
+   "anchors": [
+    "Selahudin Ejjubiu rimori Jerusalemin në vitin 1187",
+    "Para kësaj fitoi Betejën e Hitinit po atë vit",
+    "Ai u lejoi banorëve të largoheshin të sigurt",
+    "Është i njohur në histori për drejtësinë dhe mëshirën e tij"
+   ]
+  },
+  {
+   "id": "manzikert",
+   "title": "Malazgirti 1071: beteja që hapi Anadollin",
+   "places": [
+    "manzikert",
+    "konya"
+   ],
+   "anchors": [
+    "Beteja e Malazgirtit ndodhi në vitin 1071",
+    "Sulltani selxhuk Alp Arslani mundi ushtrinë bizantine",
+    "Perandori bizantin Romani IV Diogjeni u zu rob dhe u lirua",
+    "Pas betejës, turqit u vendosën në Anadoll"
+   ]
+  },
+  {
+   "id": "paper",
+   "title": "Si arriti letra në botën islame dhe ndryshoi dijen",
+   "places": [
+    "samarkand",
+    "baghdad"
+   ],
+   "anchors": [
+    "Letra erdhi nga Kina dhe u bë në Samarkand në shekullin e tetë",
+    "Në fund të shekullit të tetë Bagdadi kishte punishte letre",
+    "Letra e lirë bëri që librat të shumoheshin shpejt",
+    "Kjo ndihmoi lulëzimin e bibliotekave si Shtëpia e Urtësisë"
+   ]
+  },
+  {
+   "id": "ibn_battuta",
+   "title": "Ibn Batuta: udhëtari që shkoi më larg se Marko Polo",
+   "places": [
+    "fez",
+    "cairo",
+    "makkah",
+    "delhi"
+   ],
+   "anchors": [
+    "Ibn Batuta lindi në Tanxher të Marokut në vitin 1304",
+    "Në vitin 1325 u nis për haxh dhe nuk u kthye për rreth 24 vjet",
+    "Ai udhëtoi në Afrikë, Lindjen e Mesme, Indi dhe Kinë",
+    "Udhëtimet e tij u shkruan në librin Rihla"
+   ]
+  },
+  {
+   "id": "ibn_haytham",
+   "title": "Ibn el-Hejthem: dijetari që shpjegoi si shohim",
+   "places": [
+    "basra",
+    "cairo"
+   ],
+   "anchors": [
+    "Ibn el-Hejthem lindi në Basra rreth vitit 965",
+    "Ai punoi në Kajro",
+    "Libri i tij i optikës shpjegoi se drita vjen nga objekti në sy",
+    "Ai përdori eksperimentin për të provuar idetë, para shumë shkencëtarëve evropianë"
+   ]
+  },
+  {
+   "id": "zahrawi",
+   "title": "Ez-Zehraviu: babai i kirurgjisë nga Kordoba",
+   "places": [
+    "cordoba"
+   ],
+   "anchors": [
+    "Ebul-Kasim ez-Zehraviu jetoi në Andaluzi në shekullin e dhjetë",
+    "Ai punoi pranë Kordobës, në Medinet ez-Zehra",
+    "Libri i tij Et-Tasrif përshkruan rreth 200 instrumente kirurgjikale",
+    "Libri u përkthye në latinisht dhe u mësua në Evropë për shekuj"
+   ]
+  },
+  {
+   "id": "tetovo_painted",
+   "title": "Xhamia e Larme e Tetovës: xhamia si një kopsht me ngjyra",
+   "places": [
+    "tetovo",
+    "skopje"
+   ],
+   "anchors": [
+    "Xhamia e Larme (Pashallarja) në Tetovë u ndërtua në vitin 1438",
+    "U rindërtua në vitin 1833 nga Abdurrahman Pasha",
+    "Muret e saj brenda e jashtë janë të pikturuara me motive bimore"
+   ]
+  },
+  {
+   "id": "murad_turbe",
+   "title": "Tyrbja e Sulltan Muratit në Fushë Kosovë",
+   "places": [
+    "kosovo_field",
+    "prishtina",
+    "edirne"
+   ],
+   "anchors": [
+    "Beteja e Kosovës ndodhi në vitin 1389",
+    "Sulltan Murati I vdiq gjatë kësaj beteje",
+    "Tyrbja e tij ndodhet pranë Prishtinës",
+    "Është një nga monumentet osmane më të vjetra në Kosovë"
+   ]
+  },
+  {
+   "id": "hadum_gjakova",
+   "title": "Xhamia e Hadumit dhe Çarshia e Madhe e Gjakovës",
+   "places": [
+    "gjakova",
+    "prizren"
+   ],
+   "anchors": [
+    "Xhamia e Hadumit në Gjakovë u ndërtua në shekullin e gjashtëmbëdhjetë",
+    "Rreth xhamisë u rrit Çarshia e Madhe e Gjakovës",
+    "Çarshia ishte qendër zejtarësh dhe tregtarësh",
+    "Kompleksi u dëmtua në vitin 1999 dhe u restaurua më pas"
+   ]
+  },
+  {
+   "id": "shkoder_lead",
+   "title": "Xhamia e Plumbit në Shkodër",
+   "places": [
+    "shkoder"
+   ],
+   "anchors": [
+    "Xhamia e Plumbit në Shkodër u ndërtua në vitin 1773",
+    "E ndërtoi Mehmet Pashë Bushati",
+    "Kupolat e saj ishin të mbuluara me plumb, prandaj mori këtë emër",
+    "Ndodhet pranë kalasë së Rozafës"
+   ]
+  },
+  {
+   "id": "bursa_ulu",
+   "title": "Xhamia e Madhe e Bursës me 20 kupola",
+   "places": [
+    "bursa"
+   ],
+   "anchors": [
+    "Xhamia e Madhe e Bursës u ndërtua në vitet 1396-1399",
+    "E ndërtoi sulltan Bajaziti I",
+    "Ka 20 kupola",
+    "Në mes ka një shatërvan nën një kupolë me dritare"
+   ]
+  },
+  {
+   "id": "hajj_caravan",
+   "title": "Karvanet e haxhit: udhëtimi që zgjaste muaj",
+   "places": [
+    "damascus",
+    "cairo",
+    "madinah",
+    "makkah"
+   ],
+   "anchors": [
+    "Për shekuj haxhinjtë udhëtonin me karvane devesh",
+    "Damasku dhe Kajroja ishin dy pikat kryesore të nisjes",
+    "Rruga nga Damasku deri në Mekë zgjaste rreth një muaj e më shumë",
+    "Gjatë rrugës kishte kala dhe puse për haxhinjtë"
+   ]
+  },
+  {
+   "id": "hejaz_railway",
+   "title": "Hekurudha e Hixhazit: treni për te Medina",
+   "places": [
+    "damascus",
+    "madinah"
+   ],
+   "anchors": [
+    "Hekurudha e Hixhazit u hap deri në Medinë në vitin 1908",
+    "Ajo lidhte Damaskun me Medinën",
+    "Gjatësia ishte rreth 1.300 kilometra",
+    "Udhëtimi që zgjaste javë me karvan u bë disa ditë"
+   ]
+  },
+  {
+   "id": "al_azhar",
+   "title": "El-Ez'heri: xhamia dhe shkolla mbi 1000 vjeçare në Kajro",
+   "places": [
+    "cairo"
+   ],
+   "anchors": [
+    "Xhamia El-Ez'her në Kajro u ndërtua në vitet 970-972",
+    "Ajo u bë një nga qendrat më të vjetra të dijes islame",
+    "Studentë nga e gjithë bota kanë studiuar aty për shekuj",
+    "Edhe sot është universitet i njohur"
+   ]
+  },
+  {
+   "id": "dome_rock",
+   "title": "Kubbetu-s-Sahra: kupola e artë e Jerusalemit",
+   "places": [
+    "jerusalem",
+    "damascus"
+   ],
+   "anchors": [
+    "Kubbetu-s-Sahra u ndërtua në vitet 691-692",
+    "E ndërtoi halifi emevit Abdulmelik ibn Mervani",
+    "Është një nga ndërtesat islame më të vjetra që ruhet ende",
+    "Ndodhet pranë Xhamisë El-Aksa në Jerusalem"
+   ]
+  },
+  {
+   "id": "umayyad_damascus",
+   "title": "Xhamia Emevite e Damaskut",
+   "places": [
+    "damascus"
+   ],
+   "anchors": [
+    "Xhamia Emevite në Damask u ndërtua në fillim të shekullit të tetë",
+    "E ndërtoi halifi emevit Velidi I",
+    "Është e njohur për mozaikët e saj me pemë dhe qytete",
+    "Është një nga xhamitë më të vjetra dhe më të mëdha në botë"
+   ]
+  }
+ ]
 }

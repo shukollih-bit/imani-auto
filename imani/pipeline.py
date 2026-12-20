@@ -59,6 +59,15 @@ def pick_history_topic():
     return min(topics, key=lambda t: last_use[t["id"]])
 
 
+def today_history_topic(date):
+    """Today's history topic if a video of the daily pair (long + teaser Short) already used one."""
+    topics = {t["id"]: t for t in load_json(ROOT / "topics_history.json")["topics"]}
+    for u in reversed(_history()["used"]):
+        if u.get("date") == date.isoformat() and u.get("format") == "history" and u.get("topic") in topics:
+            return topics[u["topic"]]
+    return None
+
+
 def pick_reflection():
     themes = load_json(ROOT / "topics.json")["themes"]
     used = _history()["used"]
@@ -69,18 +78,22 @@ def pick_reflection():
     return theme, random.choice(pool)
 
 
-def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
+def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=None):
     date = dt.date.today()
+    pair = cfg.get("daily_pair", False)   # every day: 1 long history video + its teaser Short, same topic
     fmt = fmt or choose_format(kind, cfg, date)
     W, H = (cfg["short"]["width"], cfg["short"]["height"]) if kind == "short" else (cfg["long"]["width"], cfg["long"]["height"])
     vertical = H > W
 
     verses, record = [], {"date": date.isoformat(), "kind": kind, "format": fmt}
     if fmt == "history":
-        topic = pick_history_topic()
-        print(f"[{kind}/history] {topic['title']}")
-        script = llm.history(topic, kind)
+        topic = topic or (today_history_topic(date) if pair else None) or pick_history_topic()
+        teaser = pair and kind == "short"
+        print(f"[{kind}/history{' teaser' if teaser else ''}] {topic['title']}")
+        script = llm.history(topic, kind, teaser=teaser)
         record["topic"] = topic["id"]; theme_name = topic["title"]
+        if teaser:
+            record["teaser"] = True
     else:
         theme, ref = pick_reflection()
         v = quran.get_verse(ref, cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
@@ -177,6 +190,9 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None):
     uses_maps = base is not None and not base.synthetic
     meta = seo.build(kind, script, verses, cfg, chapters,
                      extra_credit="Hartat: NASA Blue Marble, Natural Earth." if uses_maps else "")
+    if fmt == "history":
+        meta["topic"] = record["topic"]
+        meta["teaser"] = bool(record.get("teaser"))
     meta.update({"kind": kind, "format": fmt, "palette": palette, "theme": theme_name, "duration_sec": round(total, 1),
                  "categoryId": cfg.get("youtube", {}).get("category_id", "27")})
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

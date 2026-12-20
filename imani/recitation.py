@@ -85,6 +85,7 @@ def pick_theme(conf, theme_id=None):
         used = [u.get("recitation") for u in json.loads(HISTORY.read_text())["used"]]
     except Exception:
         used = []
+    themes = [t for t in themes if not t.get("short")] or themes  # the daily 19:00 slot is long-form only
     fresh = [t for t in themes if t["id"] not in used]
     return random.choice(fresh) if fresh else min(themes, key=lambda t: max(
         [i for i, u in enumerate(used) if u == t["id"]] or [-1]))

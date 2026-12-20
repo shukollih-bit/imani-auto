@@ -2,7 +2,8 @@
 
 Makes and posts videos for the YouTube channel **Imani: Dialogje Islame** (@imanishqip), in Albanian, using only free services and copyright-free material.
 
-> **Status:** the daily schedule is **paused** while the style is being changed (see `.github/workflows/auto-videos.yml`, the `# - cron:` line). Videos are made by starting a run by hand.
+> **Status:** the daily schedule is **on**. Every day it makes and posts, with no one needed:
+> 1 long history video + a teaser Short of the same story (both public at **17:00**), and 1 full-surah recitation (public at **19:00**).
 
 ## What it makes
 
@@ -13,25 +14,25 @@ Makes and posts videos for the YouTube channel **Imani: Dialogje Islame** (@iman
 | `long` | A history episode in chapters | 6–8 min, 16:9 |
 | `recitation` | A whole surah, recited ayah by ayah, with the Arabic and Albanian text of each ayah on screen | the length of the surah |
 
-Recitation themes (`recitations.json`): `mulk_sleep`, `maryam_pregnancy`, `kahf_friday`, `yasin`, `rahman_calm`, `waqiah_rizq`.
+Recitation themes (`recitations.json`): 30 themes, one each day in turn (long-form only), e.g. `maryam_pregnancy`, `junus_shifa` (health), `waqiah_rizq`, `talak_rizq`, `taha_anxiety`, `mulk_sleep`, `furkan_marriage`, `feth_success`. Audio only from the approved no-claim library (`quran_library.json`).
 
 Style references: @ilmwell (map documentaries), Sunday Roast (cinematic scenes, Montserrat captions), TrueTube.
 
-### Planned weekly schedule (when the schedule is on)
+### Daily schedule
 
-| Day | Makes | Goes public (Belgrade time) |
+| Video | What | Goes public (Belgrade time) |
 |---|---|---|
-| Sun–Wed, Sat | 1 Short | 18:00 |
-| Thursday | 2 Shorts | Thu 18:00 and Fri 18:00 |
-| Friday | 1 long video | 19:30 |
+| Long history video | 6–8 min story (style: "Zogjtë Ebabil") | 17:00 |
+| Teaser Short | 45–58 s teaser of the same story; its description links to the long video | 17:00 |
+| Recitation | A whole surah from the approved library, calm looping pictures, theme in the title (pregnancy, health, rizq, sleep …) | 19:00 |
 
-The run wakes every 2 hours (GitHub often starts scheduled runs late); `plan.py` makes the day's videos only once. Uploads go up **private with a scheduled publish time**; if that time has already passed, the video goes public at once.
+The run wakes every 2 hours (06:17–22:17, GitHub often starts scheduled runs late); `plan.py` makes only what is not on YouTube yet today, so a part that failed is tried again at the next wake-up. The history pair and the recitation run as two separate jobs: a problem in one never stops the other. Uploads go up **private with a scheduled publish time**; if that time has already passed, the video goes public at once.
 
 ## How a video is made
 
 1. **Topic** from `topics_history.json` or `topics.json`; recently used topics are skipped (`state/history.json`).
 2. **Script**, scene by scene, by an AI text model, then a second AI pass checks facts, removes invented quotes or hadiths and fixes the Albanian. Quran verses are always fetched word for word, never written by the AI.
-3. **Voice**: edge-tts, Albanian neural voice (`config.json → voice`, now `sq-AL-AnilaNeural`; `sq-AL-IlirNeural` is the male option).
+3. **Voice**: **only Speko** (`SPEKO_API_KEY`, `config.json → voice`, now `besnik`). Text goes in short pieces with patient retries; if Speko's main voice keeps timing out, the whole video is made again with Speko's backup voice (never two voices in one video). Without `SPEKO_API_KEY` nothing is made.
 4. **Pictures**: maps (Natural Earth) and AI scene images.
 5. **Captions** in Montserrat ExtraBold with key words highlighted; hooks in Lora serif.
 6. **Sound**: generated rain, ocean, wind or stream. No music.
@@ -44,7 +45,7 @@ The run wakes every 2 hours (GitHub often starts scheduled runs late); `plan.py`
 | Script text | GitHub Models `openai/gpt-4.1` | Free with the workflow's own `GITHUB_TOKEN`. If it fails: Cloudflare `llama-3.3-70b`, then `gpt-4o-mini`. |
 | Images | Cloudflare Workers AI `flux-1-schnell`, 4 steps | |
 | Image safety check | Cloudflare `llama-4-scout` (backup: `gemma-3-12b`) | |
-| Voice | edge-tts | Azure is no longer used. |
+| Voice | Speko (router.speko.dev) | The only voice. edge-tts and Azure are not used. |
 | Maps | Natural Earth | Public domain |
 | Recitation audio | King Fahd Complex recordings via everyayah.com | Free for general use incl. broadcasting; credit is added to the description |
 
@@ -82,6 +83,7 @@ GitHub secrets (Settings → Secrets and variables → Actions):
 |---|---|
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | images, safety check, backup text model |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | uploading to YouTube |
+| `SPEKO_API_KEY` | the voice (required) |
 | `GEMINI_API_KEY` | not used any more (can be deleted) |
 
 Google side: Cloud project "Imani Auto" (hirashukolli1@gmail.com) with YouTube Data API v3 on; OAuth app **In production**, Web client "Imani uploader". Privacy policy: https://gist.github.com/shukollih-bit/5b531833afd00cbcf723249675174f70

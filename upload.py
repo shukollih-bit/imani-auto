@@ -104,6 +104,11 @@ def main():
         if private_only:
             when = None
             print("   (private only, not scheduled)")
+        if meta.get("teaser") and meta.get("topic"):   # teaser Short: point to today's long video of the same story
+            long_id = next((r["video_id"] for r in reversed(log) if r.get("topic") == meta["topic"]
+                            and r.get("kind") == "long" and r.get("video_id")), None)
+            if long_id and "youtu.be/" + long_id not in meta["description"]:
+                meta["description"] = f"▶️ Historia e plotë: https://youtu.be/{long_id}\n\n" + meta["description"]
         body = body_for(meta, ycfg, when)
         if private_only:
             body["status"]["privacyStatus"] = "private"
@@ -136,7 +141,7 @@ def main():
             print("  ⚠️ YouTube kept this video PRIVATE although it was sent as public. Your API project "
                   "probably needs YouTube's API audit (see README → 'If videos stay private').")
 
-        rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "format": meta.get("format", ""), "video_id": vid, "title": meta["title"],
+        rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "format": meta.get("format", ""), "topic": meta.get("topic", ""), "video_id": vid, "title": meta["title"],
                "publish_at": when, "thumbnail": thumb_ok, "status": st.get("privacyStatus"), "locked": locked}
         (folder / "uploaded.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         log.append(rec)

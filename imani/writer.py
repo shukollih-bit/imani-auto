@@ -119,10 +119,32 @@ def _call_speko(model: str, user_prompt: str) -> str:
                               timeout=300, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                                     "Idempotency-Key": str(uuid.uuid4())})
             if r.ok:
-                try:
-                    data = r.json()
-                except ValueError:
-                    raise RuntimeError(f"Speko LLM: not JSON ({r.headers.get('content-type')}): {r.text[:300]!r}")
+                if "event-stream" in r.headers.get("content-type", ""):   # streamed answer: join the deltas
+                    data, out = {}, []
+                    for block in r.text.split("\n\n"):
+                        ev = re.search(r"^event: *(\S+)", block, re.M)
+                        dl = re.search(r"^data: *(.*)$", block, re.M)
+                        if not dl:
+                            continue
+                        try:
+                            d = json.loads(dl.group(1))
+                        except ValueError:
+                            continue
+                        kind = ev.group(1) if ev else ""
+                        if kind == "meta":
+                            data.update(d)
+                        elif kind == "delta" and isinstance(d, dict):
+                            out.append(d.get("text", ""))
+                        elif kind == "error":
+                            raise RuntimeError(f"Speko LLM stream error: {d}")
+                    data["text"] = "".join(out)
+                    if not data["text"].strip():
+                        raise RuntimeError(f"Speko LLM: empty stream {r.text[:300]!r}")
+                else:
+                    try:
+                        data = r.json()
+                    except ValueError:
+                        raise RuntimeError(f"Speko LLM: not JSON ({r.headers.get('content-type')}): {r.text[:300]!r}")
                 print(f"[speko-llm] answered by {data.get('provider')}:{data.get('model')}")
                 return data.get("text") or data["choices"][0]["message"]["content"]
             last = f"{r.status_code} {r.text[:300]}"

@@ -119,6 +119,18 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "maryam_mothers"
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "short",
+   "format": "history",
+   "topic": "indonesia"
+  },
+  {
+   "date": "2026-12-20",
+   "kind": "long",
+   "format": "history",
+   "topic": "sinan"
   }
  ]
 }

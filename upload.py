@@ -84,10 +84,11 @@ def main():
     seen = {}
     n_done = 0
     posted = {r.get('title') for r in log}
+    private_only = os.environ.get("UPLOAD_PRIVATE") == "1"  # upload=private: keep it private, no schedule
     for folder in folders:
         meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
         kind = meta["kind"]
-        if meta["title"] in posted:
+        if not private_only and meta["title"] in posted:
             print(f"skip (already on YouTube): {meta['title']}")
             continue
         if args.start:   # fixed slots: start, start+gap, start+2*gap ...
@@ -100,7 +101,6 @@ def main():
             slot_kind = "recitation" if meta.get("format") == "recitation" and "recitation" in ycfg.get("publish_time", {}) else kind
             when = publish_at(slot_kind, ycfg, seen.get(slot_kind, 0))
             seen[slot_kind] = seen.get(slot_kind, 0) + 1
-        private_only = os.environ.get("UPLOAD_PRIVATE") == "1"  # upload=private: keep it private, no schedule
         if private_only:
             when = None
             print("   (private only, not scheduled)")

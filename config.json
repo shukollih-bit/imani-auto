@@ -6,7 +6,7 @@
   "quran_edition_albanian": "sq.ahmeti",
   "translation_credit": "Përkthimi i Kuranit: Sherif Ahmeti",
   "arabic_credit": "Teksti arab i Kuranit: Tanzil Project (tanzil.net)",
-  "voice": "sq-AL-AnilaNeural",
+  "voice": "besnik",
   "_voice_options": "sq-AL-AnilaNeural (female) | sq-AL-IlirNeural (male)",
   "palettes": ["day", "night", "pastel"],
   "voice_rate": "-5%",

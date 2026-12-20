@@ -1,11 +1,10 @@
 name: Imani auto videos
 
 on:
-  # schedule:
+  schedule:
     # GitHub often starts scheduled runs late, so it wakes every 2 hours (06:17-22:17 local);
-    # plan.py makes the day's video only once: 1 Short a day (2 on Thursday), long video on Friday.
-    # PAUSED while the style is being changed. To restart, remove the # in front of the next line.
-    # - cron: "17 5-21/2 * * *"
+    # plan.py schedules only what hasn't been uploaded yet today: 1 short + 1 long daily, + 1 recitation on Tue/Thu.
+    - cron: "17 5-21/2 * * *"
   workflow_dispatch:
     inputs:
       kind:
@@ -39,6 +38,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
+      tasks: ${{ steps.plan.outputs.tasks }}
       kind: ${{ steps.plan.outputs.kind }}
       count: ${{ steps.plan.outputs.count }}
       skip: ${{ steps.plan.outputs.skip }}
@@ -48,6 +48,7 @@ jobs:
         id: plan
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tasks=${{ github.event.inputs.kind }}" >> $GITHUB_OUTPUT
             echo "kind=${{ github.event.inputs.kind }}" >> $GITHUB_OUTPUT
             echo "count=${{ github.event.inputs.count }}" >> $GITHUB_OUTPUT
             echo "skip=false" >> $GITHUB_OUTPUT
@@ -105,9 +106,15 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          FMT="${{ github.event.inputs.format }}"
-          THEME="${{ github.event.inputs.theme }}"
-          python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT} ${THEME:+--theme $THEME}
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            for t in ${{ needs.plan.outputs.tasks }}; do
+              python run.py "$t"
+            done
+          else
+            FMT="${{ github.event.inputs.format }}"
+            THEME="${{ github.event.inputs.theme }}"
+            python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT} ${THEME:+--theme $THEME}
+          fi
 
       - name: Upload to YouTube (title, description, tags, thumbnail, schedule)
         if: ${{ env.YT_REFRESH_TOKEN != '' && (github.event_name == 'schedule' || github.event.inputs.upload == 'yes' || github.event.inputs.upload == 'private') }}

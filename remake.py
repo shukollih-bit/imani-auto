@@ -41,7 +41,11 @@ def transcribe(video, work):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-ac", "1", "-ar", "16000", str(wav)],
                    check=True)
     model = WhisperModel("medium", device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(str(wav), language="sq", vad_filter=True, beam_size=5)
+    import wave
+    import numpy as np
+    with wave.open(str(wav)) as w:   # pass samples, not the file (avoids PyAV version problems)
+        audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
+    segs, _ = model.transcribe(audio, language="sq", vad_filter=True, beam_size=5)
     out = [{"start": s.start, "end": s.end, "text": s.text.strip()} for s in segs if s.text.strip()]
     print(f"[remake] {len(out)} sentences heard")
     return out

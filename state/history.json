@@ -137,6 +137,13 @@
    "kind": "long",
    "format": "recitation",
    "recitation": "junus_shifa"
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "short",
+   "format": "history",
+   "topic": "hudaybiyyah",
+   "teaser": true
   }
  ]
 }

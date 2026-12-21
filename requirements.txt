@@ -1,4 +1,4 @@
 requests>=2.31
 numpy>=1.26
-opencv-contrib-python-headless>=4.9  # contrib: dnn_superres (AI upscale)
+opencv-contrib-python-headless>=4.9,<5  # contrib: dnn_superres (AI upscale)
 pillow>=10.0

@@ -242,7 +242,7 @@ def hires(path):
             sr.readModel(str(SR_MODEL))
             sr.setModel("fsrcnn", 2)
             _SR = sr
-        if _SR is not None:
+        if _SR:
             big = _SR.upsample(img)
     except Exception as e:
         print(f"[imagegen] AI upscale unavailable ({e}); using Lanczos")

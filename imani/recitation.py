@@ -79,32 +79,61 @@ def surah_text(n, ar_ed, sq_ed):
 
 # The recitation loops: surreal, almost heavenly nature (no people, no faces), chosen in turn per video.
 PARADISE = [
-    "a turquoise lagoon with floating islands covered in blossoming trees and waterfalls falling into the sky",
-    "endless meadows of white and pink flowers under giant soft clouds, a crystal river winding through",
-    "a hidden valley with tall emerald cliffs, dozens of thin waterfalls and rainbows in the mist",
-    "a calm mirror lake reflecting snowy mountains and a sky full of pastel colours, lotus flowers on the water",
-    "a garden of giant luminous flowers beside a glowing turquoise stream, soft light rays through the leaves",
-    "rolling green hills with blossoming fruit trees and a gentle river of clear water under a bright sky",
-    "a tropical paradise beach with impossibly clear water, white sand and palm trees bending over the sea",
-    "terraced gardens with fountains and cascading pools surrounded by flowering trees, seen from above",
-    "an enchanted forest with ancient trees, glowing moss, butterflies and beams of soft light",
-    "a sea of clouds at sunrise with green mountain peaks rising through, flowers in the foreground",
-    "a wide river delta of turquoise channels between green islands full of flowers, aerial view",
-    "a quiet waterfall pool surrounded by orchids and ferns, sparkling droplets in the light",
+    "a lush green oasis between pale sand dunes, crystal turquoise pool, tall palm trees, blossoming flowers",
+    "a giant waterfall pouring from emerald cliffs into a turquoise lagoon, mist and a soft rainbow",
+    "a deep tropical jungle with ancient trees, hanging vines, ferns and beams of soft light, a clear stream",
+    "a calm green forest of tall trees with a carpet of moss and white flowers, morning mist between the trunks",
+    "an ocean shore at night with glowing bioluminescent turquoise waves under a sky full of stars",
+    "the milky way over a still lake in the mountains, stars reflected perfectly in the water",
+    "a hidden desert oasis at night, palm trees and a glowing pool under countless stars",
+    "a valley of many thin waterfalls falling into turquoise pools surrounded by flowering trees",
+    "floating islands with waterfalls and blossoming trees above a sea of soft clouds, surreal and heavenly",
+    "a crystal clear river winding through a meadow of wild flowers between green mountains",
+    "a tropical lagoon of impossibly clear turquoise water with white sand and leaning palm trees",
+    "a mossy rainforest waterfall pool with orchids and ferns, sparkling droplets in the light",
 ]
 NIGHT_PARADISE = [
-    "a glowing turquoise lake at night under the milky way, luminous flowers along the shore",
-    "a calm night garden with softly glowing lanterns of light, fountains and white blossoms under the moon",
-    "a valley of bioluminescent flowers and a glowing river under a sky full of stars",
+    "an ocean at night with glowing bioluminescent turquoise water and a sky full of stars",
+    "the milky way above a quiet desert oasis with palm trees reflected in still water",
+    "a valley of softly glowing flowers and a luminous river under a starry sky",
     "moonlit waterfalls into a still lake with floating glowing petals",
+    "a calm green forest at night with fireflies and a starry sky between the trees",
 ]
+# Themes about mothers, babies, family or marriage also show people - never a face:
+# seen from behind, or only their hands.
+FAMILY_SCENES = {
+    "mother": ["a mother in a long dress and headscarf seen from behind, holding her baby, walking in a flowering meadow",
+               "close-up of a mother's hands gently holding a newborn baby's tiny hand, soft light, no faces",
+               "a pregnant woman in a long flowing dress and headscarf seen from behind, standing by a calm turquoise lake"],
+    "family": ["a family of four seen from behind walking hand in hand along a green path toward a waterfall",
+               "close-up of a father's and a child's hands holding together over a blanket of flowers, no faces"],
+    "marriage": ["a husband and wife in modest clothes seen from behind, sitting by a lake under the stars",
+                 "close-up of two hands, a man's and a woman's, holding each other over a table with tea, no faces"],
+}
 
 
 def loop_scenes(th, n=8):
-    """The pictures of a recitation: heavenly nature, a different set for each theme."""
-    pool = NIGHT_PARADISE + PARADISE[:4] if th.get("palette") == "night" else PARADISE
+    """The pictures of a recitation: heavenly nature (oases, waterfalls, jungles, forests, stars, glowing sea),
+    a different set for each theme; themes about mothers, family or marriage add people with no faces."""
+    pool = NIGHT_PARADISE + PARADISE if th.get("palette") == "night" else PARADISE
     start = sum(map(ord, th["id"])) % len(pool)
-    return [pool[(start + i) % len(pool)] + ", no people" for i in range(min(n, len(pool)))]
+    nature = [pool[(start + i) % len(pool)] + ", no people" for i in range(len(pool))]
+    words = (th["id"] + " " + th.get("title", "")).lower()
+    people = []
+    if any(k in words for k in ("pregnan", "mother", "nën", "shtatz", "baby", "foshnj", "fëmij", "istigfar")):
+        people = FAMILY_SCENES["mother"]
+    elif any(k in words for k in ("family", "familj", "shtëpi", "home")):
+        people = FAMILY_SCENES["family"]
+    elif any(k in words for k in ("marriage", "martes", "bashkëshort")):
+        people = FAMILY_SCENES["marriage"]
+    people = [p + ", faces not visible" for p in people]
+    out = []
+    for i in range(n):   # nature first, people woven in every other picture
+        if people and i % 2 == 1:
+            out.append(people.pop(0))
+        else:
+            out.append(nature.pop(0))
+    return out
 
 
 def pick_theme(conf, theme_id=None):

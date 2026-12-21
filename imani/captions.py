@@ -99,6 +99,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     ev = [f"Dialogue: 0,{_t(0)},{_t(total)},Tag,,0,0,0,,{_esc(channel_name).upper()}"]
     for sc in scenes:
         s, e = sc["start"], sc["end"]
+        if sc.get("chapter_card"):   # numbered chapter header + progress segments (long videos)
+            idx, n, title = sc["chapter_card"]
+            bar_w, gap, bar_h = int(W * 0.42), int(W * 0.008), max(4, int(H * 0.006))
+            seg = (bar_w - gap * (n - 1)) / n
+            x0, y0 = (W - bar_w) // 2, int(H * 0.04)
+            for k in range(n):
+                col = GOLD if k <= idx else "&HFFFFFF&"
+                x = int(x0 + k * (seg + gap))
+                ev.append(f"Dialogue: 1,{_t(s)},{_t(e)},Tag,,0,0,0,,{{\\an7\\pos({x},{y0})\\bord0\\shad0"
+                          f"\\1c{col}\\1a{'&H00&' if k <= idx else '&H90&'}\\fad(400,300)\\p1}}"
+                          f"m 0 0 l {int(seg)} 0 l {int(seg)} {bar_h} l 0 {bar_h}{{\\p0}}")
+            ev.append(f"Dialogue: 2,{_t(s)},{_t(e)},Year,,0,0,0,,{{\\fad(400,300)\\pos({W // 2},{int(H * 0.065)})\\an8\\fscx80\\fscy80}}"
+                      f"{idx + 1:02d}")
+            ev.append(f"Dialogue: 2,{_t(s + 0.15)},{_t(e)},Head,,0,0,0,,{{\\fad(400,300)\\an8\\fscx72\\fscy72\\pos({W // 2},{int(H * 0.065 + year * 0.95)})}}"
+                      f"{headline_markup(title, 34)}")
+            continue
         if sc.get("headline"):
             ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.2)},Head,,0,0,0,,{{\\fad(350,250)}}{headline_markup(sc['headline'], 17 if vertical else 34)}")
         if sc.get("year"):

@@ -147,6 +147,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         print(f"[short] warning: {total:.0f}s – longer than a classic Short")
 
     # 2. images (API) before rendering
+    imagegen.STYLE_MODE = cfg.get("history_image_style", "painted") if fmt == "history" else "painted"
     for sc in scenes:
         v = sc["visual"]
         if v.get("type") in ("image", "verse"):
@@ -180,6 +181,17 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     # 4. subtitles, sound, render
     ass = work / "subs.ass"
     cap_scenes = [{**sc, "headline": sc.get("headline") if i == 0 else None} for i, sc in enumerate(scenes)]
+    if kind == "long" and cfg.get("chapter_cards", True):   # "02 / 05"-style chapter header with progress bar
+        starts = [i for i, sc in enumerate(scenes) if sc.get("chapter")]
+        if starts and starts[0] != 0:
+            starts = [0] + starts
+        if len(starts) >= 3:
+            for k, i0 in enumerate(starts):
+                t0 = scenes[i0]["start"] if i0 else scenes[0]["end"]     # not over the opening headline
+                t1 = scenes[starts[k + 1]]["start"] - 0.2 if k + 1 < len(starts) else total
+                title = scenes[i0].get("chapter") or "Hyrje"
+                if t1 - t0 > 2:
+                    cap_scenes.append({"start": t0, "end": t1, "words": [], "chapter_card": (k, len(starts), title)})
     captions.build(ass, W, H, cap_scenes, cfg["fonts"], cfg["channel_name"], total)
     amb = ambience.make_ambience(cfg.get("ambience", "random"), total + 2, work / "ambience.mp3")
     video = out_dir / "video.mp4"

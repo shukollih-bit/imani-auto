@@ -46,12 +46,15 @@ PALETTES = {
     # blush: for the expectant-mothers openings (white, cream, blush pink, champagne; realistic photo look)
     # paradise: the recitation loops - surreal, almost heavenly nature that makes the viewer happy
     "paradise": ("surreal paradise-like nature, luminous dreamlike light, vivid yet soft colours, turquoise water, "
-                 "emerald greens, blossoming flowers, gentle glowing mist, breathtaking, uplifting and joyful, "
+                 "emerald greens, blossoming flowers, gentle glowing light, breathtaking, uplifting and joyful, "
                  "ultra detailed, 8k, no golden tint"),
     "paradise_night": ("surreal heavenly night nature, glowing turquoise and violet light, luminous flowers and "
                        "softly glowing water, sparkling stars, calm and joyful, dreamlike, ultra detailed, 8k"),
     "blush": "soft ethereal morning light through mist, white, cream, blush pink and champagne tones, delicate and airy, natural true-to-life colours, not oversaturated",
 }
+# Every picture: natural, eye-catching colour - never the faded, hazy, sunny/golden-hour look.
+COLOUR = ("vivid natural eye-catching colours, crisp clarity, rich contrast, deep blues and greens, "
+          "no haze, no golden hour, no sepia, no warm faded filter, no orange cast")
 SAFETY = ("no text, no letters, no watermark; any people are small distant silhouettes or seen "
           "from behind, faces not visible")
 
@@ -69,13 +72,21 @@ def is_safe_prompt(prompt):
     return not any(re.search(f, p) for f in FORBIDDEN)
 
 
+# History videos: flat 2D storybook illustration (the "Zogjtë Ebabil" look) - faceless figures in robes,
+# silhouettes, clean shapes, smooth gradients; set by pipeline from config "history_image_style".
+ILLUSTRATED = ("flat 2D vector illustration, modern islamic storybook animation style, clean simple shapes, "
+               "smooth gradients, soft glow, faceless figures without any facial features, figures in robes and "
+               "head wraps, silhouettes, elegant minimal composition, wide shot")
+STYLE_MODE = "painted"
+
+
 def build_prompt(prompt, setting="", palette="day"):
     if not is_safe_prompt(prompt):
         print(f"[imagegen] unsafe prompt replaced: {prompt[:80]}")
         prompt = setting if setting and is_safe_prompt(setting) else random.choice(SAFE_FALLBACKS)
     prompt = re.sub(r"(warm )?golden[- ]hour|golden light|sunset glow", "", prompt, flags=re.I)
-    style = PHOTO_STYLE if palette == "blush" else STYLE
-    return f"{prompt.strip().rstrip('.')}. {style}, {PALETTES.get(palette, PALETTES['day'])}. {SAFETY}."
+    style = PHOTO_STYLE if palette == "blush" else ILLUSTRATED if STYLE_MODE == "illustrated" else STYLE
+    return f"{prompt.strip().rstrip('.')}. {style}, {PALETTES.get(palette, PALETTES['day'])}, {COLOUR}. {SAFETY}."
 
 
 def _cloudflare(prompt, seed):

@@ -77,7 +77,7 @@ Suggested places: {topic['places']}
 Length: {n}; each narration {per}. Mix maps (where/when) and images (story moments): about 1 map per 3 scenes.
 Scene 1 must be the hook and must include "headline": a 6-10 word Albanian hook with 1-3 *gold* words
 (e.g. "Vendi më i madh *musliman* nuk u pushtua kurrë").
-{'' if kind == 'short' else 'Long video: structure it in 4-6 chapters; the first scene of each chapter gets "chapter": "chapter title".'}
+{'' if kind == 'short' else 'Long video: structure it in 4-6 chapters; the first scene of each chapter gets "chapter": "chapter title" (max 5 words, shown on screen as a numbered header, with the one key word between *stars*, e.g. "Paqja që u bë *fitore*").'}
 {TEASER if teaser else 'Last scene: a short reflection or question for comments.'}
 
 Allowed place keys (use ONLY these): {_places_hint()}

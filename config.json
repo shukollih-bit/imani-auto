@@ -93,5 +93,7 @@
   "recitation_no_text": {
     "count": 2,
     "_note": "The first N recitations with no_text in state/history.json are made with no text on screen (picture loop only); after that the Arabic + Albanian text comes back. Raise count for more."
-  }
+  },
+  "history_image_style": "illustrated",
+  "chapter_cards": true
 }

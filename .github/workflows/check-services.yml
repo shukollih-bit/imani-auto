@@ -1,0 +1,43 @@
+name: Check the services (Speko, Together, Cloudflare)
+
+# Makes one tiny test with each service the videos depend on and says which ones work. Posts nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - name: Check
+        env:
+          SPEKO_API_KEY: ${{ secrets.SPEKO_API_KEY }}
+          TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, ".")
+          from imani import imagegen, tts
+          p = "a calm turquoise lake with green mountains, no people"
+          for name, fn in (("Together AI", imagegen._together), ("Cloudflare", lambda q, s: imagegen._cloudflare(q, s)),
+                           ("Pollinations", imagegen._pollinations)):
+              try:
+                  data = fn(p, 12345)
+                  print(f"OK   {name}: picture made ({len(data)//1024} KB)")
+              except Exception as e:
+                  print(f"FAIL {name}: {str(e)[:300]}")
+          try:
+              w, d = tts.speak("Mirë se vini në kanalin Imani.", "besnik", "+0%", "/tmp/t.mp3")
+              print(f"OK   Speko voice: {d:.1f}s")
+          except Exception as e:
+              print(f"FAIL Speko voice: {str(e)[:300]}")
+          PY

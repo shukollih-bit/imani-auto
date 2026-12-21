@@ -49,6 +49,7 @@ def build_tags(ai_tags, base_tags, limit=480):
 
 def build(kind, script, verses, cfg, chapters=None, extra_credit=""):
     title = clean(script["title"])
+    title = title[:1].upper() + title[1:]  # always a capital first letter
     if len(title) > 100:
         title = title[:97].rsplit(" ", 1)[0] + "…"
 

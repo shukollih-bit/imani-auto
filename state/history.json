@@ -131,6 +131,12 @@
    "kind": "long",
    "format": "history",
    "topic": "sinan"
+  },
+  {
+   "date": "2026-12-21",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "junus_shifa"
   }
  ]
 }

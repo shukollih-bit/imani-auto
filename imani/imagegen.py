@@ -106,11 +106,52 @@ def _cloudflare(prompt, seed):
 CF_OUT = False  # Cloudflare's free allowance is used up for now: use the free backup service
 
 
+def _together(prompt, seed):
+    """Together AI's free FLUX.1-schnell model (needs the free TOGETHER_API_KEY secret)."""
+    key = os.environ.get("TOGETHER_API_KEY")
+    if not key:
+        raise RuntimeError("no TOGETHER_API_KEY")
+    body = {"model": "black-forest-labs/FLUX.1-schnell-Free", "prompt": prompt[:1800], "width": 1024,
+            "height": 1024, "steps": 4, "n": 1, "seed": seed % 10_000_000, "response_format": "b64_json"}
+    last = None
+    for attempt in range(4):
+        try:
+            r = requests.post("https://api.together.xyz/v1/images/generations", json=body, timeout=180,
+                              headers={"Authorization": f"Bearer {key}"})
+            if r.ok:
+                d = r.json()["data"][0]
+                return base64.b64decode(d["b64_json"]) if d.get("b64_json") else requests.get(d["url"], timeout=120).content
+            last = f"{r.status_code} {r.text[:200]}"
+            if r.status_code not in (429, 500, 502, 503, 504):
+                break
+        except requests.RequestException as e:
+            last = str(e)[:200]
+        time.sleep(12 * (attempt + 1))   # the free model allows only a few pictures a minute
+    raise RuntimeError(f"Together failed: {last}")
+
+
+def _backup_picture(prompt, seed):
+    """When Cloudflare is used up: Together (if its free key is set), then Pollinations.
+    No vision model is left to check these pictures, so they are asked for with no people at all."""
+    prompt = prompt + ", no people, no figures, empty scene, architecture, landscape and objects only, no text"
+    errors = []
+    for name, fn in (("together", _together), ("pollinations", _pollinations)):
+        try:
+            data = fn(prompt, seed)
+            img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+            if img is None:
+                raise RuntimeError("not a picture")
+            img = cv2.resize(img, (1024, 1024))
+            return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
+        except Exception as e:
+            errors.append(f"{name}: {e}")
+    raise RuntimeError(" / ".join(errors))
+
+
 def _pollinations(prompt, seed):
     """Free backup picture service (no key). Used only when Cloudflare's daily allowance is used up.
     The vision check also runs on Cloudflare, so these pictures are asked for with no people at all."""
     from urllib.parse import quote
-    prompt = prompt + ", no people, no figures, empty scene, architecture, landscape and objects only, no text"
     url = (f"https://image.pollinations.ai/prompt/{quote(prompt[:1500])}"
            f"?width=1024&height=1024&nologo=true&safe=true&model=flux&seed={seed}")
     last = None
@@ -118,10 +159,7 @@ def _pollinations(prompt, seed):
         try:
             r = requests.get(url, timeout=180)
             if r.ok and r.headers.get("content-type", "").startswith("image/") and len(r.content) > 20000:
-                img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
-                if img is not None:
-                    img = cv2.resize(img, (1024, 1024))
-                    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
+                return r.content
             last = f"{r.status_code} {r.headers.get('content-type')}"
         except requests.RequestException as e:
             last = str(e)[:200]
@@ -203,7 +241,7 @@ def generate(prompt, setting="", vision_check=True, palette="day"):
                 print("[imagegen] Cloudflare's free allowance is used up: using the free backup picture service")
             CF_OUT = True
             try:
-                data = _pollinations(full, random.randint(1, 2**31 - 1))
+                data = _backup_picture(full, random.randint(1, 2**31 - 1))
             except Exception as e:
                 BACKUPS += 1
                 print(f"[imagegen] backup service failed too, using backup picture: {e}")
@@ -220,7 +258,7 @@ def generate(prompt, setting="", vision_check=True, palette="day"):
             CF_OUT = True
             print("[imagegen] Cloudflare's free allowance is used up: using the free backup picture service")
             try:
-                data = _pollinations(full, random.randint(1, 2**31 - 1))
+                data = _backup_picture(full, random.randint(1, 2**31 - 1))
             except Exception as e:
                 BACKUPS += 1
                 print(f"[imagegen] backup service failed too, using backup picture: {e}")

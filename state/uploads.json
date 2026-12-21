@@ -233,5 +233,29 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-21",
+  "kind": "long",
+  "format": "history",
+  "topic": "hudaybiyyah",
+  "video_id": "c3chvWf3LEw",
+  "title": "marrÃ«veshja e Hudejbijes: paqja qÃ« u bÃ« fitore",
+  "publish_at": "2026-12-21T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-21",
+  "kind": "short",
+  "format": "history",
+  "topic": "hudaybiyyah",
+  "video_id": "y0eC0kDAVfA",
+  "title": "marrÃ«veshja e hudejbijes: paqja qÃ« u kthye nÃ« fitore",
+  "publish_at": "2026-12-21T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

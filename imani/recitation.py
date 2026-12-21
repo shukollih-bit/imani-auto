@@ -77,6 +77,36 @@ def surah_text(n, ar_ed, sq_ed):
     return out, ar["englishName"]
 
 
+# The recitation loops: surreal, almost heavenly nature (no people, no faces), chosen in turn per video.
+PARADISE = [
+    "a turquoise lagoon with floating islands covered in blossoming trees and waterfalls falling into the sky",
+    "endless meadows of white and pink flowers under giant soft clouds, a crystal river winding through",
+    "a hidden valley with tall emerald cliffs, dozens of thin waterfalls and rainbows in the mist",
+    "a calm mirror lake reflecting snowy mountains and a sky full of pastel colours, lotus flowers on the water",
+    "a garden of giant luminous flowers beside a glowing turquoise stream, soft light rays through the leaves",
+    "rolling green hills with blossoming fruit trees and a gentle river of clear water under a bright sky",
+    "a tropical paradise beach with impossibly clear water, white sand and palm trees bending over the sea",
+    "terraced gardens with fountains and cascading pools surrounded by flowering trees, seen from above",
+    "an enchanted forest with ancient trees, glowing moss, butterflies and beams of soft light",
+    "a sea of clouds at sunrise with green mountain peaks rising through, flowers in the foreground",
+    "a wide river delta of turquoise channels between green islands full of flowers, aerial view",
+    "a quiet waterfall pool surrounded by orchids and ferns, sparkling droplets in the light",
+]
+NIGHT_PARADISE = [
+    "a glowing turquoise lake at night under the milky way, luminous flowers along the shore",
+    "a calm night garden with softly glowing lanterns of light, fountains and white blossoms under the moon",
+    "a valley of bioluminescent flowers and a glowing river under a sky full of stars",
+    "moonlit waterfalls into a still lake with floating glowing petals",
+]
+
+
+def loop_scenes(th, n=8):
+    """The pictures of a recitation: heavenly nature, a different set for each theme."""
+    pool = NIGHT_PARADISE + PARADISE[:4] if th.get("palette") == "night" else PARADISE
+    start = sum(map(ord, th["id"])) % len(pool)
+    return [pool[(start + i) % len(pool)] + ", no people" for i in range(min(n, len(pool)))]
+
+
 def pick_theme(conf, theme_id=None):
     themes = conf["themes"]
     if theme_id:
@@ -105,6 +135,14 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if short:
         W, H = cfg.get("short", {}).get("width", 1080), cfg.get("short", {}).get("height", 1920)
     date = dt.date.today()
+    # config "recitation_no_text": {"count": N}: the next N recitations are only the picture loop, no text
+    try:
+        made_nt = sum(1 for u in json.loads(HISTORY.read_text()).get("used", []) if u.get("no_text"))
+    except Exception:
+        made_nt = 0
+    no_text = (not short) and made_nt < int(cfg.get("recitation_no_text", {}).get("count", 0))
+    if no_text:
+        print(f"[recitation] picture loop only, no text on screen ({made_nt + 1} of {cfg['recitation_no_text']['count']})")
     out_dir = Path(out_root) / f"{date.isoformat()}_recitation_{th['id']}"
     work = out_dir / "_work"
     work.mkdir(parents=True, exist_ok=True)
@@ -193,7 +231,8 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     # 2. background scenes (one colour mood per theme), held for minutes, slow camera
     palette = th.get("palette", "night")
     vision = cfg.get("image_vision_check", True)
-    imgs = [imagegen.generate(p, "", vision, palette) for p in th["scenes"]]
+    loop_palette = "paradise_night" if palette == "night" else "paradise"
+    imgs = [imagegen.generate(p, "", vision, loop_palette) for p in (loop_scenes(th) if not short else th["scenes"])]
     if cin and cin.get("shots"): # new pictures for the opening
         intro_imgs = [imagegen.generate(p, "", vision, cin.get("palette", "blush")) for p in cin["shots"]]
     else: # no "shots": the opening reuses the theme's own (already made) pictures
@@ -205,7 +244,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     imgs = imgs[:n] + [imgs[0]] # end on the first picture → smooth loop
     seg = rest / (len(imgs) - 0.6) # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
-    dim = float(th.get("dim", 0.22)) # darker background = easier to read the ayah text (bright pictures)
+    dim = 0.0 if no_text else float(th.get("dim", 0.22)) # darker background = easier to read the ayah text
     items = cinematic.build_items(intro_imgs, W, H, intro_end, XFADE) if cin else []
     first_main = len(items)
     for i, img in enumerate(imgs):
@@ -243,7 +282,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         scenes.append({"start": times[-1][0], "end": times[-1][1] + 1.5,
                        "headline": th.get("outro_text", "Faleminderit që e shikuat"), "words": []})
     ass = work / "subs.ass"
-    captions.build(ass, W, H, scenes, cfg["fonts"], cfg["channel_name"], total)
+    if no_text:   # only the picture loop: no title, no ayah text, no channel tag
+        scenes = []
+    captions.build(ass, W, H, scenes, cfg["fonts"], "" if no_text else cfg["channel_name"], total)
 
     amb = ambience.make_ambience(th.get("ambience", "none"), total + 2, work / "ambience.mp3")
     video = out_dir / "video.mp4"
@@ -255,7 +296,8 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     mins = int(total // 60)
     desc = "\n".join([
         th["about"], "",
-        f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {('ajetet 1–' + str(shown)) if short else (str(len(ayahs)) + ' ajete')}, me tekstin arab dhe përkthimin shqip për çdo ajet.",
+        f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {('ajetet 1–' + str(shown)) if short else (str(len(ayahs)) + ' ajete')}"
+        + (", vetëm recitim i qetë me pamje natyre, pa tekst në ekran." if no_text else ", me tekstin arab dhe përkthimin shqip për çdo ajet."),
         ("⏱️ 1 minutë Kuran për bekime gjatë gjithë ditës." if short else f"⏱️ Kohëzgjatja: rreth {mins} minuta."), "",
         f"🔔 Abonohu: https://www.youtube.com/@imanishqip?sub_confirmation=1",
         "🤲 Shkruaj në komente një lutje për veten dhe familjen tënde.", "",
@@ -273,7 +315,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     except Exception:
         h = {"used": []}
     h.setdefault("used", []).append({"date": date.isoformat(), "kind": "long", "format": "recitation",
-                                     "recitation": th["id"]})
+                                     "recitation": th["id"], "no_text": no_text})
     HISTORY.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
     import shutil
     shutil.rmtree(work, ignore_errors=True)

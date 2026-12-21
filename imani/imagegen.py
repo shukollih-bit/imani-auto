@@ -44,6 +44,12 @@ PALETTES = {
     "night": "calm night, cool silver moonlight, deep blue and teal tones, soft stars, peaceful, no golden tint",
     "pastel": "soft dreamy pastel colours, gentle diffused morning light, pale pink, lavender and mint tones, airy, no golden tint",
     # blush: for the expectant-mothers openings (white, cream, blush pink, champagne; realistic photo look)
+    # paradise: the recitation loops - surreal, almost heavenly nature that makes the viewer happy
+    "paradise": ("surreal paradise-like nature, luminous dreamlike light, vivid yet soft colours, turquoise water, "
+                 "emerald greens, blossoming flowers, gentle glowing mist, breathtaking, uplifting and joyful, "
+                 "ultra detailed, 8k, no golden tint"),
+    "paradise_night": ("surreal heavenly night nature, glowing turquoise and violet light, luminous flowers and "
+                       "softly glowing water, sparkling stars, calm and joyful, dreamlike, ultra detailed, 8k"),
     "blush": "soft ethereal morning light through mist, white, cream, blush pink and champagne tones, delicate and airy, natural true-to-life colours, not oversaturated",
 }
 SAFETY = ("no text, no letters, no watermark; any people are small distant silhouettes or seen "
@@ -215,8 +221,46 @@ def _vision_ok(jpg_bytes):
     return True
 
 
+SR_MODEL = ROOT / "data" / "models" / "FSRCNN_x2.pb"
+_SR = None
+
+
+def hires(path):
+    """2048 px copy of a picture (AI upscale x2 with FSRCNN, else Lanczos), sharp in a 1080p video. Cached."""
+    global _SR
+    path = Path(path)
+    out = path.with_name(path.stem + "_2k.jpg")
+    if out.exists():
+        return out
+    img = cv2.imread(str(path))
+    if img is None or max(img.shape[:2]) >= 2000:
+        return path
+    big = None
+    try:
+        if _SR is None and SR_MODEL.exists():
+            sr = cv2.dnn_superres.DnnSuperResImpl_create()
+            sr.readModel(str(SR_MODEL))
+            sr.setModel("fsrcnn", 2)
+            _SR = sr
+        if _SR is not None:
+            big = _SR.upsample(img)
+    except Exception as e:
+        print(f"[imagegen] AI upscale unavailable ({e}); using Lanczos")
+        _SR = False
+    if big is None:
+        big = cv2.resize(img, (img.shape[1] * 2, img.shape[0] * 2), interpolation=cv2.INTER_LANCZOS4)
+    soft = cv2.GaussianBlur(big, (0, 0), 1.2)                        # gentle unsharp mask: crisper detail
+    big = cv2.addWeighted(big, 1.35, soft, -0.35, 0)
+    cv2.imwrite(str(out), big, [cv2.IMWRITE_JPEG_QUALITY, 93])
+    return out
+
+
 def generate(prompt, setting="", vision_check=True, palette="day"):
-    """Returns path to a 1024x1024 JPEG (cached)."""
+    """Returns path to a sharp 2048x2048 JPEG (cached)."""
+    return hires(_generate(prompt, setting, vision_check, palette))
+
+
+def _generate(prompt, setting="", vision_check=True, palette="day"):
     global BACKUPS, CF_OUT
     CACHE.mkdir(parents=True, exist_ok=True)
     full = build_prompt(prompt, setting, palette)

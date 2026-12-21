@@ -97,6 +97,13 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      - name: Get the AI upscale model (FSRCNN x2, for sharp 1080p pictures)
+        run: |
+          mkdir -p data/models
+          [ -s data/models/FSRCNN_x2.pb ] || curl -fsSL -o data/models/FSRCNN_x2.pb \
+            https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x2.pb \
+            || { echo "::warning::upscale model not downloaded - pictures are enlarged with Lanczos"; rm -f data/models/FSRCNN_x2.pb; }
+
       - name: Get the background nasheed for Shorts (Pixabay Content License, halal/choir)
         run: |
           mkdir -p sounds

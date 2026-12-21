@@ -73,7 +73,7 @@ def is_safe_prompt(prompt):
 
 
 # History videos: flat 2D storybook illustration (the "Zogjtë Ebabil" look) - faceless figures in robes,
-# silhouettes, clean shapes, smooth gradients; set by pipeline from config "history_image_style".
+# silhouettes, clean shapes, smooth gradients; set by pipeline for the Ebabil style.
 ILLUSTRATED = ("flat 2D vector illustration, modern islamic storybook animation style, clean simple shapes, "
                "smooth gradients, soft glow, faceless figures without any facial features, figures in robes and "
                "head wraps, silhouettes, elegant minimal composition, wide shot")

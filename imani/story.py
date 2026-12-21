@@ -66,7 +66,12 @@ Scene 1 headline must create curiosity. The last scene invites viewers to watch 
 Title: curiosity-driven, different from a plain topic name."""
 
 
-def write_history(model, topic, kind, teaser=False):
+EBABIL = """VISUAL STYLE: flat 2D storybook illustrations only. Do NOT use any map scenes: every visual is
+{"type": "image"} - wide illustrated scenes of places, landscapes, buildings, objects, and figures seen from
+behind or as small silhouettes. Mention places and years in the narration instead of maps."""
+
+
+def write_history(model, topic, kind, teaser=False, style="ebabil"):
     n = "9-12 scenes, 45-58 seconds total" if kind == "short" else "45-65 scenes, 6-8 minutes total"
     per = "8-16 words" if kind == "short" else "15-30 words"
     prompt = f"""{RULES}
@@ -79,6 +84,7 @@ Scene 1 must be the hook and must include "headline": a 6-10 word Albanian hook 
 (e.g. "Vendi më i madh *musliman* nuk u pushtua kurrë").
 {'' if kind == 'short' else 'Long video: structure it in 4-6 chapters; the first scene of each chapter gets "chapter": "chapter title" (max 5 words, shown on screen as a numbered header, with the one key word between *stars*, e.g. "Paqja që u bë *fitore*").'}
 {TEASER if teaser else 'Last scene: a short reflection or question for comments.'}
+{EBABIL if style == 'ebabil' else ''}
 
 Allowed place keys (use ONLY these): {_places_hint()}
 Allowed country names for map highlight: {COUNTRIES}
@@ -89,6 +95,14 @@ Return JSON:
 {{"scenes": [...],
 {META}}}"""
     script = _two_pass(model, prompt, kind)
+    if style == "ebabil":   # no maps in this style: turn any map the model still wrote into an illustration
+        for sc in script.get("scenes", []):
+            v = sc.get("visual", {})
+            if v.get("type") == "map":
+                where = ", ".join(PLACES[p][0] if p in PLACES else str(p).replace("_", " ")
+                                  for p in (v.get("places") or [])) or topic["title"]
+                sc["visual"] = {"type": "image", "prompt": f"wide illustrated landscape of {where}, seen from afar"}
+        return script
     return _ensure_maps(script, topic, kind)
 
 

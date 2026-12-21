@@ -18,13 +18,16 @@ Recitation themes (`recitations.json`): 30 themes, one each day in turn (long-fo
 
 Style references: @ilmwell (map documentaries), Sunday Roast (cinematic scenes, Montserrat captions), TrueTube.
 
-### Daily schedule
+### Daily schedule: three styles, never mixed
 
-| Video | What | Goes public (Belgrade time) |
-|---|---|---|
-| Long history video | 6–8 min story (style: "Zogjtë Ebabil") | 17:00 |
-| Teaser Short | 45–58 s teaser of the same story; its description links to the long video | 17:00 |
-| Recitation | A whole surah from the approved library, calm looping pictures, theme in the title (pregnancy, health, rizq, sleep …) | 19:00 |
+| Style | Video | Look | Goes public (Belgrade time) |
+|---|---|---|---|
+| **Hira** | 1 history Short (9:16, ~50 s), its own story | maps + painted cinematic scenes, natural vivid colours (no golden-hour look) | 12:00 |
+| **Ebabil** | 1 long history video (16:9, 5–8 min) | flat 2D storybook illustrations, faceless figures, no maps, numbered chapter header + progress bar | 17:00 |
+| **Ebabil** | its teaser Short (9:16, 45–60 s), same story; description links to the long video | same illustrations | 17:00 |
+| **Sure** | a whole surah from the approved library (16:9) | paradise-nature loops (oases, waterfalls, jungle, stars, glowing sea), AI-upscaled to 2048 px | 19:00 |
+
+Three jobs run side by side (ebabil, hira, recitation): a problem in one never stops the others. Hira and Ebabil never tell the same story the same day (Ebabil takes the next topic in line, Hira the one after).
 
 The run wakes every 2 hours (06:17–22:17, GitHub often starts scheduled runs late); `plan.py` makes only what is not on YouTube yet today, so a part that failed is tried again at the next wake-up. The history pair and the recitation run as two separate jobs: a problem in one never stops the other. Uploads go up **private with a scheduled publish time**; if that time has already passed, the video goes public at once.
 

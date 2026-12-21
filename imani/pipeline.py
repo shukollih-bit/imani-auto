@@ -49,21 +49,30 @@ def choose_format(kind, cfg, date):
     return plan[DAYS[date.weekday()]] if isinstance(plan, dict) else plan
 
 
-def pick_history_topic():
+# The three daily styles - never mixed:
+#   ebabil : long history video + its teaser Short, flat 2D storybook illustrations, numbered chapters, no maps
+#   hira   : one history Short with maps and painted scenes (geography), its own topic
+#   (sure  : the recitation, made in recitation.py)
+STYLES = ("ebabil", "hira")
+
+
+def pick_history_topic(offset=0):
+    """Topics in a fixed order (never used first, then the longest unused). The Ebabil pair takes the
+    first, the Hira Short the second, so the two jobs (running side by side) never take the same story."""
     topics = load_json(ROOT / "topics_history.json")["topics"]
     used = [u.get("topic") for u in _history()["used"]]
-    fresh = [t for t in topics if t["id"] not in used]
-    if fresh:
-        return random.choice(fresh)
-    last_use = {t["id"]: max(i for i, u in enumerate(used) if u == t["id"]) for t in topics}
-    return min(topics, key=lambda t: last_use[t["id"]])
+    last_use = {t["id"]: max((i for i, u in enumerate(used) if u == t["id"]), default=-1) for t in topics}
+    order = sorted(topics, key=lambda t: last_use[t["id"]])   # stable: unused ones keep the file order
+    return order[offset % len(order)]
 
 
-def today_history_topic(date):
-    """Today's history topic if a video of the daily pair (long + teaser Short) already used one."""
+def today_history_topic(date, style="ebabil"):
+    """Today's topic of this style, if a video of it was already made today (so the teaser and the long
+    Ebabil video tell the same story)."""
     topics = {t["id"]: t for t in load_json(ROOT / "topics_history.json")["topics"]}
     for u in reversed(_history()["used"]):
-        if u.get("date") == date.isoformat() and u.get("format") == "history" and u.get("topic") in topics:
+        if u.get("date") == date.isoformat() and u.get("format") == "history" and u.get("topic") in topics \
+                and u.get("style", "ebabil") == style:
             return topics[u["topic"]]
     return None
 
@@ -92,20 +101,22 @@ def _cached(out_root, date, kind, key, write, demo=False):
     return script
 
 
-def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=None):
+def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=None, style=None):
     date = dt.date.today()
-    pair = cfg.get("daily_pair", False)   # every day: 1 long history video + its teaser Short, same topic
+    style = style or "ebabil"   # ebabil (long + teaser) or hira (geography Short)
     fmt = fmt or choose_format(kind, cfg, date)
     W, H = (cfg["short"]["width"], cfg["short"]["height"]) if kind == "short" else (cfg["long"]["width"], cfg["long"]["height"])
     vertical = H > W
 
     verses, record = [], {"date": date.isoformat(), "kind": kind, "format": fmt}
     if fmt == "history":
-        topic = topic or (today_history_topic(date) if pair else None) or pick_history_topic()
-        teaser = pair and kind == "short"
-        print(f"[{kind}/history{' teaser' if teaser else ''}] {topic['title']}")
-        script = _cached(out_root, date, kind, topic["id"], lambda: llm.history(topic, kind, teaser=teaser), demo)
+        topic = topic or today_history_topic(date, style) or pick_history_topic(0 if style == "ebabil" else 1)
+        teaser = style == "ebabil" and kind == "short"
+        print(f"[{kind}/history/{style}{' teaser' if teaser else ''}] {topic['title']}")
+        script = _cached(out_root, date, f"{kind}_{style}", topic["id"],
+                         lambda: llm.history(topic, kind, teaser=teaser, style=style), demo)
         record["topic"] = topic["id"]; theme_name = topic["title"]
+        record["style"] = style
         if teaser:
             record["teaser"] = True
     else:
@@ -147,7 +158,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         print(f"[short] warning: {total:.0f}s – longer than a classic Short")
 
     # 2. images (API) before rendering
-    imagegen.STYLE_MODE = cfg.get("history_image_style", "painted") if fmt == "history" else "painted"
+    imagegen.STYLE_MODE = "illustrated" if (fmt == "history" and style == "ebabil") else "painted"
     for sc in scenes:
         v = sc["visual"]
         if v.get("type") in ("image", "verse"):
@@ -181,7 +192,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     # 4. subtitles, sound, render
     ass = work / "subs.ass"
     cap_scenes = [{**sc, "headline": sc.get("headline") if i == 0 else None} for i, sc in enumerate(scenes)]
-    if kind == "long" and cfg.get("chapter_cards", True):   # "02 / 05"-style chapter header with progress bar
+    if kind == "long" and style == "ebabil" and cfg.get("chapter_cards", True):   # "02 / 05"-style chapter header with progress bar
         starts = [i for i, sc in enumerate(scenes) if sc.get("chapter")]
         if starts and starts[0] != 0:
             starts = [0] + starts
@@ -219,6 +230,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     if fmt == "history":
         meta["topic"] = record["topic"]
         meta["teaser"] = bool(record.get("teaser"))
+        meta["style"] = style
     meta.update({"kind": kind, "format": fmt, "palette": palette, "theme": theme_name, "duration_sec": round(total, 1),
                  "categoryId": cfg.get("youtube", {}).get("category_id", "27")})
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

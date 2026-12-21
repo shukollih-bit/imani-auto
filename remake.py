@@ -145,7 +145,7 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent), *inputs, "-filter_complex_script",
                     str(script), "-map", "0:v", "-map", "[a]", "-t", f"{total:.2f}", "-c:v", "copy", "-c:a", "aac",
                     "-b:a", "160k", "-movflags", "+faststart", str(video)], check=True)
-    meta = {**meta, "remake_of": folder.name}
+    meta = {**meta, "remake_of": folder.name, "style": "remake", "teaser": False}
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     if (folder / "thumbnail.jpg").exists():   # same thumbnail, with the new colours
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(folder / "thumbnail.jpg"), "-vf",

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       kind:
-        description: "short, long, both or recitation"
+        description: "hira (geography Short) | both (Ebabil long + teaser) | long | short | recitation"
         default: "short"
       count:
         description: "how many"

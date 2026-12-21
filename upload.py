@@ -99,6 +99,8 @@ def main():
                 slot.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         else:
             slot_kind = "recitation" if meta.get("format") == "recitation" and "recitation" in ycfg.get("publish_time", {}) else kind
+            if meta.get("style") == "hira" and "hira" in ycfg.get("publish_time", {}):
+                slot_kind = "hira"
             when = publish_at(slot_kind, ycfg, seen.get(slot_kind, 0))
             seen[slot_kind] = seen.get(slot_kind, 0) + 1
         if private_only:
@@ -141,7 +143,9 @@ def main():
             print("  ⚠️ YouTube kept this video PRIVATE although it was sent as public. Your API project "
                   "probably needs YouTube's API audit (see README → 'If videos stay private').")
 
-        rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "format": meta.get("format", ""), "topic": meta.get("topic", ""), "video_id": vid, "title": meta["title"],
+        rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "format": meta.get("format", ""), "topic": meta.get("topic", ""),
+               "style": meta.get("style", "sure" if meta.get("format") == "recitation" else ""),
+               "teaser": bool(meta.get("teaser")), "video_id": vid, "title": meta["title"],
                "publish_at": when, "thumbnail": thumb_ok, "status": st.get("privacyStatus"), "locked": locked}
         (folder / "uploaded.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         log.append(rec)

@@ -27,8 +27,8 @@ class LLM:
     def __init__(self, model):
         self.model = model
 
-    def history(self, topic, kind, teaser=False):
-        return story.write_history(self.model, topic, kind, teaser=teaser)
+    def history(self, topic, kind, teaser=False, style="ebabil"):
+        return story.write_history(self.model, topic, kind, teaser=teaser, style=style)
 
     def reflection(self, theme, verse, kind):
         return story.write_reflection(self.model, theme, verse, kind)
@@ -95,7 +95,7 @@ DEMO_REFLECTION = {
 
 
 class DemoLLM:
-    def history(self, topic, kind, teaser=False):
+    def history(self, topic, kind, teaser=False, style="ebabil"):
         return DEMO_HISTORY
 
     def reflection(self, theme, verse, kind):
@@ -109,7 +109,7 @@ DEMO_VERSE = {"ref": "2:153", "surah": 2, "ayah": 153, "surah_name": "Al-Baqara"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["short", "long", "both", "recitation"])  # both = long first, then its teaser Short
+    ap.add_argument("kind", choices=["short", "long", "both", "hira", "recitation"])  # both = long first, then its teaser Short
     ap.add_argument("--theme", help="recitation theme id from recitations.json (empty = next one)")
     ap.add_argument("--format", choices=["history", "reflection"])
     ap.add_argument("--count", type=int, default=1)
@@ -147,9 +147,15 @@ def main():
         for _ in range(args.count):
             with_voice_backup(lambda: recitation.make(cfg, speak, args.out, theme_id=args.theme or None))
         return
-    for kind in kinds:
+    if args.kind == "hira":   # the geography history Short (Hira style)
         for _ in range(args.count):
-            with_voice_backup(lambda: pipeline.make_video(kind, cfg, llm, speak, args.out, demo=args.demo, fmt=args.format))
+            with_voice_backup(lambda: pipeline.make_video("short", cfg, llm, speak, args.out, demo=args.demo,
+                                                          fmt="history", style="hira"))
+        return
+    for kind in kinds:   # short / long / both = the Ebabil style (long video + its teaser Short)
+        for _ in range(args.count):
+            with_voice_backup(lambda: pipeline.make_video(kind, cfg, llm, speak, args.out, demo=args.demo,
+                                                          fmt=args.format, style="ebabil"))
 
 
 if __name__ == "__main__":

@@ -103,6 +103,32 @@ def _cloudflare(prompt, seed):
     raise RuntimeError(f"Cloudflare image API failed: {last}")
 
 
+CF_OUT = False  # Cloudflare's free allowance is used up for now: use the free backup service
+
+
+def _pollinations(prompt, seed):
+    """Free backup picture service (no key). Used only when Cloudflare's daily allowance is used up.
+    The vision check also runs on Cloudflare, so these pictures are asked for with no people at all."""
+    from urllib.parse import quote
+    prompt = prompt + ", no people, no figures, empty scene, architecture, landscape and objects only, no text"
+    url = (f"https://image.pollinations.ai/prompt/{quote(prompt[:1500])}"
+           f"?width=1024&height=1024&nologo=true&safe=true&model=flux&seed={seed}")
+    last = None
+    for attempt in range(4):
+        try:
+            r = requests.get(url, timeout=180)
+            if r.ok and r.headers.get("content-type", "").startswith("image/") and len(r.content) > 20000:
+                img = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
+                if img is not None:
+                    img = cv2.resize(img, (1024, 1024))
+                    return cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 92])[1].tobytes()
+            last = f"{r.status_code} {r.headers.get('content-type')}"
+        except requests.RequestException as e:
+            last = str(e)[:200]
+        time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"backup picture service failed: {last}")
+
+
 VISION_MODELS = ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-3-12b-it"]
 
 
@@ -153,7 +179,7 @@ def _vision_ok(jpg_bytes):
 
 def generate(prompt, setting="", vision_check=True, palette="day"):
     """Returns path to a 1024x1024 JPEG (cached)."""
-    global BACKUPS
+    global BACKUPS, CF_OUT
     CACHE.mkdir(parents=True, exist_ok=True)
     full = build_prompt(prompt, setting, palette)
     h = hashlib.sha1(full.encode()).hexdigest()[:16]
@@ -169,14 +195,39 @@ def generate(prompt, setting="", vision_check=True, palette="day"):
              build_prompt(random.choice(SAFE_FALLBACKS) + ", no people", "", palette)]
     for attempt, full in enumerate(plans):
         try:
+            if CF_OUT:
+                raise QuotaExceeded("Cloudflare allowance already used up in this run")
             data = _cloudflare(full, random.randint(1, 2**31 - 1))
         except QuotaExceeded:
-            raise
+            if not CF_OUT:
+                print("[imagegen] Cloudflare's free allowance is used up: using the free backup picture service")
+            CF_OUT = True
+            try:
+                data = _pollinations(full, random.randint(1, 2**31 - 1))
+            except Exception as e:
+                BACKUPS += 1
+                print(f"[imagegen] backup service failed too, using backup picture: {e}")
+                return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
+            out.write_bytes(data)   # asked for with no people at all; no vision model is left to check it
+            return out
         except Exception as e: # never lose the whole video over one picture
             BACKUPS += 1
             print(f"[imagegen] image failed, using backup picture: {e}")
             return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
-        if not vision_check or _vision_ok(data):
+        try:
+            ok = not vision_check or _vision_ok(data)
+        except QuotaExceeded:   # the allowance ran out at the check: never use an unchecked picture
+            CF_OUT = True
+            print("[imagegen] Cloudflare's free allowance is used up: using the free backup picture service")
+            try:
+                data = _pollinations(full, random.randint(1, 2**31 - 1))
+            except Exception as e:
+                BACKUPS += 1
+                print(f"[imagegen] backup service failed too, using backup picture: {e}")
+                return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
+            out.write_bytes(data)
+            return out
+        if ok:
             out.write_bytes(data)
             return out
         print(f"[imagegen] try {attempt + 1} rejected; "

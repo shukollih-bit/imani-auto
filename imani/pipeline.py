@@ -117,6 +117,11 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
                          lambda: llm.history(topic, kind, teaser=teaser, style=style), demo)
         record["topic"] = topic["id"]; theme_name = topic["title"]
         record["style"] = style
+        from .writer import fix_all, has_broken_letters
+        script = fix_all(script)
+        bad = [t for t in json.dumps(script, ensure_ascii=False).split('"') if has_broken_letters(t)]
+        if bad:   # never read, caption or title broken letters
+            raise RuntimeError(f"broken letters in the script, not making this video: {bad[:3]}")
         if teaser:
             record["teaser"] = True
     else:

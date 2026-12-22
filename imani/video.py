@@ -113,9 +113,11 @@ def encode(timeline, audio, ass, out_mp4, ambience=None, ambience_volume=0.25, f
             f"[1:a]apad=pad_dur=2,loudnorm=I=-15:TP=-1.5:LRA=11,aformat=channel_layouts=stereo")
     if ambience:
         filt += (",asplit=2[voice][sc];"
-                 f"[2:a]aformat=channel_layouts=stereo,volume={ambience_volume},afade=t=in:d=2,"
-                 f"afade=t=out:st={max(0.0, total - 2):.2f}:d=2[amb0];"
-                 "[amb0][sc]sidechaincompress=threshold=0.03:ratio=3:attack=80:release=700[amb];"
+                 # background always far under the voice: brought to a fixed low loudness first (about 20 LU
+                 # under the narration, whatever the file's own level), then ducked further while someone speaks
+                 f"[2:a]aformat=channel_layouts=stereo,loudnorm=I=-35:TP=-12:LRA=7,volume={ambience_volume},"
+                 f"afade=t=in:d=3,afade=t=out:st={max(0.0, total - 3):.2f}:d=3[amb0];"
+                 "[amb0][sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=900[amb];"
                  "[voice][amb]amix=inputs=2:normalize=0:duration=first[a]")
     else:
         filt += "[a]"

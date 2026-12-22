@@ -120,6 +120,7 @@ def _call_speko(model: str, user_prompt: str) -> str:
                               timeout=300, headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                                     "Idempotency-Key": str(uuid.uuid4())})
             if r.ok:
+                r.encoding = "utf-8"   # the stream has no charset: without this ë/ç arrive broken (Ã«)
                 if "event-stream" in r.headers.get("content-type", ""):   # streamed answer: join the deltas
                     data, out = {}, []
                     for block in r.text.split("\n\n"):
@@ -242,12 +243,44 @@ def _call_cloudflare(model: str, user_prompt: str) -> str:
     raise RuntimeError(f"Cloudflare text models failed: {last}")
 
 
+_MOJIBAKE = re.compile(r"[ÃÂÅÄ][\x80-\xbf\u0080-\u00ff\u2018-\u203a\u20ac\u0152\u0153\u0160\u0161\u017d\u017e\u0178]")
+
+
+def fix_text(s):
+    """Repair UTF-8 text that was read as Latin-1/CP1252 ("nÃ« medinÃ«" → "në medinë"). Never lets
+    broken letters reach a title, a caption or the voice."""
+    if not isinstance(s, str) or not _MOJIBAKE.search(s):
+        return s
+    for enc in ("cp1252", "latin-1"):
+        try:
+            fixed = s.encode(enc).decode("utf-8")
+            if not _MOJIBAKE.search(fixed):
+                return fixed
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+    return s
+
+
+def fix_all(obj):
+    if isinstance(obj, str):
+        return fix_text(obj)
+    if isinstance(obj, list):
+        return [fix_all(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: fix_all(v) for k, v in obj.items()}
+    return obj
+
+
+def has_broken_letters(s):
+    return bool(isinstance(s, str) and _MOJIBAKE.search(s))
+
+
 def _call_llm(model: str, user_prompt: str) -> dict:
     """Try the configured model, then the free fallbacks in TEXT_CHAIN, until one returns valid JSON."""
     errors = []
     for m in [model] + [x for x in TEXT_CHAIN if x != model]:
         try:
-            return _call_one(m, user_prompt)
+            return fix_all(_call_one(m, user_prompt))
         except Exception as e:
             print(f"[llm] {m} failed: {str(e)[:900]}")
             errors.append(f"{m}: {str(e)[:200]}")

@@ -12,6 +12,7 @@
 """
 import datetime as dt
 import json
+import re
 import random
 import subprocess
 import time
@@ -321,20 +322,31 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
 
     thumbs.make_thumbnail(imgs[0], out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
 
-    # 4. metadata (no AI needed)
+    # 4. metadata (no AI needed). Never a claim the video does not keep: with no text on screen, nothing
+    # about a translation or the Arabic text in the title, the about line or the credits.
     mins = int(total // 60)
+    title, about = th["title"], th["about"]
+    if no_text:
+        title = re.sub(r"\s*(?:me|dhe)\s+(?:tekst(?:in)?\s+arab\s+(?:dhe|e)\s+)?përkthim(?:in)?(?:\s+shqip)?",
+                       "", title, flags=re.I)
+        title = re.sub(r"\s{2,}", " ", title).strip(" |–-")
+        about = re.sub(r"\s*(?:Dëgjoje me qetësi,\s*)?(?:Me|me) tekstin arab dhe përkthimin shqip[^.]*\.", "", about).strip()
+        about = re.sub(r",\s*tekstin arab dhe përkthimin shqip[^.]*", "", about).strip().rstrip(",")
+        if about and not about.endswith((".", "!", "?")):
+            about += "."
+        assert "përkthim" not in title.lower() and "përkthim" not in about.lower(), (title, about)
     desc = "\n".join([
-        th["about"], "",
+        about, "",
         f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {('ajetet 1–' + str(shown)) if short else (str(len(ayahs)) + ' ajete')}"
         + (", vetëm recitim i qetë me pamje natyre, pa tekst në ekran." if no_text else ", me tekstin arab dhe përkthimin shqip për çdo ajet."),
         ("⏱️ 1 minutë Kuran për bekime gjatë gjithë ditës." if short else f"⏱️ Kohëzgjatja: rreth {mins} minuta."), "",
         f"🔔 Abonohu: https://www.youtube.com/@imanishqip?sub_confirmation=1",
         "🤲 Shkruaj në komente një lutje për veten dhe familjen tënde.", "",
-        rc["credit"], cfg["translation_credit"], cfg.get("arabic_credit", ""), "",
+        rc["credit"], *([] if no_text else [cfg["translation_credit"], cfg.get("arabic_credit", "")]), "",
         "#kurani #islam #imani",
     ])
     tags = list(dict.fromkeys(th["tags"] + ["kuran", "kurani shqip", "recitim kurani", rc["name"].lower()]))
-    meta = {"title": th["title"][:100], "description": desc, "tags": tags, "hashtags": ["#kurani", "#islam", "#imani"],
+    meta = {"title": title[:100], "description": desc, "tags": tags, "hashtags": ["#kurani", "#islam", "#imani"],
             "kind": "short" if short else "long", "format": "recitation", "theme": th["id"], "palette": palette,
             "duration_sec": round(total, 1), "categoryId": cfg.get("youtube", {}).get("category_id", "27")}
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

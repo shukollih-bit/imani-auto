@@ -87,6 +87,11 @@ def main():
     private_only = os.environ.get("UPLOAD_PRIVATE") == "1"  # upload=private: keep it private, no schedule
     for folder in folders:
         meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+        from imani.writer import fix_all, has_broken_letters   # never post broken letters (Ã«)
+        meta = fix_all(meta)
+        if has_broken_letters(meta.get("title")) or has_broken_letters(meta.get("description")):
+            print(f"::error::{folder.name}: broken letters in the title/description - not uploaded")
+            continue
         kind = meta["kind"]
         if not private_only and meta["title"] in posted:
             print(f"skip (already on YouTube): {meta['title']}")

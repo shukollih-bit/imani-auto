@@ -150,6 +150,13 @@
    "kind": "long",
    "format": "history",
    "topic": "hudaybiyyah"
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "short",
+   "format": "history",
+   "topic": "abyssinia",
+   "style": "hira"
   }
  ]
 }

@@ -270,5 +270,19 @@
   "status": "private",
   "locked": false,
   "style": "remake"
+ },
+ {
+  "date": "2026-12-22",
+  "kind": "short",
+  "format": "history",
+  "topic": "abyssinia",
+  "style": "hira",
+  "teaser": false,
+  "video_id": "pyJrBiHobhA",
+  "title": "MuslimanÃ«t e parÃ« nÃ« Abisini, strehÃ« e bekuar",
+  "publish_at": null,
+  "thumbnail": true,
+  "status": "public",
+  "locked": false
  }
 ]

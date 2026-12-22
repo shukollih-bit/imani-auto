@@ -284,5 +284,19 @@
   "thumbnail": true,
   "status": "public",
   "locked": false
+ },
+ {
+  "date": "2026-12-22",
+  "kind": "long",
+  "format": "recitation",
+  "topic": "",
+  "style": "sure",
+  "teaser": false,
+  "video_id": "diLftSd9IYQ",
+  "title": "Sureja Vakia çdo natë | Recitim i qetë me përkthim shqip 🌙",
+  "publish_at": "2026-12-22T18:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

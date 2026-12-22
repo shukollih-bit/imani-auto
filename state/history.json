@@ -157,6 +157,13 @@
    "format": "history",
    "topic": "abyssinia",
    "style": "hira"
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "waqiah_rizq",
+   "no_text": true
   }
  ]
 }

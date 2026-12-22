@@ -298,5 +298,33 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-22",
+  "kind": "long",
+  "format": "history",
+  "topic": "hijra",
+  "style": "ebabil",
+  "teaser": false,
+  "video_id": "SYpwB9KIMJU",
+  "title": "Hixhra: rruga nga meka nÃ« medinÃ« dhe fillimi i ri",
+  "publish_at": "2026-12-22T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-22",
+  "kind": "short",
+  "format": "history",
+  "topic": "hijra",
+  "style": "ebabil",
+  "teaser": true,
+  "video_id": "iqYmAsQwszE",
+  "title": "Hixhra nÃ« 622: rruga qÃ« ndryshoi gjithÃ§ka",
+  "publish_at": "2026-12-22T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

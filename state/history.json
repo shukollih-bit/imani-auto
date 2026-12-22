@@ -164,6 +164,21 @@
    "format": "recitation",
    "recitation": "waqiah_rizq",
    "no_text": true
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "long",
+   "format": "history",
+   "topic": "hijra",
+   "style": "ebabil"
+  },
+  {
+   "date": "2026-12-22",
+   "kind": "short",
+   "format": "history",
+   "topic": "hijra",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

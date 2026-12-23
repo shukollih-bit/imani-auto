@@ -371,5 +371,35 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "long",
+  "format": "history",
+  "topic": "badr",
+  "style": "ebabil",
+  "teaser": false,
+  "remake": false,
+  "video_id": "mid2-KmhWYw",
+  "title": "Beteja e Bedrit: 313 dhe një fitore e madhe",
+  "publish_at": "2026-12-23T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "short",
+  "format": "history",
+  "topic": "badr",
+  "style": "ebabil",
+  "teaser": true,
+  "remake": false,
+  "video_id": "NcdjANFdSCA",
+  "title": "Beteja e bedrit: 313 që tronditën historinë",
+  "publish_at": "2026-12-23T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

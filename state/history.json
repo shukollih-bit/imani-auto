@@ -201,6 +201,21 @@
    "format": "history",
    "topic": "jerusalem_umar",
    "style": "hira"
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "long",
+   "format": "history",
+   "topic": "badr",
+   "style": "ebabil"
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "short",
+   "format": "history",
+   "topic": "badr",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

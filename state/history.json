@@ -223,6 +223,13 @@
    "format": "history",
    "topic": "abyssinia",
    "style": "hira"
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "long",
+   "format": "history",
+   "topic": "uhud",
+   "style": "ebabil"
   }
  ]
 }

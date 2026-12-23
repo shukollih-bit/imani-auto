@@ -1,0 +1,35 @@
+name: Listen to a made video
+
+# Downloads a video artifact of an earlier run and reports, every 10 s, which language is spoken.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id that made the video"
+        required: true
+      artifact:
+        description: "Artifact name, e.g. imani-recitation-57"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: art
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q faster-whisper numpy
+      - run: find art -type f | head -50
+      - run: for f in $(find art -name "*.mp4" -not -name "*preview*" | head -2); do python tools/listen_video.py "$f"; done

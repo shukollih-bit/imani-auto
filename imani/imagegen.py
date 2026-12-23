@@ -147,12 +147,41 @@ def _together(prompt, seed):
     raise RuntimeError(f"Together failed: {last}")
 
 
+def _google(prompt, seed):
+    """Google Imagen through the GOOGLE_API_KEY secret (a key from the Google Cloud project, billed to its credits)."""
+    key = os.environ.get("GOOGLE_API_KEY")
+    if not key:
+        raise RuntimeError("no GOOGLE_API_KEY")
+    last = None
+    for model in ("imagen-4.0-fast-generate-001", "imagen-4.0-generate-001", "imagen-3.0-generate-002"):
+        for attempt in range(3):
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:predict",
+                                  headers={"x-goog-api-key": key}, timeout=180,
+                                  json={"instances": [{"prompt": prompt[:1800]}],
+                                        "parameters": {"sampleCount": 1, "aspectRatio": "1:1",
+                                                       "personGeneration": "dont_allow"}})
+                if r.ok:
+                    preds = r.json().get("predictions") or []
+                    if preds and preds[0].get("bytesBase64Encoded"):
+                        return base64.b64decode(preds[0]["bytesBase64Encoded"])
+                    last = f"{model}: no picture (filtered?)"
+                    break
+                last = f"{model}: {r.status_code} {r.text[:200]}"
+                if r.status_code not in (429, 500, 502, 503, 504):
+                    break
+            except requests.RequestException as e:
+                last = f"{model}: {str(e)[:200]}"
+            time.sleep(8 * (attempt + 1))
+    raise RuntimeError(f"Google Imagen failed: {last}")
+
+
 def _backup_picture(prompt, seed):
     """When Cloudflare is used up: Together (if its free key is set), then Pollinations.
     No vision model is left to check these pictures, so they are asked for with no people at all."""
     prompt = prompt + ", no people, no figures, empty scene, architecture, landscape and objects only, no text"
     errors = []
-    for name, fn in (("together", _together), ("pollinations", _pollinations)):
+    for name, fn in (("google", _google), ("together", _together), ("pollinations", _pollinations)):
         try:
             data = fn(prompt, seed)
             img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)

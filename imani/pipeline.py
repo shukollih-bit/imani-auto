@@ -2,6 +2,7 @@
 thumbnail and SEO metadata."""
 import datetime as dt
 import json
+import os
 import random
 import re
 import shutil
@@ -137,7 +138,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     work.mkdir(parents=True, exist_ok=True)
 
     palette = random.choice(cfg.get("palettes", ["day", "night", "pastel"]))
-    if fmt == "history" and style == "ebabil":
+    eb_new = fmt == "history" and style == "ebabil" and (cfg.get("ebabil_identity") or os.environ.get("EBABIL_IDENTITY") == "1")
+    if eb_new:
         palette = "ebabil"     # one fixed look for every Ebabil video (the channel's identity)
     print(f"[{kind}] colour mood: {palette}")
 
@@ -165,8 +167,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         print(f"[short] warning: {total:.0f}s – longer than a classic Short")
 
     # 2. images (API) before rendering
-    imagegen.STYLE_MODE = "ebabil" if (fmt == "history" and style == "ebabil") else "painted"
-    captions.LOOK = "ebabil" if (fmt == "history" and style == "ebabil") else "default"
+    imagegen.STYLE_MODE = "ebabil" if eb_new else ("illustrated" if (fmt == "history" and style == "ebabil") else "painted")
+    captions.LOOK = "ebabil" if eb_new else "default"
     for sc in scenes:
         v = sc["visual"]
         if v.get("type") in ("image", "verse"):

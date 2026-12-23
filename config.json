@@ -98,5 +98,7 @@
   "hira_start": "2026-12-22",
   "_ambience_note": "Background nasheed: normalized to -35 LUFS (~20 LU under the voice at -15) then ducked while the narrator speaks. 1.0 = that level; 0.7 = quieter, 1.3 = a little louder.",
   "recitation_paused": true,
-  "_recitation_paused_note": "true = no daily recitation until the seamless loop videos are ready (asked 22 Dec)."
+  "_recitation_paused_note": "true = no daily recitation until the seamless loop videos are ready (asked 22 Dec).",
+  "ebabil_identity": false,
+  "_ebabil_identity": "true = Ebabil videos use the 'Viti i Elefantit' identity (purple night, silhouettes, gold, pill captions). Off until the owner approves the test."
 }

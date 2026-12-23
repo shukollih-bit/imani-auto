@@ -147,35 +147,70 @@ def _together(prompt, seed):
     raise RuntimeError(f"Together failed: {last}")
 
 
+_GOOGLE_MODELS = None
+
+
+def _google_models(key):
+    """The picture models this key can use, best first (names change over time, so ask the API)."""
+    global _GOOGLE_MODELS
+    if _GOOGLE_MODELS is None:
+        found = []
+        url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000"
+        r = requests.get(url, headers={"x-goog-api-key": key}, timeout=60)
+        r.raise_for_status()
+        for m in r.json().get("models", []):
+            name, meth = m["name"].split("/", 1)[1], m.get("supportedGenerationMethods", [])
+            if "imagen" in name and "predict" in meth:
+                found.append((0 if "fast" in name else 1, name, "predict"))
+            elif "image" in name and "generateContent" in meth and "gemini" in name:
+                found.append((2, name, "generateContent"))
+        _GOOGLE_MODELS = [(n, k) for _, n, k in sorted(found, key=lambda x: (x[0], [-ord(c) for c in x[1]]))]
+        print(f"[imagegen] Google picture models: {[n for n, _ in _GOOGLE_MODELS]}")
+    return _GOOGLE_MODELS
+
+
 def _google(prompt, seed):
-    """Google Imagen through the GOOGLE_API_KEY secret (a key from the Google Cloud project, billed to its credits)."""
+    """Google Imagen / Gemini image through the GOOGLE_API_KEY secret (billed to the Google Cloud credits)."""
     key = os.environ.get("GOOGLE_API_KEY")
     if not key:
         raise RuntimeError("no GOOGLE_API_KEY")
-    last = None
+    models = _google_models(key)
+    if not models:
+        raise RuntimeError("this key has no picture model")
     errs = []
-    for model in ("imagen-4.0-fast-generate-001", "imagen-4.0-generate-001", "imagen-3.0-generate-002"):
+    base = "https://generativelanguage.googleapis.com/v1beta/models/"
+    for model, kind in models[:4]:
+        last = None
         for attempt in range(3):
             try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:predict",
-                                  headers={"x-goog-api-key": key}, timeout=180,
-                                  json={"instances": [{"prompt": prompt[:1800]}],
-                                        "parameters": {"sampleCount": 1, "aspectRatio": "1:1",
-                                                       "personGeneration": "dont_allow"}})
+                if kind == "predict":
+                    body = {"instances": [{"prompt": prompt[:1800]}],
+                            "parameters": {"sampleCount": 1, "aspectRatio": "1:1", "personGeneration": "dont_allow"}}
+                else:
+                    body = {"contents": [{"parts": [{"text": "Create a square picture: " + prompt[:1800]}]}],
+                            "generationConfig": {"responseModalities": ["IMAGE"]}}
+                r = requests.post(f"{base}{model}:{kind}", headers={"x-goog-api-key": key}, json=body, timeout=180)
                 if r.ok:
-                    preds = r.json().get("predictions") or []
-                    if preds and preds[0].get("bytesBase64Encoded"):
-                        return base64.b64decode(preds[0]["bytesBase64Encoded"])
-                    last = f"{model}: no picture (filtered?)"
+                    d = r.json()
+                    if kind == "predict":
+                        for p in d.get("predictions") or []:
+                            if p.get("bytesBase64Encoded"):
+                                return base64.b64decode(p["bytesBase64Encoded"])
+                    else:
+                        for c in d.get("candidates") or []:
+                            for p in (c.get("content") or {}).get("parts", []):
+                                if (p.get("inlineData") or {}).get("data"):
+                                    return base64.b64decode(p["inlineData"]["data"])
+                    last = f"{model}: no picture returned"
                     break
-                last = f"{model}: {r.status_code} {r.text[:200]}"
+                last = f"{model}: {r.status_code} {r.text[:160]}"
                 if r.status_code not in (429, 500, 502, 503, 504):
                     break
             except requests.RequestException as e:
-                last = f"{model}: {str(e)[:200]}"
+                last = f"{model}: {str(e)[:160]}"
             time.sleep(8 * (attempt + 1))
         errs.append(last)
-    raise RuntimeError("Google Imagen failed: " + " | ".join(e[:160] for e in errs if e))
+    raise RuntimeError("Google pictures failed: " + " | ".join(e for e in errs if e))
 
 
 def _backup_picture(prompt, seed):

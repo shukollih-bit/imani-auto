@@ -216,6 +216,13 @@
    "topic": "badr",
    "style": "ebabil",
    "teaser": true
+  },
+  {
+   "date": "2026-12-23",
+   "kind": "short",
+   "format": "history",
+   "topic": "abyssinia",
+   "style": "hira"
   }
  ]
 }

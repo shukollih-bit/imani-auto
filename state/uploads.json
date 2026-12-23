@@ -401,5 +401,20 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "short",
+  "format": "history",
+  "topic": "abyssinia",
+  "style": "hira",
+  "teaser": false,
+  "remake": true,
+  "video_id": "MtwO5Ns1W78",
+  "title": "Muslimanët e parë që gjetën strehë në abisini",
+  "publish_at": null,
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

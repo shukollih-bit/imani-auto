@@ -150,7 +150,7 @@ def main():
 
         rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "format": meta.get("format", ""), "topic": meta.get("topic", ""),
                "style": meta.get("style", "sure" if meta.get("format") == "recitation" else ""),
-               "teaser": bool(meta.get("teaser")), "video_id": vid, "title": meta["title"],
+               "teaser": bool(meta.get("teaser")), "remake": bool(meta.get("remake")), "video_id": vid, "title": meta["title"],
                "publish_at": when, "thumbnail": thumb_ok, "status": st.get("privacyStatus"), "locked": locked}
         (folder / "uploaded.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         log.append(rec)

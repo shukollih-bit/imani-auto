@@ -20,6 +20,12 @@ on:
       theme:
         description: "recitation only: mulk_sleep, maryam_pregnancy, kahf_friday, yasin, rahman_calm, waqiah_rizq (empty = next)"
         default: ""
+      topic:
+        description: "history only: a topic id from topics_history.json, e.g. hudaybiyyah (empty = next in line)"
+        default: ""
+      remake:
+        description: "true = a replacement for a broken video (not counted as today's daily video)"
+        default: "false"
       upload:
         description: "upload to YouTube? yes / no / private (no = just make it; private = upload private only, to check claims first)"
         default: "no"
@@ -131,7 +137,9 @@ jobs:
           else
             FMT="${{ github.event.inputs.format }}"
             THEME="${{ github.event.inputs.theme }}"
-            python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT} ${THEME:+--theme $THEME}
+            TOPIC="${{ github.event.inputs.topic }}"
+            REMAKE=""; [ "${{ github.event.inputs.remake }}" = "true" ] && REMAKE="--remake"
+            python run.py ${{ needs.plan.outputs.kind }} --count ${{ needs.plan.outputs.count }} ${FMT:+--format $FMT} ${THEME:+--theme $THEME} ${TOPIC:+--topic $TOPIC} $REMAKE
           fi
 
       - name: Upload to YouTube (title, description, tags, thumbnail, schedule)

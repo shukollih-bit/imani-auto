@@ -101,7 +101,7 @@ def _cached(out_root, date, kind, key, write, demo=False):
     return script
 
 
-def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=None, style=None):
+def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=None, style=None, remake=False):
     date = dt.date.today()
     style = style or "ebabil"   # ebabil (long + teaser) or hira (geography Short)
     fmt = fmt or choose_format(kind, cfg, date)
@@ -236,6 +236,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         meta["topic"] = record["topic"]
         meta["teaser"] = bool(record.get("teaser"))
         meta["style"] = style
+        if remake:   # a replacement for a broken video: never counted as today's daily video
+            meta["remake"] = True
     meta.update({"kind": kind, "format": fmt, "palette": palette, "theme": theme_name, "duration_sec": round(total, 1),
                  "categoryId": cfg.get("youtube", {}).get("category_id", "27")})
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

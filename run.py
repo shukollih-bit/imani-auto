@@ -115,6 +115,9 @@ def main():
     ap.add_argument("--count", type=int, default=1)
     ap.add_argument("--out", default=str(ROOT / "out"))
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--topic", help="history topic id from topics_history.json (empty = next in line)")
+    ap.add_argument("--remake", action="store_true",
+                    help="a replacement for a broken video: not counted as today's daily video")
     args = ap.parse_args()
 
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -147,15 +150,23 @@ def main():
         for _ in range(args.count):
             with_voice_backup(lambda: recitation.make(cfg, speak, args.out, theme_id=args.theme or None))
         return
+    topic = None
+    if args.topic:
+        topic = next((t for t in json.loads((ROOT / "topics_history.json").read_text(encoding="utf-8"))["topics"]
+                      if t["id"] == args.topic), None)
+        if topic is None:
+            sys.exit(f"unknown topic {args.topic}")
+        args.format = "history"
     if args.kind == "hira":   # the geography history Short (Hira style)
         for _ in range(args.count):
             with_voice_backup(lambda: pipeline.make_video("short", cfg, llm, speak, args.out, demo=args.demo,
-                                                          fmt="history", style="hira"))
+                                                          fmt="history", style="hira", topic=topic, remake=args.remake))
         return
     for kind in kinds:   # short / long / both = the Ebabil style (long video + its teaser Short)
         for _ in range(args.count):
             with_voice_backup(lambda: pipeline.make_video(kind, cfg, llm, speak, args.out, demo=args.demo,
-                                                          fmt=args.format, style="ebabil"))
+                                                          fmt=args.format, style="ebabil", topic=topic,
+                                                          remake=args.remake))
 
 
 if __name__ == "__main__":

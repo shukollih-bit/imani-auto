@@ -1,0 +1,42 @@
+name: Set video privacy (private / unlisted / public)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "YouTube video ids, separated by spaces"
+        required: true
+      privacy:
+        description: "private | unlisted | public"
+        default: "private"
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, ".")
+          from imani.youtube import YouTube
+          yt, bad = YouTube(), 0
+          for vid in "${{ github.event.inputs.ids }}".split():
+              try:
+                  print(f"{vid}: now {yt.set_privacy(vid, '${{ github.event.inputs.privacy }}')}")
+              except Exception as e:
+                  bad += 1
+                  print(f"::error::{vid}: {e}")
+          sys.exit(1 if bad else 0)
+          PY

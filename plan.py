@@ -31,6 +31,8 @@ def style_of(r):
 
 done = {"ebabil_long": 0, "ebabil_short": 0, "hira": 0, "sure": 0}
 for r in today_logs:
+    if r.get("remake"):
+        continue
     st = style_of(r)
     if st == "ebabil":
         done["ebabil_long" if r.get("kind") == "long" else "ebabil_short"] += 1
@@ -44,7 +46,7 @@ if done["ebabil_short"] < 1:
     tasks.append("short")
 if done["hira"] < 1 and today_str >= cfg.get("hira_start", "2000-01-01"):
     tasks.append("hira")
-if done["sure"] < 1:
+if done["sure"] < 1 and not cfg.get("recitation_paused"):
     tasks.append("recitation")
 
 skip = len(tasks) == 0

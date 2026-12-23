@@ -105,6 +105,19 @@ class YouTube:
         )
         r.raise_for_status()
 
+    def set_privacy(self, video_id, privacy="private"):
+        """Make a video private/unlisted/public (clears any scheduled publish time)."""
+        st = self.status(video_id)
+        if not st:
+            raise RuntimeError(f"video {video_id} not found")
+        st = {k: v for k, v in st.items() if k in ("embeddable", "license", "publicStatsViewable",
+                                                    "selfDeclaredMadeForKids", "containsSyntheticMedia")}
+        st["privacyStatus"] = privacy
+        r = requests.put(f"{API}/videos?part=status", headers=self._h({"Content-Type": "application/json"}),
+                         json={"id": video_id, "status": st}, timeout=60)
+        r.raise_for_status()
+        return r.json()["status"]["privacyStatus"]
+
     def status(self, video_id):
         r = requests.get(f"{API}/videos?part=status&id={video_id}", headers=self._h(), timeout=60)
         r.raise_for_status()

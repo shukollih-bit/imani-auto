@@ -153,6 +153,7 @@ def _google(prompt, seed):
     if not key:
         raise RuntimeError("no GOOGLE_API_KEY")
     last = None
+    errs = []
     for model in ("imagen-4.0-fast-generate-001", "imagen-4.0-generate-001", "imagen-3.0-generate-002"):
         for attempt in range(3):
             try:
@@ -173,7 +174,8 @@ def _google(prompt, seed):
             except requests.RequestException as e:
                 last = f"{model}: {str(e)[:200]}"
             time.sleep(8 * (attempt + 1))
-    raise RuntimeError(f"Google Imagen failed: {last}")
+        errs.append(last)
+    raise RuntimeError("Google Imagen failed: " + " | ".join(e[:160] for e in errs if e))
 
 
 def _backup_picture(prompt, seed):

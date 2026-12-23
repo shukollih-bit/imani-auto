@@ -26,6 +26,9 @@ on:
       remake:
         description: "true = a replacement for a broken video (not counted as today's daily video)"
         default: "false"
+      ebabil_new:
+        description: "test the new Ebabil identity (purple night, silhouettes) on this manual run? yes / no"
+        default: "no"
       upload:
         description: "upload to YouTube? yes / no / private (no = just make it; private = upload private only, to check claims first)"
         default: "no"
@@ -127,6 +130,7 @@ jobs:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
+          EBABIL_IDENTITY: ${{ inputs.ebabil_new == 'yes' && '1' || '' }}
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
             # each part on its own: if one fails, the others are still made and posted

@@ -1,0 +1,26 @@
+name: Audit Quran audio language
+
+# Listens to every recitation in quran_library.json and reports which contain English speech. Posts nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q faster-whisper requests numpy
+      - run: python tools/audit_quran.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quran-language
+          path: audit/quran_language.json

@@ -92,6 +92,30 @@ class ImageScene:
         return cv2.multiply(f, self.vign, scale=1 / 255)
 
 
+class LoopScene:
+    """A seamless loop video (already W x H, 30 fps) played over and over for the scene's duration."""
+
+    def __init__(self, path, W, H, duration, dim=0.0):
+        self.path, self.W, self.H, self.dur, self.dim = str(path), W, H, duration, dim
+        self.cap = cv2.VideoCapture(self.path)
+        self.n = max(1, int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+        self.pos, self.last = -1, None
+
+    def frame(self, t):
+        idx = int(t * FPS) % self.n
+        if idx < self.pos or self.last is None and idx > 0:
+            self.cap.set(cv2.CAP_PROP_POS_FRAMES, idx); self.pos = idx - 1
+        while self.pos < idx:
+            ok, f = self.cap.read()
+            if not ok:
+                self.cap.release(); self.cap = cv2.VideoCapture(self.path); self.pos = -1; continue
+            self.pos += 1; self.last = f
+        f = self.last
+        if f.shape[1] != self.W or f.shape[0] != self.H:
+            f = cv2.resize(f, (self.W, self.H), interpolation=cv2.INTER_AREA)
+        return cv2.convertScaleAbs(f, alpha=1 - self.dim) if self.dim else f
+
+
 class Timeline:
     """scenes: list of dicts {start, end, make: callable(duration)->scene}"""
 

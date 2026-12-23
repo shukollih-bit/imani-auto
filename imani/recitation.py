@@ -20,9 +20,9 @@ from pathlib import Path
 
 import requests
 
-from . import align, ambience, captions, imagegen, intro as cinematic, library, thumbs
+from . import align, ambience, captions, imagegen, intro as cinematic, library, stockloops, thumbs
 from .tts import duration
-from .video import ImageScene, Timeline, encode
+from .video import ImageScene, LoopScene, Timeline, encode
 
 ROOT = Path(__file__).resolve().parent.parent
 CONF = ROOT / "recitations.json"
@@ -269,7 +269,13 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     palette = th.get("palette", "night")
     vision = cfg.get("image_vision_check", True)
     loop_palette = "paradise_night" if palette == "night" else "paradise"
-    imgs = [imagegen.generate(p, "", vision, loop_palette) for p in (loop_scenes(th) if not short else th["scenes"])]
+    # owner's rule: LOOP VIDEOS only, never still pictures (stills only for the optional Short format)
+    if short:
+        imgs = [imagegen.generate(p, "", vision, loop_palette) for p in th["scenes"]]
+    else:
+        n_loops = max(3, min(8, int((total - intro_end) // 90) + 1))
+        imgs = stockloops.make_loops(n_loops, work / "loops", W, H, night=(palette == "night"),
+                                     seed=sum(map(ord, th["id"])) + dt.date.today().toordinal())
     if cin and cin.get("shots"): # new pictures for the opening
         intro_imgs = [imagegen.generate(p, "", vision, cin.get("palette", "blush")) for p in cin["shots"]]
     else: # no "shots": the opening reuses the theme's own (already made) pictures
@@ -293,8 +299,11 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     for i, it in enumerate(items):
         it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
         if i >= first_main:
-            it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, dim, palette, zoom=0.06))(
-                it["img"], it["motion"])
+            if str(it["img"]).endswith(".mp4"):
+                it["make"] = (lambda p: lambda d: LoopScene(p, W, H, d, dim))(it["img"])
+            else:
+                it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, dim, palette, zoom=0.06))(
+                    it["img"], it["motion"])
 
     # 3. on-screen text: title over the intro, then each ayah (Arabic + Albanian) while it is recited
     if cin: # title after the narration, alone on screen
@@ -327,7 +336,12 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     video = out_dir / "video.mp4"
     encode(Timeline(W, H, items, total, xfade=XFADE, fps=FPS), audio, ass, video, amb, 0.10, ROOT / "fonts")
 
-    thumbs.make_thumbnail(imgs[0], out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
+    thumb_bg = imgs[0]
+    if str(thumb_bg).endswith(".mp4"):   # a still from the first loop video
+        thumb_bg = work / "thumb_bg.jpg"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "4", "-i", str(imgs[0]), "-frames:v", "1",
+                        str(thumb_bg)], check=True)
+    thumbs.make_thumbnail(thumb_bg, out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
 
     # 4. metadata (no AI needed). Never a claim the video does not keep: with no text on screen, nothing
     # about a translation or the Arabic text in the title, the about line or the credits.

@@ -326,5 +326,35 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "long",
+  "format": "history",
+  "topic": "hijra",
+  "style": "ebabil",
+  "teaser": false,
+  "remake": true,
+  "video_id": "HzSg3gg-Ki4",
+  "title": "Hixhra: rruga nga Meka në Medinë dhe fillimi",
+  "publish_at": null,
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-23",
+  "kind": "short",
+  "format": "history",
+  "topic": "hijra",
+  "style": "ebabil",
+  "teaser": true,
+  "remake": true,
+  "video_id": "dYUYY0zP46Y",
+  "title": "Hixhra: rruga që nisi një epokë të re",
+  "publish_at": null,
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

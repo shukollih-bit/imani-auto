@@ -1,0 +1,14 @@
+[
+ {"id": "oasis_dawn", "category": "oasis", "night": false, "prompt": "A lush green palm oasis with a turquoise spring in golden-red desert dunes, soft morning light, gentle ripples on the water"},
+ {"id": "waterfall_jungle", "category": "waterfall", "night": false, "prompt": "A tall paradise waterfall falling into an emerald pool in a deep green tropical jungle, mist and soft sunbeams"},
+ {"id": "forest_stream", "category": "forest", "night": false, "prompt": "A clear stream flowing over mossy stones through a bright green forest, ferns moving gently"},
+ {"id": "glowing_ocean", "category": "ocean", "night": true, "prompt": "Bioluminescent blue waves gently washing onto a dark beach under a starry night sky"},
+ {"id": "stars_desert", "category": "stars", "night": true, "prompt": "The Milky Way slowly turning over quiet desert dunes at night, deep blue sky full of stars"},
+ {"id": "flower_meadow", "category": "flowers", "night": false, "prompt": "A meadow of white and pink flowers swaying softly in the wind beside a calm lake and green hills"},
+ {"id": "lake_mountains", "category": "lake", "night": false, "prompt": "A mirror-still alpine lake reflecting green mountains and white clouds, gentle drifting mist"},
+ {"id": "clouds_heaven", "category": "clouds", "night": false, "prompt": "Soft white clouds drifting slowly above an endless green valley with light rays breaking through"},
+ {"id": "moon_lake", "category": "lake", "night": true, "prompt": "A full moon reflecting on a calm lake surrounded by palm trees, soft silver light, gentle ripples"},
+ {"id": "river_valley", "category": "river", "night": false, "prompt": "A wide turquoise river winding through a lush paradise valley with waterfalls on the cliffs"},
+ {"id": "rain_leaves", "category": "forest", "night": false, "prompt": "Gentle rain drops falling on large green leaves in a calm tropical garden, soft focus"},
+ {"id": "sea_cliffs", "category": "ocean", "night": false, "prompt": "Calm clear turquoise sea water gently moving over white sand beside green cliffs, bright natural daylight"}
+]

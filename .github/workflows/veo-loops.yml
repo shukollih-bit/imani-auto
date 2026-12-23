@@ -1,0 +1,39 @@
+name: Make Veo loops
+
+# Makes new seamless nature loops with Google Veo (paid from the Google Cloud credits through GOOGLE_API_KEY)
+# and stores them on the branch "loops-veo". Posts nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many new clips to make (each is one paid Veo clip)"
+        default: "2"
+
+permissions:
+  contents: write
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q requests
+      - name: Get the existing Veo loops
+        run: |
+          git fetch origin loops-veo 2>/dev/null && git worktree add store origin/loops-veo || { git worktree add --detach store && (cd store && git checkout --orphan loops-veo && git rm -rfq . ); }
+          mkdir -p store
+      - name: Make loops
+        env:
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: python tools/veo_loops.py loops/veo_prompts.json store store/library.json "${{ inputs.count }}"
+      - name: Save to branch loops-veo
+        run: |
+          cd store
+          git config user.name "imani-bot"; git config user.email "imani-bot@users.noreply.github.com"
+          git add -A
+          git commit -qm "Veo loops" || { echo "nothing new"; exit 0; }
+          git push origin HEAD:loops-veo

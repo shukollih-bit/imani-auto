@@ -78,6 +78,13 @@ ILLUSTRATED = ("flat 2D vector illustration, modern islamic storybook animation 
                "smooth gradients, soft glow, faceless figures without any facial features, figures in robes and "
                "head wraps, silhouettes, elegant minimal composition, wide shot")
 STYLE_MODE = "painted"
+# The Ebabil identity (from the first video, "Viti i Elefantit"): flat minimal vector scene, solid near-black
+# silhouettes against a deep purple starry night sky, glowing crescent moon, warm gold lights as the only accent.
+EBABIL = ("flat minimal 2D vector illustration, every person, animal and building drawn as a solid dark plum-black "
+          "silhouette with no inner detail and no faces, standing on a low dark desert horizon in the lower third, "
+          "deep violet-purple night sky with a smooth gradient, many tiny white stars, a glowing cream crescent moon "
+          "in the upper right corner, warm amber-gold windows, lanterns and glow as the only bright accents, "
+          "lots of empty sky, clean simple shapes, no outlines, no texture, no text, wide shot")
 
 
 def build_prompt(prompt, setting="", palette="day"):
@@ -85,6 +92,8 @@ def build_prompt(prompt, setting="", palette="day"):
         print(f"[imagegen] unsafe prompt replaced: {prompt[:80]}")
         prompt = setting if setting and is_safe_prompt(setting) else random.choice(SAFE_FALLBACKS)
     prompt = re.sub(r"(warm )?golden[- ]hour|golden light|sunset glow", "", prompt, flags=re.I)
+    if STYLE_MODE == "ebabil":
+        return f"{prompt.strip().rstrip('.')}. {EBABIL}. {SAFETY}."
     style = PHOTO_STYLE if palette == "blush" else ILLUSTRATED if STYLE_MODE == "illustrated" else STYLE
     return f"{prompt.strip().rstrip('.')}. {style}, {PALETTES.get(palette, PALETTES['day'])}, {COLOUR}. {SAFETY}."
 

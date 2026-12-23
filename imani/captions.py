@@ -9,6 +9,46 @@ import re
 
 GOLD = "&H67B8E0&"   # #E0B867 in ASS BGR
 
+# "default" = Hira look; "ebabil" = identity of the first video (Viti i Elefantit): every caption is a whole
+# sentence in a rounded dark-plum pill with a thin light border, white Montserrat; titles in gold Montserrat.
+LOOK = "default"
+EB_GOLD = "&H6AC4F0&"      # #F0C46A
+EB_PILL = "&H2E1A22&"      # #221A2E (BGR)
+EB_EDGE = "&H8A6E7A&"      # #7A6E8A
+_FONT_FILE = None
+
+
+def _font_file():
+    global _FONT_FILE
+    if _FONT_FILE is None:
+        from pathlib import Path
+        _FONT_FILE = str(Path(__file__).resolve().parent.parent / "fonts" / "Montserrat-Variable.ttf")
+    return _FONT_FILE
+
+
+def _text_w(text, size):
+    """Width in pixels of a caption line in Montserrat Bold (for the pill behind it)."""
+    try:
+        from PIL import ImageFont
+        f = ImageFont.truetype(_font_file(), size)
+        try:
+            f.set_variation_by_name("Bold")
+        except Exception:
+            pass
+        return f.getlength(text) * 0.66   # libass draws a font a bit smaller than its nominal size
+    except Exception:
+        return len(text) * size * 0.56
+
+
+def _pill(x0, y0, w, h, r):
+    """ASS drawing of a rounded rectangle (origin top-left)."""
+    r = min(r, h / 2, w / 2)
+    k = r * 0.45
+    return (f"m {r:.0f} 0 l {w - r:.0f} 0 b {w - k:.0f} 0 {w:.0f} {k:.0f} {w:.0f} {r:.0f} "
+            f"l {w:.0f} {h - r:.0f} b {w:.0f} {h - k:.0f} {w - k:.0f} {h:.0f} {w - r:.0f} {h:.0f} "
+            f"l {r:.0f} {h:.0f} b {k:.0f} {h:.0f} 0 {h - k:.0f} 0 {h - r:.0f} "
+            f"l 0 {r:.0f} b 0 {k:.0f} {k:.0f} 0 {r:.0f} 0")
+
 
 def _t(s):
     s = max(0.0, s)
@@ -96,6 +136,13 @@ Style: Tag,{fonts['caption']},{tag},&H50FFFFFF,&H000000FF,&H00000000,&H00000000,
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    if LOOK == "ebabil":   # Montserrat everywhere, gold titles, no shadows (flat look)
+        cap = int(W * (0.06 if vertical else 0.034))
+        max_chars = 30 if vertical else 66
+        hdr = hdr.replace(f"Style: Cap,{fonts['caption']},{int(W * (0.066 if vertical else 0.034))},&H00FFFFFF,&H000000FF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,0,{max(3, int(W * (0.066 if vertical else 0.034)) // 18)}",
+                          f"Style: Cap,Montserrat Bold,{cap},&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0")
+        hdr = hdr.replace(f"Style: Head,{fonts['serif']},{head},&H00F4F1EA", f"Style: Head,{fonts['caption']},{head},&H006AC4F0")
+        hdr = hdr.replace(f"Style: Year,{fonts['serif']},{year},&H0067B8E0", f"Style: Year,{fonts['caption']},{year},&H006AC4F0")
     ev = [f"Dialogue: 0,{_t(0)},{_t(total)},Tag,,0,0,0,,{_esc(channel_name).upper()}"]
     for sc in scenes:
         s, e = sc["start"], sc["end"]
@@ -105,7 +152,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             seg = (bar_w - gap * (n - 1)) / n
             x0, y0 = (W - bar_w) // 2, int(H * 0.04)
             for k in range(n):
-                col = GOLD if k <= idx else "&HFFFFFF&"
+                col = (EB_GOLD if LOOK == "ebabil" else GOLD) if k <= idx else "&HFFFFFF&"
                 x = int(x0 + k * (seg + gap))
                 ev.append(f"Dialogue: 1,{_t(s)},{_t(e)},Tag,,0,0,0,,{{\\an7\\pos({x},{y0})\\bord0\\shad0"
                           f"\\1c{col}\\1a{'&H00&' if k <= idx else '&H90&'}\\fad(400,300)\\p1}}"
@@ -146,7 +193,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             cur.append(w)
             if j in locked:
                 continue
-            if len(cur) >= per or (len(cur) >= 3 and re.search(r"[.!?;:]$", w["w"])):
+            brk = r"[.!?;:,]$" if LOOK == "ebabil" else r"[.!?;:]$"   # ebabil: one sentence piece per pill
+            if len(cur) >= (14 if LOOK == "ebabil" and not vertical else per) or (len(cur) >= 3 and re.search(brk, w["w"])):
                 chunks.append(cur); cur = []
         if cur:
             if chunks and len(cur) <= 3:
@@ -156,6 +204,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for i, ch in enumerate(chunks):
             st = ch[0]["start"]
             en = chunks[i + 1][0]["start"] if i + 1 < len(chunks) else max(ch[-1]["end"] + 0.35, e)
+            if LOOK == "ebabil":
+                lines = _wrap([(_esc(w["w"]), False) for w in ch], max_chars)
+                lines = [" ".join(t for t, _ in ln) for ln in lines]
+                lh = cap * 1.25
+                padx, pady = cap * 0.62, cap * 0.28
+                bw = max(_text_w(ln, cap) for ln in lines) + 2 * padx
+                bh = lh * len(lines) + 2 * pady - (lh - cap * 1.05)
+                bx, by = (W - bw) / 2, H - cap_v - bh + pady * 0.6
+                e2 = 2
+                ev.append(f"Dialogue: 2,{_t(st)},{_t(en)},Tag,,0,0,0,,{{\\an7\\pos({bx - e2:.0f},{by - e2:.0f})\\bord0\\shad0"
+                          f"\\1c{EB_EDGE}\\1a&H50&\\fad(90,60)\\p1}}{_pill(0, 0, bw + 2 * e2, bh + 2 * e2, cap * 0.5 + e2)}{{\\p0}}")
+                ev.append(f"Dialogue: 2,{_t(st)},{_t(en)},Tag,,0,0,0,,{{\\an7\\pos({bx:.0f},{by:.0f})\\bord0\\shad0"
+                          f"\\1c{EB_PILL}\\1a&H0C&\\fad(90,60)\\p1}}{_pill(0, 0, bw, bh, cap * 0.5)}{{\\p0}}")
+                ev.append(f"Dialogue: 3,{_t(st)},{_t(en)},Cap,,0,0,0,,{{\\an8\\pos({W // 2},{by + pady:.0f})\\fad(90,60)}}" + "\\N".join(lines))
+                continue
             txt = _caption_text([w["w"] for w in ch], sc.get("highlight", ""), max_chars)
             ev.append(f"Dialogue: 3,{_t(st)},{_t(en)},Cap,,0,0,0,,{{\\fad(90,60)}}{txt}")
     with open(path, "w", encoding="utf-8") as f:

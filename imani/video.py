@@ -13,8 +13,28 @@ FPS = 30
 XFADE = 0.45  # seconds of crossfade between scenes
 
 
+# Ebabil palette: luminance -> colour (RGB), taken from the first video (Viti i Elefantit)
+EBABIL_STOPS = [(0.00, (17, 10, 27)), (0.22, (28, 18, 42)), (0.40, (48, 30, 72)), (0.58, (72, 46, 104)),
+                (0.74, (98, 66, 132)), (0.86, (176, 132, 120)), (0.93, (236, 192, 112)), (1.00, (255, 246, 222))]
+
+
+def _ebabil_lut():
+    xs = np.array([x for x, _ in EBABIL_STOPS]) * 255
+    lut = np.zeros((256, 1, 3), np.uint8)
+    for ch, idx in ((0, 2), (1, 1), (2, 0)):      # BGR
+        lut[:, 0, ch] = np.interp(np.arange(256), xs, [c[idx] for _, c in EBABIL_STOPS]).astype(np.uint8)
+    return lut
+
+
+EBABIL_LUT = _ebabil_lut()
+
+
 def _grade(img, grade):
     """Colour mood: day = clean and neutral, night = cool blue, pastel = soft and airy."""
+    if grade == "ebabil":   # every picture mapped onto the Ebabil purple-night-gold palette
+        gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        gray = cv2.equalizeHist(gray) if gray.std() < 30 else gray
+        return cv2.LUT(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), EBABIL_LUT)
     b, g, r = cv2.split(img)
     if grade == "night":
         img = cv2.merge([cv2.convertScaleAbs(b, alpha=1.06, beta=6), g, cv2.convertScaleAbs(r, alpha=0.9)])

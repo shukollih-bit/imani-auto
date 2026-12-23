@@ -137,6 +137,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     work.mkdir(parents=True, exist_ok=True)
 
     palette = random.choice(cfg.get("palettes", ["day", "night", "pastel"]))
+    if fmt == "history" and style == "ebabil":
+        palette = "ebabil"     # one fixed look for every Ebabil video (the channel's identity)
     print(f"[{kind}] colour mood: {palette}")
 
     # 1. voice, scene by scene (scene length = its narration)
@@ -163,7 +165,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         print(f"[short] warning: {total:.0f}s – longer than a classic Short")
 
     # 2. images (API) before rendering
-    imagegen.STYLE_MODE = "illustrated" if (fmt == "history" and style == "ebabil") else "painted"
+    imagegen.STYLE_MODE = "ebabil" if (fmt == "history" and style == "ebabil") else "painted"
+    captions.LOOK = "ebabil" if (fmt == "history" and style == "ebabil") else "default"
     for sc in scenes:
         v = sc["visual"]
         if v.get("type") in ("image", "verse"):
@@ -219,6 +222,11 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         m = MapScene(base, scenes[0]["visual"], 1280 if not vertical else 1080, 720 if not vertical else 1920, 3)
         first_img = work / "map_thumb.jpg"
         cv2.imwrite(str(first_img), m.frame(3))
+    if palette == "ebabil" and first_img is not None:   # thumbnail in the same purple-night-gold identity
+        from .video import _grade
+        g = work / "thumb_ebabil.jpg"
+        cv2.imwrite(str(g), _grade(cv2.imread(str(first_img)), "ebabil"))
+        first_img = g
     thumbs.make_thumbnail(first_img, out_dir / "thumbnail.jpg", script.get("thumbnail_text") or theme_name,
                           cfg["fonts"], vertical)
 

@@ -146,6 +146,7 @@ def pick_theme(conf, theme_id=None):
     except Exception:
         used = []
     themes = [t for t in themes if not t.get("short")] or themes  # the daily 19:00 slot is long-form only
+    themes = [t for t in themes if t.get("reciter", "aaqib") in library.SOURCES]  # only the allowed human reciter
     fresh = [t for t in themes if t["id"] not in used]
     return random.choice(fresh) if fresh else min(themes, key=lambda t: max(
         [i for i, u in enumerate(used) if u == t["id"]] or [-1]))
@@ -162,7 +163,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     welcome = th.get("welcome") # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
     # Owner's rule: no AI voice at all in a recitation video (no spoken intro, no cinematic narration, no outro voice).
     # Only the human Arabic recitation is heard; the title shows silently instead.
-    no_ai_voice = not cfg.get("recitation_ai_voice", False)
+    no_ai_voice = True   # never switchable: no synthetic voice may ever be heard in a recitation video
     if no_ai_voice:
         cin = None
         welcome = welcome or {"text": th.get("thumbnail_text", ""), "seconds": 5, "fade": 3}
@@ -196,7 +197,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     elif th.get("intro_file"): # ready-made intro voice in the repo (e.g. Lira, made with Speko)
         intro = ROOT / th["intro_file"]
     elif not welcome:
-        speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
+        raise RuntimeError("an AI voice in a recitation video is forbidden")
     if not welcome:
         parts.append(intro)
     outro = ROOT / th["outro_file"] if (th.get("outro_file") and not no_ai_voice) else None  # e.g. Lira: "Faleminderit..."

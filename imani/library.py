@@ -10,13 +10,16 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 LIB = ROOT / "quran_library.json"
-SOURCES = {"aaqib": "Wikimedia Commons", "sadaqah": "Copyright Free Sadaqah"}  # reciter key -> library source
+# STRICT (owner's rule): only a named human reciter. Aaqib Azeez on Wikimedia Commons is the only one allowed.
+# "Copyright Free Sadaqah" (unnamed reciter, cannot be verified as a human recitation) is blocked.
+SOURCES = {"aaqib": "Wikimedia Commons"}  # reciter key -> library source
 STYLE_ORDER = ["Murattal", "Murattal v2", "Mujawwad", "Not stated"]  # calm murattal first
 
 
 def entries():
     data = json.loads(LIB.read_text(encoding="utf-8"))["entries"]
-    return [e for e in data if e.get("verdict") == "Approved" and str(e.get("licence", "")).startswith("CC0")]
+    return [e for e in data if e.get("verdict") == "Approved" and str(e.get("licence", "")).startswith("CC0")
+            and e.get("source") == "Wikimedia Commons" and "Aaqib Azeez" in e.get("reciter", "")]
 
 
 def key(url):

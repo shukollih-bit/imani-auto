@@ -1,0 +1,46 @@
+name: Frames of a made video
+
+# Makes a contact sheet (12 frames) of a video artifact and saves it on the branch "frames". Posts nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+      artifact:
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: art
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q opencv-python-headless
+      - run: |
+          mkdir -p sheets
+          for f in $(find art -name video.mp4); do
+            n=$(basename $(dirname $f))
+            d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+            for i in $(seq 0 11); do t=$(python3 -c "print($d*($i+0.5)/12)"); ffmpeg -v error -y -ss $t -i "$f" -frames:v 1 -vf scale=640:-1 /tmp/f$i.jpg; done
+            python3 -c "
+          import cv2,numpy as np
+          a=[cv2.imread(f'/tmp/f{i}.jpg') for i in range(12)]
+          cv2.imwrite('sheets/$n.jpg',np.vstack([np.hstack(a[r*4:r*4+4]) for r in range(3)]))"
+            ffmpeg -v error -y -ss 20 -i "$f" -frames:v 1 sheets/${n}_full.jpg
+            [ -f "$(dirname $f)/thumbnail.jpg" ] && cp "$(dirname $f)/thumbnail.jpg" sheets/${n}_thumb.jpg
+          done
+      - run: |
+          cd sheets
+          git init -q && git checkout -q -b frames
+          git config user.name imani-bot && git config user.email imani-bot@users.noreply.github.com
+          git add -A && git commit -qm "frames ${{ inputs.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" frames

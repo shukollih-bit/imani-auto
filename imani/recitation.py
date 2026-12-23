@@ -160,6 +160,12 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     rc = conf["reciters"][reciter_key]
     cin = th.get("cinematic_intro") # optional cinematic opening (intro.py)
     welcome = th.get("welcome") # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
+    # Owner's rule: no AI voice at all in a recitation video (no spoken intro, no cinematic narration, no outro voice).
+    # Only the human Arabic recitation is heard; the title shows silently instead.
+    no_ai_voice = not cfg.get("recitation_ai_voice", False)
+    if no_ai_voice:
+        cin = None
+        welcome = welcome or {"text": th.get("thumbnail_text", ""), "seconds": 5, "fade": 3}
     W, H = cfg["long"]["width"], cfg["long"]["height"]
     short = th.get("short") # vertical Short (max ~1 min): {"max_seconds": 58, "hook_seconds": 4.5}
     if short:
@@ -193,7 +199,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         speak_fn(th["intro"], cfg["voice"], cfg["voice_rate"], intro)
     if not welcome:
         parts.append(intro)
-    outro = ROOT / th["outro_file"] if th.get("outro_file") else None  # e.g. Lira: "Faleminderit..."
+    outro = ROOT / th["outro_file"] if (th.get("outro_file") and not no_ai_voice) else None  # e.g. Lira: "Faleminderit..."
     # The surah audio comes ONLY from the no-claim library (quran_library.json): one CC0 file per surah.
     full = dict(th.get("audio") or {})
     if full.get("url"):

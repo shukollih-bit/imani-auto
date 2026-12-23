@@ -29,7 +29,7 @@ jobs:
           sys.path.insert(0, ".")
           from imani import imagegen, tts
           p = "a calm turquoise lake with green mountains, no people"
-          for name, fn in (("Together AI", imagegen._together), ("Cloudflare", lambda q, s: imagegen._cloudflare(q, s)),
+          for name, fn in (("Google Imagen", imagegen._google), ("Together AI", imagegen._together), ("Cloudflare", lambda q, s: imagegen._cloudflare(q, s)),
                            ("Pollinations", imagegen._pollinations)):
               try:
                   data = fn(p, 12345)

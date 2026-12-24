@@ -431,5 +431,35 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-24",
+  "kind": "long",
+  "format": "history",
+  "topic": "uhud",
+  "style": "ebabil",
+  "teaser": false,
+  "remake": false,
+  "video_id": "RRMYngETyA4",
+  "title": "Beteja e uhudit: mësimi që nuk harrohet",
+  "publish_at": "2026-12-24T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-24",
+  "kind": "short",
+  "format": "history",
+  "topic": "uhud",
+  "style": "ebabil",
+  "teaser": true,
+  "remake": false,
+  "video_id": "JdbkgsEfOn8",
+  "title": "Beteja e uhudit: mësimi që s’u harrua",
+  "publish_at": "2026-12-24T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

@@ -244,6 +244,14 @@
    "format": "history",
    "topic": "khwarizmi",
    "style": "hira"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "short",
+   "format": "history",
+   "topic": "uhud",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

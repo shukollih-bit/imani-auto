@@ -35,6 +35,11 @@ def _grade(img, grade):
         img = cv2.bilateralFilter(cv2.resize(img, None, fx=0.5, fy=0.5, interpolation=cv2.INTER_AREA), 9, 60, 9)
         img = cv2.resize(cv2.medianBlur(img, 5), None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)  # flat, no paper texture
         gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        # every picture spread over the whole palette by rank (dark pictures stay readable, bright ones never
+        # turn the sky gold): the darkest part becomes the silhouettes, the brightest small part the moon/lights
+        eq = cv2.equalizeHist(gray)
+        gray = cv2.addWeighted(eq, 0.75, gray, 0.25, 0)
+        gray = cv2.LUT(gray, np.clip(np.arange(256) * 0.93, 0, 255).astype(np.uint8))  # only real lights reach gold
         out = cv2.LUT(cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), EBABIL_LUT)
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)   # lamps, windows, fire: keep them gold (the only accent)
         warm = cv2.inRange(hsv, (8, 110, 150), (40, 255, 255))
@@ -46,6 +51,19 @@ def _grade(img, grade):
         warm = cv2.GaussianBlur(warm, (0, 0), 1.5)
         a = cv2.merge([warm] * 3)
         gold = np.full_like(out, (112, 192, 240))
+        # moon and stars: small bright spots of the original stay cream / white
+        lum = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        small = cv2.resize(lum, None, fx=0.25, fy=0.25, interpolation=cv2.INTER_AREA)
+        bg = cv2.resize(cv2.morphologyEx(small, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))),
+                        (lum.shape[1], lum.shape[0]))
+        bright = cv2.bitwise_and(cv2.inRange(cv2.subtract(lum, bg), 18, 255), cv2.inRange(lum, max(140, int(np.percentile(lum, 97))), 255))  # spots brighter than around them
+        bright = cv2.morphologyEx(bright, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))  # no thin edges
+        n2, lab2, st2, _ = cv2.connectedComponentsWithStats(bright, 8)
+        for k in np.where(st2[:, cv2.CC_STAT_AREA] > bright.size * 0.02)[0]:
+            if k:
+                bright[lab2 == k] = 0
+        b = cv2.merge([cv2.GaussianBlur(bright, (0, 0), 1.2)] * 3)
+        out = cv2.add(cv2.multiply(out, 255 - b, scale=1 / 255), cv2.multiply(np.full_like(out, (214, 240, 250)), b, scale=1 / 255))
         return cv2.add(cv2.multiply(out, 255 - a, scale=1 / 255), cv2.multiply(gold, a, scale=1 / 255))
     b, g, r = cv2.split(img)
     if grade == "night":

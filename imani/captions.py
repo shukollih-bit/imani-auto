@@ -108,7 +108,7 @@ def build(path, W, H, scenes, fonts, channel_name, total):
     cap = int(W * (0.066 if vertical else 0.034))
     head = int(W * (0.088 if vertical else 0.05))
     year = int(W * (0.11 if vertical else 0.07))
-    ar = int(W * (0.07 if vertical else 0.042))
+    ar = int(W * (0.13 if vertical else 0.08))   # Amiri has very tall line metrics: it draws small for its size
     tr = int(W * (0.054 if vertical else 0.032))
     tag = int(W * (0.026 if vertical else 0.016))
     mlr = int(W * 0.08)
@@ -168,9 +168,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ev.append(f"Dialogue: 2,{_t(s + 0.2)},{_t(e + 0.2)},Year,,0,0,0,,{{\\fad(300,250)}}{_esc(str(sc['year']))}")
         if sc.get("verse"):
             v = sc["verse"]
-            ar_lines = _wrap([(w, False) for w in _esc(v["arabic"]).split()], 34 if vertical else 70)
+            # size the Arabic to the verse: short verses big, long verses smaller, never above the top of the frame
+            fs, ar_lines = ar, None
+            for _ in range(8):
+                chars = max(10, int((22 if vertical else 46) * ar / fs))
+                ar_lines = _wrap([(w, False) for w in _esc(v["arabic"]).split()], chars)
+                if len(ar_lines) * fs * 1.02 <= H * (0.34 if vertical else 0.36):
+                    break
+                fs = int(fs * 0.9)
             ar_txt = "\\N".join(" ".join(t for t, _ in ln) for ln in ar_lines)
-            ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.3)},Arabic,,0,0,0,,{{\\fad(500,300)\\an2\\pos({W//2},{int(H*(0.47 if vertical else 0.42))})}}{ar_txt}")
+            ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.3)},Arabic,,0,0,0,,{{\\fad(500,300)\\an2\\fs{fs}\\pos({W//2},{int(H*(0.47 if vertical else 0.44))})}}{ar_txt}")
             tr_lines = _wrap([(w, False) for w in _esc(v["albanian"]).split()], 30 if vertical else 64)
             trans = "\\N".join(" ".join(t for t, _ in ln) for ln in tr_lines)
             ev.append(f"Dialogue: 2,{_t(s + 0.4)},{_t(e + 0.3)},Trans,,0,0,0,,{{\\fad(500,300)}}“{trans}”"

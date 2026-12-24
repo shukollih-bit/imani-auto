@@ -25,7 +25,29 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           mkdir -p ~/.local/share/fonts && cp fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
           pip install -q -r requirements.txt
-      - run: python -u run.py recitation --theme "${{ inputs.theme || 'rad_heart' }}"
+      - name: A few scenes, to judge the colour style
+        env: &keys
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          mkdir -p data/models /tmp/p/scenes
+          curl -fsSL -o data/models/FSRCNN_x2.pb https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x2.pb || rm -f data/models/FSRCNN_x2.pb
+          python -u - <<'PY'
+          import cv2
+          from imani import imagegen, living, scenes
+          for sid, what, light in [s for s in scenes.DAY + scenes.NIGHT if s[0] in ("palms_day","olive_hill","waterfall_valley","forest_brook","flower_meadow","river_plain","mountain_lake","night_palms","dusk_river")]:
+              try:
+                  p = imagegen.generate_exact(f"{what}, {scenes.LIGHT[light]}. {scenes.STYLE}.")
+                  im = cv2.imread(str(p)); h = im.shape[0]
+                  cv2.imwrite(f"/tmp/p/scenes/{sid}.jpg", cv2.resize(living.grade(im[int(h*.2):int(h*.2)+int(im.shape[1]*9/16)]), (960, 540)))
+                  print("made", sid)
+              except Exception as e:
+                  print("FAILED", sid, e)
+          PY
+          cd /tmp/p && ffmpeg -y -loglevel error -pattern_type glob -i 'scenes/*.jpg' -vf "scale=640:-2,tile=3x3" -frames:v 1 scenes.jpg
+      - env: *keys
+        run: python -u run.py recitation --theme "${{ inputs.theme || 'rad_heart' }}"
       - run: |
           V=$(ls out/*/video.mp4); mkdir -p /tmp/p; D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $V)
           ffmpeg -y -loglevel error -i $V -t 80 -vf scale=1280:-2 -c:v libx264 -preset fast -crf 25 -c:a aac -b:a 128k /tmp/p/fillimi.mp4

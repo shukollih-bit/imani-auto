@@ -6,7 +6,8 @@
   (Sherif Ahmeti) is on screen exactly while it is recited.
 * Every surah opens with the same short welcome and ends with the same goodbye (voice/kanali_hyrje.mp3 and
   voice/kanali_mbyllje.mp3, made once with Speko, never made again). No synthetic voice over the Quran itself.
-* The picture is ONE calm golden loop for the whole surah (loops/*.mp4, made once, kept in the repo).
+* The picture is ONE calm moving scene for the whole surah: a new Cloudflare picture in the channel's colour style
+  (scenes.py), brought to life with depth and a slow glide (living.py). Backup: loops/golden_palms.mp4.
 * Themes with a "cinematic_intro" block get a longer opening instead (see intro.py): flower garden,
   mist, petals, swans and veils, a soft slow narration, the title, then the recitation.
 * 3-5 calm background scenes for the theme, each held for minutes with a very slow camera move and
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import requests
 
-from . import ambience, captions, imagegen, intro as cinematic, library, listen, stockloops, thumbs
+from . import ambience, captions, imagegen, intro as cinematic, library, listen, scenes as scenery, stockloops, thumbs
 from .tts import duration
 from .video import ImageScene, LoopScene, Timeline, encode
 
@@ -157,15 +158,6 @@ def _same_level(voice, target, out):
     return out
 
 
-def own_loop(th):
-    """The channel's own loop for this theme: recitations.json -> "loop", else the golden palms."""
-    for name in (th.get("loop"), "golden_palms"):
-        f = ROOT / "loops" / f"{name}.mp4"
-        if name and f.exists():
-            return f
-    return None
-
-
 def pick_theme(conf, theme_id=None):
     themes = conf["themes"]
     if theme_id:
@@ -200,7 +192,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     short = th.get("short") # vertical Short (max ~1 min): {"max_seconds": 58, "hook_seconds": 4.5}
     if short:
         W, H = cfg.get("short", {}).get("width", 1080), cfg.get("short", {}).get("height", 1920)
-    date = dt.date.today()
+    date, scene_id = dt.date.today(), ""
     # config "recitation_no_text": {"count": N}: the next N recitations are only the picture loop, no text
     try:
         made_nt = sum(1 for u in json.loads(HISTORY.read_text()).get("used", []) if u.get("no_text"))
@@ -304,9 +296,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     # owner's rule: LOOP VIDEOS only, never still pictures (stills only for the optional Short format)
     if short:
         imgs = [imagegen.generate(p, "", vision, loop_palette) for p in th["scenes"]]
-    elif own_loop(th):   # the channel's own loop, the same one from the first second to the last
-        imgs = [own_loop(th)]
-        print(f"[recitation] loop: {imgs[0].name}")
+    elif not cfg.get("recitation_stock_loops"):   # one new scene per surah, moving from the first second to the last
+        loop_file, scene_id = scenery.loop(th, work, W, H)
+        imgs = [loop_file]
     else:
         n_loops = max(3, min(8, int((total - intro_end) // 90) + 1))
         imgs = stockloops.make_loops(n_loops, work / "loops", W, H, night=(palette == "night"),
@@ -418,7 +410,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     except Exception:
         h = {"used": []}
     h.setdefault("used", []).append({"date": date.isoformat(), "kind": "long", "format": "recitation",
-                                     "recitation": th["id"], "no_text": no_text})
+                                     "recitation": th["id"], "no_text": no_text, "scene": scene_id})
     HISTORY.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
     import shutil
     shutil.rmtree(work, ignore_errors=True)

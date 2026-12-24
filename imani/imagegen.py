@@ -407,6 +407,24 @@ def _generate(prompt, setting="", vision_check=True, palette="day"):
     return placeholder(full, out.with_name(out.stem + "_backup.jpg"))
 
 
+def generate_exact(prompt, tries=3):
+    """A new picture from exactly this prompt (no other style added), checked like every other one. Never cached,
+    never a placeholder: None when there is no good picture."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    out = CACHE / f"exact_{random.randrange(16 ** 10):010x}.jpg"
+    for attempt in range(tries):
+        try:
+            data = _cloudflare(prompt, random.randint(1, 2**31 - 1))
+            if not _vision_ok(data):
+                continue
+        except QuotaExceeded:
+            print("[imagegen] Cloudflare's allowance is used up: Google makes this picture")
+            data = _google(prompt, random.randint(1, 2**31 - 1))
+        out.write_bytes(data)
+        return hires(out)
+    return None
+
+
 # ---------- offline placeholder (demo mode / no keys) ----------
 def placeholder(prompt, out):
     """Painterly stand-in so the layout can be judged without the image API."""

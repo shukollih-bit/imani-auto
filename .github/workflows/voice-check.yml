@@ -1,0 +1,23 @@
+name: Check the channel voice (free)
+on:
+  push:
+    branches: [surah-fix]
+    paths: ["voice/kanali_*.mp3", .github/workflows/voice-check.yml]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q "faster-whisper>=1.0,<2" numpy
+      - run: |
+          python - <<'PY'
+          import glob, subprocess, numpy as np
+          from faster_whisper import WhisperModel
+          m = WhisperModel("large-v3", device="cpu", compute_type="int8")
+          for f in sorted(glob.glob("voice/kanali_*.mp3")):
+              a = np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",f,"-ac","1","-ar","16000","-f","s16le","-"],capture_output=True).stdout,"<i2").astype(np.float32)/32768
+              s,_ = m.transcribe(a, language="sq", word_timestamps=True, beam_size=5)
+              print("HEARD", f, " ".join(f"{w.word.strip()}({w.probability:.2f})" for x in s for w in x.words))
+          PY

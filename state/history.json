@@ -237,6 +237,13 @@
    "format": "history",
    "topic": "uhud",
    "style": "ebabil"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "short",
+   "format": "history",
+   "topic": "khwarizmi",
+   "style": "hira"
   }
  ]
 }

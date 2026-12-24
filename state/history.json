@@ -230,6 +230,13 @@
    "format": "history",
    "topic": "uhud",
    "style": "ebabil"
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "long",
+   "format": "history",
+   "topic": "uhud",
+   "style": "ebabil"
   }
  ]
 }

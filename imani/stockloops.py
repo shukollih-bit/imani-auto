@@ -17,7 +17,7 @@ DAY = ["tropical waterfall jungle", "desert oasis palm trees", "green forest str
 NIGHT = ["milky way stars timelapse", "bioluminescent waves", "moon over sea night", "starry sky desert night",
          "night sky stars mountains", "moonlight lake"]
 PEOPLE = re.compile(r"\b(man|men|woman|women|girl|boy|people|person|child|kid|couple|family|hand|hands|tourist|"
-                    r"hiker|surfer|swimmer|lady|guy|friends|bride|model|face|portrait|selfie|crowd|walking|dancing)\b")
+                    r"town|city|village|street|road|car|boat|building|house|hiker|surfer|swimmer|lady|guy|friends|bride|model|face|portrait|selfie|crowd|walking|dancing)\b")
 
 
 def _dur(p):

@@ -129,8 +129,8 @@ Style: Cap,{fonts['caption']},{cap},&H00FFFFFF,&H000000FF,&H00000000,&H78000000,
 Style: HL,{fonts['caption']},{cap},&H00121212,&H000000FF,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,{box},0,{1 if vertical else 2},{mlr},{mlr},{cap_v},1
 Style: Head,{fonts['serif']},{head},&H00F4F1EA,&H000000FF,&H00000000,&H8C000000,-1,0,0,0,100,100,0,0,1,0,{max(3, head // 20)},8,{mlr},{mlr},{int(H * (0.13 if vertical else 0.09))},1
 Style: Year,{fonts['serif']},{year},&H0067B8E0,&H000000FF,&H00000000,&H8C000000,-1,0,0,0,100,100,6,0,1,0,3,8,{mlr},{mlr},{int(H * (0.07 if vertical else 0.05))},1
-Style: Arabic,{fonts['arabic']},{ar},&H00E6F2FA,&H000000FF,&H00101010,&H8C000000,0,0,0,0,100,100,0,0,1,1,3,5,{mlr},{mlr},0,178
-Style: Trans,{fonts['serif']},{tr},&H00F4F1EA,&H000000FF,&H00000000,&H8C000000,0,-1,0,0,100,100,0,0,1,0,2,8,{mlr},{mlr},{int(H * 0.56)},1
+Style: Arabic,{fonts['arabic']},{ar},&H00F2FAFF,&H000000FF,&H00101010,&H78000000,0,0,0,0,100,100,0,0,1,2,3,5,{mlr},{mlr},0,178
+Style: Trans,{fonts['serif']},{tr},&H00F4F1EA,&H000000FF,&H00101010,&H78000000,0,-1,0,0,100,100,0,0,1,1.5,2,8,{mlr},{mlr},{int(H * 0.56)},1
 Style: Tag,{fonts['caption']},{tag},&H50FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,2,0,1,0,0,9,{int(W*0.04)},{int(W*0.04)},{int(H*0.03)},1
 
 [Events]

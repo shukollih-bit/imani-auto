@@ -287,7 +287,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     imgs = imgs[:n] + [imgs[0]] # end on the first picture → smooth loop
     seg = rest / (len(imgs) - 0.6) # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
-    dim = 0.0 if no_text else float(th.get("dim", 0.22)) # darker background = easier to read the ayah text
+    dim = 0.0 if no_text else float(th.get("dim", 0.32)) # darker background = easier to read the ayah text
     items = cinematic.build_items(intro_imgs, W, H, intro_end, XFADE) if cin else []
     first_main = len(items)
     for i, img in enumerate(imgs):

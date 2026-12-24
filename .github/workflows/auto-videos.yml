@@ -88,7 +88,7 @@ jobs:
       - name: Install ffmpeg + fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-hosny-amiri
           mkdir -p ~/.local/share/fonts && cp fonts/*.ttf ~/.local/share/fonts/
           # Arabic font (Amiri, Open Font License); DejaVu is the fallback if the download fails
           for f in Amiri-Regular Amiri-Bold; do

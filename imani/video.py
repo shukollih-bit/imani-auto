@@ -45,7 +45,7 @@ def _grade(img, grade):
         warm = cv2.inRange(hsv, (8, 110, 150), (40, 255, 255))
         warm = cv2.morphologyEx(warm, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         n, lab, st, _ = cv2.connectedComponentsWithStats(warm, 8)
-        big = np.where(st[:, cv2.CC_STAT_AREA] > warm.size * 0.02)[0]   # a big warm area is sky, not a lamp
+        big = np.where(st[:, cv2.CC_STAT_AREA] > warm.size * 0.004)[0]   # a big warm area is sky, not a lamp
         for k in big[big > 0]:
             warm[lab == k] = 0
         warm = cv2.GaussianBlur(warm, (0, 0), 1.5)

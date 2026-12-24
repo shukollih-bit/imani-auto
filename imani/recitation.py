@@ -140,7 +140,7 @@ def loop_scenes(th, n=8):
 
 
 WELCOME, GOODBYE = ROOT / "voice" / "kanali_hyrje.mp3", ROOT / "voice" / "kanali_mbyllje.mp3"
-WELCOME_TEXT, GOODBYE_TEXT = "Mirsevini në kanalin tonë *Imani*", "Zoti jua plotësoftë *duatë* / Faleminderit që na ndoqët"
+WELCOME_TEXT, GOODBYE_TEXT = "Mirsevini në kanalin tonë *Imani*", "Zoti ju plotësoftë *duatë* / Faleminderit që na ndoqët"
 
 
 def _loudness(path):

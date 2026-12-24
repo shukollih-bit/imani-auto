@@ -9,6 +9,7 @@ out of step with the Quran must never be posted.
 Times are kept in state/ayah_times.json, so each recording is listened to only once.
 """
 import json
+import os
 import re
 import subprocess
 import unicodedata
@@ -55,9 +56,24 @@ def transcribe(path):
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
                          check=True, capture_output=True).stdout
     audio = np.frombuffer(raw, "<i2").astype(np.float32) / 32768
-    segs, _ = m.transcribe(audio, language="ar", word_timestamps=True, beam_size=1, vad_filter=False,
-                           condition_on_previous_text=False, hallucination_silence_threshold=4)
-    return [(w.word.strip(), float(w.start), float(w.end)) for s in segs for w in (s.words or [])]
+    def hear(x, t0=0.0, **kw):
+        segs, _ = m.transcribe(x, language="ar", word_timestamps=True, vad_filter=False,
+                               condition_on_previous_text=False, **kw)
+        return [(w.word.strip(), t0 + float(w.start), t0 + float(w.end)) for g in segs for w in (g.words or [])]
+
+    words = hear(audio, beam_size=1)
+    # the model sometimes jumps over a passage: listen again to every stretch where it wrote nothing
+    edges = [0.0] + [w[1] for w in words] + [len(audio) / 16000]
+    extra = []
+    for p, q in zip(edges, edges[1:]):
+        if q - p > 9:
+            a, b = max(0.0, p - 0.3), min(len(audio) / 16000, q + 0.3)
+            for c in np.arange(a, b, 25.0):
+                got = hear(audio[int(c * 16000):int(min(b, c + 25.0) * 16000)], c, beam_size=5)
+                extra += [w for w in got if p + 0.4 < w[1] < q - 0.2]
+    if extra:
+        print(f"[listen] {len(extra)} words found on the second listen")
+    return sorted(words + extra, key=lambda w: w[1])
 
 
 def match(words, refs):
@@ -137,12 +153,24 @@ def times_from(words, ayahs, onsets, end, with_bismillah, log=print):
             continue             # a Bismillah that is not in the recording
         t0, t1 = starts[lo], starts[hi] if hi is not None else end
         starts[i] = t0 + (t1 - t0) * size[lo:i].sum() / size[lo:hi if hi is not None else len(refs)].sum()
+    # to the exact moment the voice comes back: the first real pause between the last word of the text before
+    # and the second word of this one
+    gap = np.array([o[1] for o in onsets])
     out = []
-    for t in starts:             # to the exact moment the voice comes back after a pause
+    for i, t in enumerate(starts):
         if t is None:
             out.append(None); continue
-        near = on[np.abs(on - t) <= 1.6] if len(on) else []
-        out.append(round(float(near[np.abs(near - t).argmin()]) if len(near) else float(t), 2))
+        lo, hi = t - 1.6, t + 1.6
+        before = [x[1] for x in hits[i - 1]] if i else []
+        if before and i not in missing:
+            lo = max(words[before[-1]][1] + 0.3, t - 6.0)
+            own = sorted({x[1] for x in hits[i]})
+            hi = min(t + 1.2, words[own[1]][1]) if len(own) > 1 else t + 1.2
+        near = np.flatnonzero((on >= lo) & (on <= hi)) if len(on) else []
+        if len(near):
+            near = near[gap[near] >= 0.6 * gap[near].max()]
+            t = on[near[0]]
+        out.append(round(float(t), 2))
     st = out[first:]
     if any(b <= a for a, b in zip(st, st[1:])):
         raise RuntimeError("ayah times are not in order - not making a video with text out of step")
@@ -164,6 +192,9 @@ def times_for(url_key, audio_path, ayahs, surah, log=print):
     words = transcribe(audio_path)
     log("[listen] heard first: " + " ".join(f"{w}@{s:.1f}" for w, s, _ in words[:25]))
     onsets, end = align._pauses(align._energy_db(audio_path))
+    if os.environ.get("KEEP_WORDS"):     # for checking the times without listening again
+        Path(os.environ["KEEP_WORDS"], f"{surah}.json").write_text(json.dumps(
+            {"key": url_key, "words": words, "onsets": onsets, "end": end, "ayahs": ayahs}, ensure_ascii=False))
     res = times_from(words, ayahs, onsets, end, surah not in (1, 9), log)
     ends = res["starts"][1:] + [end]
     for i, (a, b) in enumerate(zip(res["starts"], ends)):

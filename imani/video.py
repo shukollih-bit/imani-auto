@@ -125,7 +125,14 @@ class ImageScene:
 class LoopScene:
     """A seamless loop video (already W x H, 30 fps) played over and over for the scene's duration."""
 
-    def __init__(self, path, W, H, duration, dim=0.0):
+    def __init__(self, path, W, H, duration, dim=0.0, text_shade=0.0):
+        self.shade = None
+        if text_shade:   # the picture stays bright; only a soft shadow lies behind the text in the middle
+            y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+            r = np.maximum(np.abs(x - W / 2) / (W * 0.40), np.abs(y - H * 0.44) / (H * 0.44))
+            m = cv2.GaussianBlur(np.clip(1.25 - r, 0, 1), (0, 0), W / 24)
+            m = 1 - dim - text_shade * np.clip(m / m.max(), 0, 1)
+            self.shade, dim = cv2.merge([(m * 255).astype(np.uint8)] * 3), 0.0
         self.path, self.W, self.H, self.dur, self.dim = str(path), W, H, duration, dim
         self.cap = cv2.VideoCapture(self.path)
         self.n = max(1, int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)))
@@ -144,6 +151,8 @@ class LoopScene:
         f = self.last
         if f.shape[1] != self.W or f.shape[0] != self.H:
             f = cv2.resize(f, (self.W, self.H), interpolation=cv2.INTER_AREA)
+        if self.shade is not None:
+            return cv2.multiply(f, self.shade, scale=1 / 255)
         return cv2.convertScaleAbs(f, alpha=1 - self.dim) if self.dim else f
 
 

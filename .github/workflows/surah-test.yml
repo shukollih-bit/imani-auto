@@ -7,13 +7,9 @@ on:
     inputs:
       theme: {description: "theme id from recitations.json", default: "rad_heart"}
       scenes: {description: "also make 9 sample scenes? yes / no", default: "no"}
-  push:
-    branches: [surah-fix]
-    paths: [loops/test.txt]
 
 permissions:
   contents: write
-  actions: read
 
 jobs:
   test:
@@ -27,13 +23,6 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
           mkdir -p ~/.local/share/fonts && cp fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
           pip install -q -r requirements.txt
-      - name: Bring back the goodbye voice (one time)
-        if: ${{ hashFiles('voice/kanali_mbyllje.mp3') == '' }}
-        env: {GH_TOKEN: "${{ github.token }}"}
-        run: |
-          gh run download 51662539560 -n voice -D /tmp/v && cp /tmp/v/kanali_mbyllje.mp3 voice/ && ls -la voice
-          git config user.name imani-bot; git config user.email imani-bot@users.noreply.github.com
-          git add voice && git commit -qm "Goodbye voice" && git push -q origin HEAD:surah-fix
       - name: A few scenes, to judge the colour style
         if: ${{ inputs.scenes == 'yes' }}
         env: &keys
@@ -60,7 +49,7 @@ jobs:
           mkdir -p data/models /tmp/p
           curl -fsSL -o data/models/FSRCNN_x2.pb https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x2.pb || rm -f data/models/FSRCNN_x2.pb
       - env: *keys
-        run: python -u run.py recitation --theme "${{ inputs.theme || 'rad_heart' }}"
+        run: python -u run.py recitation --theme "${{ inputs.theme }}"
       - run: |
           V=$(ls out/*/video.mp4); mkdir -p /tmp/p; D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 $V)
           ffmpeg -y -loglevel error -i $V -t 80 -vf scale=1280:-2 -c:v libx264 -preset fast -crf 25 -c:a aac -b:a 128k /tmp/p/fillimi.mp4

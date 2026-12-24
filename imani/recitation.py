@@ -328,7 +328,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
         if i >= first_main:
             if str(it["img"]).endswith(".mp4"):
-                it["make"] = (lambda p: lambda d: LoopScene(p, W, H, d, dim))(it["img"])
+                it["make"] = (lambda p: lambda d: LoopScene(p, W, H, d, 0.0 if no_text else 0.08, 0.0 if no_text else 0.40))(it["img"])
             else:
                 it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, dim, palette, zoom=0.06))(
                     it["img"], it["motion"])

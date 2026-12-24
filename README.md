@@ -14,6 +14,12 @@ Makes and posts videos for the YouTube channel **Imani: Dialogje Islame** (@iman
 | `long` | A history episode in chapters | 6–8 min, 16:9 |
 | `recitation` | A whole surah, recited ayah by ayah, with the Arabic and Albanian text of each ayah on screen | the length of the surah |
 
+**How every surah video is built (since 24 Dec 2026):**
+1. The same short welcome (`voice/kanali_hyrje.mp3`) and goodbye (`voice/kanali_mbyllje.mp3`), Speko voice Driton in Gheg, made **once** and reused; no credits are spent per video. To change them, edit `tools/channel_voice.py`, delete the mp3 and run **Surah setup**.
+2. The text is on screen exactly when it is recited: the recording is listened to once (`imani/listen.py`, free) and the times are kept in `state/ayah_times.json`. If the text cannot be matched well, no video is made.
+3. One new nature scene per surah from Cloudflare, always in the same colour style but at different times of day (`imani/scenes.py`), turned into a moving loop (`imani/living.py`). If the Cloudflare allowance is used up, Google makes the picture; if that fails too, the palm loop is used.
+4. To look at one without posting: **Actions → Test surah (nothing is posted)**.
+
 Recitation themes (`recitations.json`): 30 themes, one each day in turn (long-form only), e.g. `maryam_pregnancy`, `junus_shifa` (health), `waqiah_rizq`, `talak_rizq`, `taha_anxiety`, `mulk_sleep`, `furkan_marriage`, `feth_success`. Audio only from the approved no-claim library (`quran_library.json`).
 
 Style references: @ilmwell (map documentaries), Sunday Roast (cinematic scenes, Montserrat captions), TrueTube.
@@ -25,7 +31,7 @@ Style references: @ilmwell (map documentaries), Sunday Roast (cinematic scenes, 
 | **Hira** | 1 history Short (9:16, ~50 s), its own story | maps + painted cinematic scenes, natural vivid colours (no golden-hour look) | 12:00 |
 | **Ebabil** | 1 long history video (16:9, 5–8 min) | flat 2D storybook illustrations, faceless figures, no maps, numbered chapter header + progress bar | 17:00 |
 | **Ebabil** | its teaser Short (9:16, 45–60 s), same story; description links to the long video | same illustrations | 17:00 |
-| **Sure** | a whole surah from the approved library (16:9) | paradise-nature loops (oases, waterfalls, jungle, stars, glowing sea), AI-upscaled to 2048 px | 19:00 |
+| **Sure** | a whole surah from the approved library (16:9) | one calm moving nature scene in the palm video's colours | 19:00 |
 
 Three jobs run side by side (ebabil, hira, recitation): a problem in one never stops the others. Hira and Ebabil never tell the same story the same day (Ebabil takes the next topic in line, Hira the one after).
 

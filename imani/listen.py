@@ -10,6 +10,7 @@ Times are kept in state/ayah_times.json, so each recording is listened to only o
 """
 import json
 import re
+import subprocess
 import unicodedata
 from pathlib import Path
 
@@ -51,7 +52,10 @@ def _spoken(text, ayah):
 def transcribe(path):
     from faster_whisper import WhisperModel
     m = WhisperModel(MODEL, device="cpu", compute_type="int8", cpu_threads=4)
-    segs, _ = m.transcribe(str(path), language="ar", word_timestamps=True, beam_size=1, vad_filter=False,
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                         check=True, capture_output=True).stdout
+    audio = np.frombuffer(raw, "<i2").astype(np.float32) / 32768
+    segs, _ = m.transcribe(audio, language="ar", word_timestamps=True, beam_size=1, vad_filter=False,
                            condition_on_previous_text=False, hallucination_silence_threshold=4)
     return [(w.word.strip(), float(w.start), float(w.end)) for s in segs for w in (s.words or [])]
 

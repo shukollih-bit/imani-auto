@@ -13,6 +13,36 @@
   }
  },
  "default_reciter": "aaqib",
+ "plan": {
+  "_note": "The daily surah. Friday (Belgrade) is always 'friday'. Other days: the first theme in 'order' that was not made yet; when all were made, the one made longest ago.",
+  "friday": "kahf_friday",
+  "order": [
+   "yasin",
+   "mulk_sleep",
+   "rahman_calm",
+   "taha_anxiety",
+   "nur_home",
+   "maryam_pregnancy",
+   "ibrahim_bereqet",
+   "sexhde_sleep",
+   "isra_parents",
+   "furkan_marriage",
+   "feth_success",
+   "nuh_istigfar",
+   "huxhurat_family",
+   "talak_rizq",
+   "muzemmil_night",
+   "luqman_mothers",
+   "maryam_mothers",
+   "waqiah_rizq",
+   "yasin_morning_home",
+   "anbiya_children",
+   "rum_family",
+   "fatiha_home",
+   "junus_shifa",
+   "rad_heart"
+  ]
+ },
  "themes": [
   {
    "id": "mulk_sleep",
@@ -174,7 +204,13 @@
     "kuran xhuma",
     "sure kehf shqip"
    ],
-   "reciter": "aaqib"
+   "reciter": "aaqib",
+   "titles": [
+    "Sureja Kehf – Dëgjojeni çdo të Xhuma | Recitim i plotë 🕌",
+    "Sureja Kehf për Ditën e Xhuma 🕌 | E plotë me përkthim shqip",
+    "Xhuma e Bekuar 🤲 | Sureja Kehf – Dritë mes dy Xhumave",
+    "E Premte me Kuran 🕌 | Sureja Kehf e plotë me tekst arab dhe shqip"
+   ]
   },
   {
    "id": "yasin",

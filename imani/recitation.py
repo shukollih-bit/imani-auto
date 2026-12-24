@@ -16,10 +16,10 @@
 import datetime as dt
 import json
 import re
-import random
 import subprocess
 import time
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -158,7 +158,7 @@ def _same_level(voice, target, out):
     return out
 
 
-def pick_theme(conf, theme_id=None):
+def pick_theme(conf, theme_id=None, day=None):
     themes = conf["themes"]
     if theme_id:
         return next(t for t in themes if t["id"] == theme_id)
@@ -168,9 +168,14 @@ def pick_theme(conf, theme_id=None):
         used = []
     themes = [t for t in themes if not t.get("short")] or themes  # the daily 19:00 slot is long-form only
     themes = [t for t in themes if t.get("reciter", "aaqib") in library.SOURCES]  # only the allowed human reciter
-    fresh = [t for t in themes if t["id"] not in used]
-    return random.choice(fresh) if fresh else min(themes, key=lambda t: max(
-        [i for i, u in enumerate(used) if u == t["id"]] or [-1]))
+    by_id = {t["id"]: t for t in themes}
+    plan = conf.get("plan", {})
+    if (day or dt.datetime.now(ZoneInfo("Europe/Belgrade")).date()).weekday() == 4 and plan.get("friday") in by_id:
+        return by_id[plan["friday"]]     # every Xhuma
+    order = [i for i in plan.get("order", []) if i in by_id]
+    order += [i for i in by_id if i not in order and i != plan.get("friday")]
+    last = {i: max((k for k, u in enumerate(used) if u == i), default=-1) for i in order}
+    return by_id[min(order, key=lambda i: last[i])]     # not made yet first (in plan order), then the oldest
 
 
 def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
@@ -380,6 +385,12 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     # about a translation or the Arabic text in the title, the about line or the credits.
     mins = int(total // 60)
     title, about = th["title"], th["about"]
+    if th.get("titles"):     # a weekly surah: another title each week
+        try:
+            before = sum(1 for u in json.loads(HISTORY.read_text())["used"] if u.get("recitation") == th["id"])
+        except Exception:
+            before = 0
+        title = th["titles"][before % len(th["titles"])]
     if no_text:
         title = re.sub(r"\s*(?:me|dhe)\s+(?:tekst(?:in)?\s+arab\s+(?:dhe|e)\s+)?përkthim(?:in)?(?:\s+shqip)?",
                        "", title, flags=re.I)

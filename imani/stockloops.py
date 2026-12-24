@@ -39,11 +39,34 @@ def _best_file(v, W):
     return min(files, key=lambda f: f["width"]) if files else None
 
 
+UA = {"User-Agent": "ImaniShqip/1.0 (https://github.com/shukollih-bit/imani-auto)"}
+FREE = re.compile(r"^(cc0|public domain|pd|cc-zero)", re.I)
+
+
+def _commons(query, rnd):
+    """Wikimedia Commons videos that are CC0 / public domain (no attribution, free for YouTube)."""
+    r = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=60, params={
+        "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": 40,
+        "gsrsearch": f"{query} filetype:video", "prop": "imageinfo",
+        "iiprop": "url|size|mime|extmetadata|mediatype", "iiextmetadatafilter": "LicenseShortName|ImageDescription"})
+    r.raise_for_status()
+    out = []
+    for p in (r.json().get("query", {}).get("pages", {}) or {}).values():
+        ii = (p.get("imageinfo") or [{}])[0]
+        lic = ((ii.get("extmetadata") or {}).get("LicenseShortName") or {}).get("value", "")
+        desc = ((ii.get("extmetadata") or {}).get("ImageDescription") or {}).get("value", "")
+        if not FREE.search(lic.strip()) or (ii.get("width") or 0) < 1280 or (ii.get("duration") or 30) < 12:
+            continue
+        out.append({"id": f"c{p['pageid']}", "url": p["title"] + " " + re.sub("<[^>]+>", " ", desc),
+                    "link": ii["url"], "duration": ii.get("duration") or 30, "licence": lic})
+    rnd.shuffle(out)
+    return out
+
+
 def make_loops(n, work, W=1920, H=1080, night=False, seed=0, used=None):
-    """Return n paths of seamless loop mp4s (W x H, 30 fps, no audio)."""
+    """Return n paths of seamless loop mp4s (W x H, 30 fps, no audio).
+    Source: Pexels if PEXELS_API_KEY is set, else Wikimedia Commons CC0 / public-domain videos."""
     key = os.environ.get("PEXELS_API_KEY")
-    if not key:
-        raise RuntimeError("no PEXELS_API_KEY: cannot get loop videos (stills are not allowed)")
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     rnd = random.Random(seed)
     queries = (NIGHT + DAY[:4]) if night else DAY[:]
@@ -54,21 +77,21 @@ def make_loops(n, work, W=1920, H=1080, night=False, seed=0, used=None):
         if len(out) >= n:
             break
         try:
-            vids = _search(q, key, page=rnd.randint(1, 2))
+            vids = _search(q, key, page=rnd.randint(1, 2)) if key else _commons(q.replace(" timelapse", ""), rnd)
         except Exception as e:
             print(f"[loops] search '{q}' failed: {e}"); continue
         rnd.shuffle(vids)
         for v in vids:
             desc = (v.get("url", "") + " " + " ".join(t if isinstance(t, str) else "" for t in v.get("tags", []))).lower()
-            if v["id"] in used or PEOPLE.search(desc.replace("-", " ")) or (v.get("duration") or 0) < 12:
+            if v["id"] in used or PEOPLE.search(re.sub(r"[-_]", " ", desc)) or (v.get("duration") or 0) < 12:
                 continue
-            f = _best_file(v, W)
+            f = _best_file(v, W) if key else {"link": v["link"]}
             if not f:
                 continue
             tried += 1
             raw, loop = work / f"pex_{v['id']}.mp4", work / f"loop_{v['id']}.mp4"
             try:
-                with requests.get(f["link"], stream=True, timeout=300) as r:
+                with requests.get(f["link"], stream=True, timeout=300, headers=UA) as r:
                     r.raise_for_status()
                     with open(raw, "wb") as fh:
                         for ch in r.iter_content(1 << 16):
@@ -85,7 +108,8 @@ def make_loops(n, work, W=1920, H=1080, night=False, seed=0, used=None):
                 raw.unlink(missing_ok=True)
                 used.add(v["id"])
                 out.append(loop)
-                print(f"[loops] {len(out)}/{n}: Pexels {v['id']} ({q}) {v.get('url', '')}")
+                print(f"[loops] {len(out)}/{n}: {'Pexels' if key else 'Commons ' + v.get('licence', '')} {v['id']} ({q}) {v.get('url', '')[:120]}")
+                import time as _t; _t.sleep(0 if key else 5)   # Wikimedia asks for slow downloads
                 break   # one clip per query: variety
             except Exception as e:
                 print(f"[loops] clip {v['id']} failed: {e}")

@@ -1,0 +1,61 @@
+name: Surah setup (voice once + ayah times)
+
+# Makes the welcome/goodbye voice once and listens to the surahs once. Posts nothing.
+on:
+  workflow_dispatch:
+  push:
+    branches: [surah-fix]
+    paths: [tools/channel_voice.py, tools/listen_surahs.py, imani/listen.py]
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q requests
+      - env: {SPEKO_API_KEY: "${{ secrets.SPEKO_API_KEY }}"}
+        run: python tools/channel_voice.py
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: voice/kanali_*.mp3}
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0, 1, 2, 3, 4, 5]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q -r requirements.txt
+      - run: python -u tools/listen_surahs.py ${{ matrix.shard }} 6
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "times-${{ matrix.shard }}", path: state/ayah_times.json, if-no-files-found: ignore}
+  save:
+    needs: [voice, listen]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: got}
+      - run: |
+          mkdir -p voice && cp -n got/voice/*.mp3 voice/ || true
+          python3 - <<'PY'
+          import glob, json, os
+          p = "state/ayah_times.json"
+          d = json.load(open(p)) if os.path.exists(p) else {}
+          for f in glob.glob("got/times-*/ayah_times.json"):
+              d.update(json.load(open(f)))
+          json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
+          print(len(d), "surahs")
+          PY
+          rm -rf got
+          git config user.name imani-bot; git config user.email imani-bot@users.noreply.github.com
+          git add voice state && git commit -qm "Welcome/goodbye voice + exact ayah times" && git pull -q --rebase && git push || echo "nothing new"

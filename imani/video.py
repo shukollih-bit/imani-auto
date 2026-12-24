@@ -129,10 +129,11 @@ class LoopScene:
         self.path, self.W, self.H, self.dur, self.dim = str(path), W, H, duration, dim
         self.cap = cv2.VideoCapture(self.path)
         self.n = max(1, int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+        self.fps = self.cap.get(cv2.CAP_PROP_FPS) or FPS
         self.pos, self.last = -1, None
 
     def frame(self, t):
-        idx = int(t * FPS) % self.n
+        idx = int(t * self.fps + 1e-6) % self.n
         if idx < self.pos or self.last is None and idx > 0:
             self.cap.set(cv2.CAP_PROP_POS_FRAMES, idx); self.pos = idx - 1
         while self.pos < idx:

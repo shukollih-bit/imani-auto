@@ -83,7 +83,9 @@ def main():
     problems = []
     seen = {}
     n_done = 0
-    posted = {r.get('title') for r in log}
+    # a surah theme comes back after a few weeks with the same title: only a recent copy counts as posted
+    recent = (dt.date.today() - dt.timedelta(days=10)).isoformat()
+    posted = {r.get('title') for r in log if r.get('format') != 'recitation' or r.get('date', '') >= recent}
     private_only = os.environ.get("UPLOAD_PRIVATE") == "1"  # upload=private: keep it private, no schedule
     for folder in folders:
         meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))

@@ -63,10 +63,27 @@ def _commons(query, rnd):
     return out
 
 
+def _pixabay(query, key, rnd):
+    """Pixabay videos (Pixabay Content License: free for YouTube, no attribution)."""
+    r = requests.get("https://pixabay.com/api/videos/", timeout=60, params={
+        "key": key, "q": query, "video_type": "film", "per_page": 30, "safesearch": "true", "page": rnd.randint(1, 2)})
+    r.raise_for_status()
+    out = []
+    for h in r.json().get("hits", []):
+        v = (h.get("videos") or {})
+        f = v.get("large") if (v.get("large") or {}).get("width", 0) >= 1920 else v.get("medium")
+        if not f or not f.get("url") or (f.get("width") or 0) < 1280:
+            continue
+        out.append({"id": f"p{h['id']}", "url": h.get("pageURL", "") + " " + h.get("tags", ""), "link": f["url"],
+                    "duration": h.get("duration") or 0, "licence": "Pixabay Content License"})
+    return out
+
+
 def make_loops(n, work, W=1920, H=1080, night=False, seed=0, used=None):
     """Return n paths of seamless loop mp4s (W x H, 30 fps, no audio).
     Source: Pexels if PEXELS_API_KEY is set, else Wikimedia Commons CC0 / public-domain videos."""
     key = os.environ.get("PEXELS_API_KEY")
+    pix = os.environ.get("PIXABAY_API_KEY")
     work = Path(work); work.mkdir(parents=True, exist_ok=True)
     rnd = random.Random(seed)
     queries = (NIGHT + DAY[:4]) if night else DAY[:]
@@ -77,7 +94,8 @@ def make_loops(n, work, W=1920, H=1080, night=False, seed=0, used=None):
         if len(out) >= n:
             break
         try:
-            vids = _search(q, key, page=rnd.randint(1, 2)) if key else _commons(q.replace(" timelapse", ""), rnd)
+            vids = (_search(q, key, page=rnd.randint(1, 2)) if key else
+                    _pixabay(q, pix, rnd) if pix else _commons(q.replace(" timelapse", ""), rnd))
         except Exception as e:
             print(f"[loops] search '{q}' failed: {e}"); continue
         rnd.shuffle(vids)
@@ -108,8 +126,8 @@ def make_loops(n, work, W=1920, H=1080, night=False, seed=0, used=None):
                 raw.unlink(missing_ok=True)
                 used.add(v["id"])
                 out.append(loop)
-                print(f"[loops] {len(out)}/{n}: {'Pexels' if key else 'Commons ' + v.get('licence', '')} {v['id']} ({q}) {v.get('url', '')[:120]}")
-                import time as _t; _t.sleep(0 if key else 5)   # Wikimedia asks for slow downloads
+                print(f"[loops] {len(out)}/{n}: {'Pexels' if key else v.get('licence', '')} {v['id']} ({q}) {v.get('url', '')[:120]}")
+                import time as _t; _t.sleep(0 if (key or pix) else 5)   # Wikimedia asks for slow downloads
                 break   # one clip per query: variety
             except Exception as e:
                 print(f"[loops] clip {v['id']} failed: {e}")

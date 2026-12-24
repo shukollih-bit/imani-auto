@@ -252,6 +252,13 @@
    "topic": "uhud",
    "style": "ebabil",
    "teaser": true
+  },
+  {
+   "date": "2026-12-24",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "rahman_calm",
+   "no_text": false
   }
  ]
 }

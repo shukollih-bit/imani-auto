@@ -153,23 +153,28 @@ def times_from(words, ayahs, onsets, end, with_bismillah, log=print):
             continue             # a Bismillah that is not in the recording
         t0, t1 = starts[lo], starts[hi] if hi is not None else end
         starts[i] = t0 + (t1 - t0) * size[lo:i].sum() / size[lo:hi if hi is not None else len(refs)].sum()
-    # to the exact moment the voice comes back: the first real pause between the last word of the text before
-    # and the second word of this one
+    # The model counts the silence before a word as part of that word. The true start is therefore the moment the
+    # voice comes back between the last word of the text before and the END of this text's first word.
     gap = np.array([o[1] for o in onsets])
     out = []
     for i, t in enumerate(starts):
         if t is None:
             out.append(None); continue
         lo, hi = t - 1.6, t + 1.6
-        before = [x[1] for x in hits[i - 1]] if i else []
-        if before and i not in missing:
-            lo = max(words[before[-1]][1] + 0.3, t - 6.0)
-            own = sorted({x[1] for x in hits[i]})
-            hi = min(t + 1.2, words[own[1]][1]) if len(own) > 1 else t + 1.2
+        if i not in missing:
+            pos, w = hits[i][0]
+            if pos <= 2:
+                hi = words[w][2] + 0.2
+            if i and hits[i - 1]:
+                lo = max(words[hits[i - 1][-1][1]][1] + 0.3, t - 6.0)
+        if out and out[-1] is not None:
+            lo = max(lo, out[-1] + 0.6)
         near = np.flatnonzero((on >= lo) & (on <= hi)) if len(on) else []
         if len(near):
             near = near[gap[near] >= 0.6 * gap[near].max()]
             t = on[near[0]]
+        if out and out[-1] is not None:
+            t = max(t, out[-1] + 0.6)
         out.append(round(float(t), 2))
     st = out[first:]
     if any(b <= a for a, b in zip(st, st[1:])):
@@ -177,6 +182,8 @@ def times_from(words, ayahs, onsets, end, with_bismillah, log=print):
     bis = out[0] if with_bismillah else None
     if bis is not None and bis >= st[0] - 0.5:
         bis = None
+    if bis is not None:
+        bis = max(0.0, bis)
     return {"bismillah": bis, "starts": st, "heard": round(total, 3)}
 
 

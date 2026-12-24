@@ -1,0 +1,70 @@
+name: Surah setup (voice once + ayah times)
+
+# Makes the welcome/goodbye voice once and listens to the surahs once. Posts nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q requests numpy "faster-whisper>=1.0,<2"
+      - env: {SPEKO_API_KEY: "${{ secrets.SPEKO_API_KEY }}"}
+        run: python tools/channel_voice.py
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: voice/kanali_*.mp3}
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: {shard: [0, 1, 2, 3, 4, 5, 6, 7]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q -r requirements.txt
+      - run: mkdir -p words && KEEP_WORDS=words python -u tools/listen_surahs.py ${{ matrix.shard }} 8
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "times-${{ matrix.shard }}", path: state/ayah_times.json, if-no-files-found: ignore}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "words-${{ matrix.shard }}", path: words, if-no-files-found: ignore}
+  save:
+    needs: [voice, listen]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: got}
+      - run: |
+          mv got /tmp/got && ln -s /tmp/got got
+          git config user.name imani-bot; git config user.email imani-bot@users.noreply.github.com
+          for i in 1 2 3 4 5; do
+            git fetch -q origin "$GITHUB_REF_NAME" && git reset -q --hard "origin/$GITHUB_REF_NAME"
+            mkdir -p voice; for f in /tmp/got/voice/*.mp3; do [ -e "voice/$(basename $f)" ] || cp "$f" voice/; done
+            python3 - <<'PY'
+          import glob, json, os
+          p = "state/ayah_times.json"
+          d = json.load(open(p)) if os.path.exists(p) else {}
+          for f in glob.glob("/tmp/got/times-*/ayah_times.json"):
+              d.update(json.load(open(f)))
+          json.dump(d, open(p, "w"), ensure_ascii=False, indent=1)
+          print(len(d), "surahs")
+          PY
+            git add voice state; git diff --cached --quiet && { echo "nothing new"; break; }
+            git commit -qm "Welcome/goodbye voice + exact ayah times"
+            git push -q origin "HEAD:$GITHUB_REF_NAME" && break
+            sleep $((i * 5))
+          done
+          mkdir -p /tmp/w && cp got/words-*/*.json /tmp/w/ || true
+          cd /tmp/w && git init -q -b heard-words && git add . && git -c user.name=imani-bot -c user.email=b@users.noreply.github.com commit -qm words
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:heard-words

@@ -177,11 +177,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     break
                 fs = int(fs * 0.9)
             ar_txt = "\\N".join(" ".join(t for t, _ in ln) for ln in ar_lines)
-            ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.3)},Arabic,,0,0,0,,{{\\fad(500,300)\\an2\\fs{fs}\\pos({W//2},{int(H*(0.47 if vertical else 0.44))})}}{ar_txt}")
+            ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.3)},Arabic,,0,0,0,,{{\\fad(200,250)\\an2\\fs{fs}\\pos({W//2},{int(H*(0.47 if vertical else 0.44))})}}{ar_txt}")
             tr_lines = _wrap([(w, False) for w in _esc(v["albanian"]).split()], 30 if vertical else 64)
             trans = "\\N".join(" ".join(t for t, _ in ln) for ln in tr_lines)
-            ev.append(f"Dialogue: 2,{_t(s + 0.4)},{_t(e + 0.3)},Trans,,0,0,0,,{{\\fad(500,300)}}“{trans}”"
-                      f"\\N{{\\i0\\fs{int(tr*0.75)}\\c{GOLD}}}{_esc(v['surah_name'])} {v['surah']}:{v['ayah']}")
+            ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.3)},Trans,,0,0,0,,{{\\fad(200,250)}}“{trans}”"
+                      f"\\N{{\\i0\\fs{int(tr*0.75)}\\c{GOLD}}}{_esc(v.get('ref') or v['surah_name'] + ' ' + str(v['surah']) + ':' + str(v['ayah']))}")
             continue  # the verse is on screen, no running captions
         words = sc["words"]
         if not words:

@@ -1,10 +1,13 @@
 """Full-surah recitation videos (16:9), e.g. "Sureja Mulk para gjumit".
 
 * Audio: ONLY from the no-claim library (quran_library.json, Approved CC0 recordings: Aaqib Azeez,
-  Copyright Free Sadaqah), one file per surah. Each ayah's start time is found automatically
-  (align.py, saved in state/ayah_starts.json), so every ayah's Arabic text + Albanian translation
+  Copyright Free Sadaqah), one file per surah. Each ayah's start time is heard in the recording
+  (listen.py, saved in state/ayah_times.json), so every ayah's Arabic text + Albanian translation
   (Sherif Ahmeti) is on screen exactly while it is recited.
-* Short spoken intro (Albanian voice) + Bismillah, then the surah.
+* Every surah opens with the same short welcome and ends with the same goodbye (voice/kanali_hyrje.mp3 and
+  voice/kanali_mbyllje.mp3, made once with Speko, never made again). No synthetic voice over the Quran itself.
+* The picture is ONE calm moving scene for the whole surah: a new Cloudflare picture in the channel's colour style
+  (scenes.py), brought to life with depth and a slow glide (living.py). Backup: loops/golden_palms.mp4.
 * Themes with a "cinematic_intro" block get a longer opening instead (see intro.py): flower garden,
   mist, petals, swans and veils, a soft slow narration, the title, then the recitation.
 * 3-5 calm background scenes for the theme, each held for minutes with a very slow camera move and
@@ -20,7 +23,7 @@ from pathlib import Path
 
 import requests
 
-from . import align, ambience, captions, imagegen, intro as cinematic, library, stockloops, thumbs
+from . import ambience, captions, imagegen, intro as cinematic, library, listen, scenes as scenery, stockloops, thumbs
 from .tts import duration
 from .video import ImageScene, LoopScene, Timeline, encode
 
@@ -137,6 +140,24 @@ def loop_scenes(th, n=8):
     return out
 
 
+WELCOME, GOODBYE = ROOT / "voice" / "kanali_hyrje.mp3", ROOT / "voice" / "kanali_mbyllje.mp3"
+WELCOME_TEXT, GOODBYE_TEXT = "Mirsevini në kanalin tonë *Imani*", "Zoti ju plotësoftë *duatë* / Faleminderit që na ndoqët"
+
+
+def _loudness(path):
+    err = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", err)[-1])
+
+
+def _same_level(voice, target, out):
+    """The welcome/goodbye exactly as loud as the recitation (never above a safe peak)."""
+    gain = max(-20.0, min(20.0, target - _loudness(voice)))
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(voice), "-af",
+                    f"volume={gain:.1f}dB,alimiter=limit=0.89:level=false", "-c:a", "aac", "-b:a", "192k", str(out)], check=True)
+    return out
+
+
 def pick_theme(conf, theme_id=None):
     themes = conf["themes"]
     if theme_id:
@@ -161,9 +182,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     rc = conf["reciters"][reciter_key]
     cin = th.get("cinematic_intro") # optional cinematic opening (intro.py)
     welcome = th.get("welcome") # optional silent welcome card, no voice at all: {"text": ..., "seconds": 5, "fade": 3}
-    # Owner's rule: no AI voice at all in a recitation video (no spoken intro, no cinematic narration, no outro voice).
-    # Only the human Arabic recitation is heard; the title shows silently instead.
-    no_ai_voice = True   # never switchable: no synthetic voice may ever be heard in a recitation video
+    # Owner's rule (24 Dec): the one fixed welcome before the surah and the one fixed goodbye after it; nothing
+    # else is spoken, and the Quran itself is only ever the human recitation.
+    no_ai_voice = True   # never switchable: no narration may be made for a recitation video
     if no_ai_voice:
         cin = None
         welcome = welcome or {"text": th.get("thumbnail_text", ""), "seconds": 5, "fade": 3}
@@ -171,12 +192,17 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     short = th.get("short") # vertical Short (max ~1 min): {"max_seconds": 58, "hook_seconds": 4.5}
     if short:
         W, H = cfg.get("short", {}).get("width", 1080), cfg.get("short", {}).get("height", 1920)
-    date = dt.date.today()
+    date, scene_id = dt.date.today(), ""
     # config "recitation_no_text": {"count": N}: the next N recitations are only the picture loop, no text
     try:
         made_nt = sum(1 for u in json.loads(HISTORY.read_text()).get("used", []) if u.get("no_text"))
     except Exception:
         made_nt = 0
+    channel_voice = not short
+    if channel_voice:
+        if not (WELCOME.exists() and GOODBYE.exists()):
+            raise RuntimeError("voice/kanali_hyrje.mp3 / kanali_mbyllje.mp3 are missing (workflow 'Surah setup')")
+        welcome = None
     no_text = (not short) and made_nt < int(cfg.get("recitation_no_text", {}).get("count", 0))
     if no_text:
         print(f"[recitation] picture loop only, no text on screen ({made_nt + 1} of {cfg['recitation_no_text']['count']})")
@@ -194,13 +220,15 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if cin:
         cinematic.narrate(cin["narration"], cin.get("voice", cfg["voice"]), cin.get("voice_rate", "-18%"),
                           cin.get("voice_pitch", "-6Hz"), intro, work)
+    elif channel_voice:
+        intro = WELCOME   # brought to the recitation's level below
     elif th.get("intro_file"): # ready-made intro voice in the repo (e.g. Lira, made with Speko)
         intro = ROOT / th["intro_file"]
     elif not welcome:
         raise RuntimeError("an AI voice in a recitation video is forbidden")
     if not welcome:
         parts.append(intro)
-    outro = ROOT / th["outro_file"] if (th.get("outro_file") and not no_ai_voice) else None  # e.g. Lira: "Faleminderit..."
+    outro = GOODBYE if channel_voice else None
     # The surah audio comes ONLY from the no-claim library (quran_library.json): one CC0 file per surah.
     full = dict(th.get("audio") or {})
     if full.get("url"):
@@ -213,17 +241,13 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     print(f"[recitation] audio: {entry['reciter']} - {entry['style']} - {entry['licence']} ({entry['source']})")
     fa = work / ("surah." + full["url"].split("?")[0].rsplit(".", 1)[-1])
     fa.write_bytes(_get_file(full["url"]))
-    starts = full.get("starts")
     texts = [a["arabic"] for a in ayahs]
-    if starts:  # hand-checked times win; still compare with the automatic finder, as a check of it
-        try:
-            auto, _, _ = align.find_starts(fa, texts)
-            diff = max(abs(a - b) for a, b in zip(auto, starts))
-            print(f"[align] check against the hand-made times: largest difference {diff:.2f}s")
-        except Exception as e:
-            print(f"[align] check skipped: {e}")
-    else:
-        starts = align.starts_for(library.key(full["url"]), fa, texts)
+    heard = listen.times_for(library.key(full["url"]), fa, texts, th["surah"])
+    starts, bismillah = heard["starts"], heard.get("bismillah")
+    if channel_voice:
+        level = _loudness(fa)
+        parts[0] = _same_level(WELCOME, level, work / "welcome.m4a")
+        outro = _same_level(GOODBYE, level, work / "goodbye.m4a")
     fm = work / "surah.m4a"
     cut = []
     if short:  # a Short keeps only the ayahs that fit in about a minute
@@ -241,7 +265,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     parts.append(fm)
     if outro:
         parts.append(outro)
-    GAP = 0.6
+    GAP = 1.0 if channel_voice else 0.6
     t = float(cin.get("lead", 12)) if cin else (float(welcome.get("seconds", 5)) if welcome else 1.5) # pictures first
     times = []
     for i, p in enumerate(parts):
@@ -272,6 +296,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     # owner's rule: LOOP VIDEOS only, never still pictures (stills only for the optional Short format)
     if short:
         imgs = [imagegen.generate(p, "", vision, loop_palette) for p in th["scenes"]]
+    elif not cfg.get("recitation_stock_loops"):   # one new scene per surah, moving from the first second to the last
+        loop_file, scene_id = scenery.loop(th, work, W, H)
+        imgs = [loop_file]
     else:
         n_loops = max(3, min(8, int((total - intro_end) // 90) + 1))
         imgs = stockloops.make_loops(n_loops, work / "loops", W, H, night=(palette == "night"),
@@ -283,8 +310,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if imagegen.BACKUPS > 1:
         raise RuntimeError(f"{imagegen.BACKUPS} background pictures failed – not making this video")
     rest = total - intro_end
-    n = len(imgs) if short else max(2, min(len(imgs), int(rest // 90) + 1)) # at least ~1.5 min per scene
-    imgs = imgs[:n] + [imgs[0]] # end on the first picture → smooth loop
+    single = len(imgs) == 1 and str(imgs[0]).endswith(".mp4")
+    n = len(imgs) if short or single else max(2, min(len(imgs), int(rest // 90) + 1)) # at least ~1.5 min per scene
+    imgs = imgs if single else imgs[:n] + [imgs[0]] # end on the first picture → smooth loop
     seg = rest / (len(imgs) - 0.6) # last (loop) scene is shorter
     motions = ["in", "right", "out", "left"]
     dim = 0.0 if no_text else float(th.get("dim", 0.32)) # darker background = easier to read the ayah text
@@ -300,7 +328,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
         if i >= first_main:
             if str(it["img"]).endswith(".mp4"):
-                it["make"] = (lambda p: lambda d: LoopScene(p, W, H, d, dim))(it["img"])
+                it["make"] = (lambda p: lambda d: LoopScene(p, W, H, d, 0.0 if no_text else 0.08, 0.0 if no_text else 0.40))(it["img"])
             else:
                 it["make"] = (lambda p, m: lambda d: ImageScene(p, W, H, d, m, dim, palette, zoom=0.06))(
                     it["img"], it["motion"])
@@ -313,20 +341,25 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         hook_end = float(short.get("hook_seconds", 4.5)) if short else times[0][0] - 0.4 # a Short: hook over the opening
         scenes = [{"start": 0.3, "end": hook_end, "headline": welcome["text"], "words": []}]
     else:
-        scenes = [{"start": times[0][0], "end": times[0][1], "headline": th["thumbnail_text"], "words": []}]
+        scenes = [{"start": 0.4, "end": times[0][1] + 0.3, "headline": WELCOME_TEXT, "words": []}]
     off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0) # no intro part with a welcome card
     shown = min(len(ayahs), len(times) - off) # ayahs actually in the video
     vt = times[off:]
     if full: # each ayah on screen from its start time inside the whole-surah file
         s0, e0 = times[0 if welcome else 1]
         st = [s0 + float(x) for x in full["starts"]]
-        vt = [(x, (st[i + 1] - 0.15) if i + 1 < len(st) else e0) for i, x in enumerate(st)]
+        # on screen a breath before the reciter's first word; the old text is gone when the new one comes
+        vt = [(max(0.0, x - 0.2), (st[i + 1] - 0.55) if i + 1 < len(st) else e0) for i, x in enumerate(st)]
+        if bismillah is not None and not no_text:
+            b = surah_text(1, cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])[0][0]
+            scenes.append({"start": max(0.0, s0 + bismillah - 0.2), "end": st[0] - 0.55, "words": [],
+                           "verse": {**b, "ref": "Bismilahi"}})
         shown = min(len(ayahs), len(vt))
     for a, (s, e) in zip(ayahs, vt):
         scenes.append({"start": s, "end": e, "verse": a, "words": []})
     if outro: # thank-you text while the outro voice plays
         scenes.append({"start": times[-1][0], "end": times[-1][1] + 1.5,
-                       "headline": th.get("outro_text", "Faleminderit që e shikuat"), "words": []})
+                       "headline": GOODBYE_TEXT, "words": []})
     ass = work / "subs.ass"
     if no_text:   # only the picture loop: no title, no ayah text, no channel tag
         scenes = []
@@ -377,7 +410,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     except Exception:
         h = {"used": []}
     h.setdefault("used", []).append({"date": date.isoformat(), "kind": "long", "format": "recitation",
-                                     "recitation": th["id"], "no_text": no_text})
+                                     "recitation": th["id"], "no_text": no_text, "scene": scene_id})
     HISTORY.write_text(json.dumps(h, ensure_ascii=False, indent=1), encoding="utf-8")
     import shutil
     shutil.rmtree(work, ignore_errors=True)

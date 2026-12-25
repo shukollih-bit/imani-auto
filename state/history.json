@@ -281,6 +281,14 @@
    "topic": "baghdad_wisdom",
    "style": "ebabil",
    "teaser": true
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "kahf_friday",
+   "no_text": false,
+   "scene": "reeds_lake"
   }
  ]
 }

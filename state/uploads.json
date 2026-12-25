@@ -506,5 +506,20 @@
   "thumbnail": true,
   "status": "public",
   "locked": false
+ },
+ {
+  "date": "2026-12-25",
+  "kind": "short",
+  "format": "history",
+  "topic": "ibn_sina",
+  "style": "hira",
+  "teaser": false,
+  "remake": false,
+  "video_id": "LD6c7h-P1Gs",
+  "title": "Ibn sina dhe libri i mjekësisë që ndryshoi shekuj",
+  "publish_at": "2026-12-25T11:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

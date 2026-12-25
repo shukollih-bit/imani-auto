@@ -259,6 +259,13 @@
    "format": "recitation",
    "recitation": "rad_heart",
    "no_text": false
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "short",
+   "format": "history",
+   "topic": "ibn_sina",
+   "style": "hira"
   }
  ]
 }

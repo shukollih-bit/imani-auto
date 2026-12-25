@@ -521,5 +521,35 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-25",
+  "kind": "long",
+  "format": "history",
+  "topic": "baghdad_wisdom",
+  "style": "ebabil",
+  "teaser": false,
+  "remake": false,
+  "video_id": "GLmZuF_VE8Q",
+  "title": "Shtëpia e Urtësisë në Bagdad, dija që ndryshoi botën",
+  "publish_at": "2026-12-25T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-25",
+  "kind": "short",
+  "format": "history",
+  "topic": "baghdad_wisdom",
+  "style": "ebabil",
+  "teaser": true,
+  "remake": false,
+  "video_id": "PDBkUfUw-p0",
+  "title": "Shtëpia e urtësisë në bagdad, sekreti i dijes",
+  "publish_at": "2026-12-25T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

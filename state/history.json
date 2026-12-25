@@ -266,6 +266,21 @@
    "format": "history",
    "topic": "ibn_sina",
    "style": "hira"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "long",
+   "format": "history",
+   "topic": "baghdad_wisdom",
+   "style": "ebabil"
+  },
+  {
+   "date": "2026-12-25",
+   "kind": "short",
+   "format": "history",
+   "topic": "baghdad_wisdom",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

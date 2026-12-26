@@ -46,13 +46,19 @@ SCENE_SCHEMA = """Each scene:
             "highlight": [country names, optional], "zoom": "close|region|wide", "year": "622 (optional)"}
 }"""
 
-META = """ "title": "SEO title, 45-60 chars, main search phrase first",
+META = """ "title": "SEO title, 45-60 chars, main search phrase first; normal Albanian sentence case, but every proper name with a capital letter (Bagdad, Uhud, Ibn Sina)",
  "seo_keyword": "main Albanian search phrase",
  "description": "2-4 sentences, first one contains the keyword",
  "tags": ["12-15 Albanian search phrases"],
  "hashtags": ["3 words without #"],
  "thumbnail_text": "3-6 words; mark 1-2 key words with *stars*",
  "slug": "short-ascii-slug\""""
+
+
+STORY = """VISUAL STYLE: no map scenes: every visual is {"type": "image"} - painted landscapes, places, objects and small
+silhouettes seen from behind. This is a story FROM THE QURAN: tell only what the listed facts say, in your own simple
+words, and say which surah it is in. No extra details from other sources, no invented dialogue. Never show a prophet:
+show the place, the sea, the fire, the tree, the animal, never the person."""
 
 
 def _places_hint():
@@ -84,7 +90,7 @@ Scene 1 must be the hook and must include "headline": a 6-10 word Albanian hook 
 (e.g. "Vendi më i madh *musliman* nuk u pushtua kurrë").
 {'' if kind == 'short' else 'Long video: structure it in 4-6 chapters; the first scene of each chapter gets "chapter": "chapter title" (max 5 words, shown on screen as a numbered header, with the one key word between *stars*, e.g. "Paqja që u bë *fitore*").'}
 {TEASER if teaser else 'Last scene: a short reflection or question for comments.'}
-{EBABIL if style == 'ebabil' else ''}
+{EBABIL if style == 'ebabil' else STORY if style == 'daily' else ''}
 
 Allowed place keys (use ONLY these): {_places_hint()}
 Allowed country names for map highlight: {COUNTRIES}
@@ -95,7 +101,7 @@ Return JSON:
 {{"scenes": [...],
 {META}}}"""
     script = _two_pass(model, prompt, kind)
-    if style == "ebabil":   # no maps in this style: turn any map the model still wrote into an illustration
+    if style in ("ebabil", "daily"):   # no maps in this style: turn any map the model still wrote into an illustration
         for sc in script.get("scenes", []):
             v = sc.get("visual", {})
             if v.get("type") == "map":
@@ -124,6 +130,30 @@ def _ensure_maps(script, topic, kind):
                                "route": chosen if len(chosen) >= 2 and n == 0 else [],
                                "zoom": "close" if len(chosen) == 1 else "region"}
         have += 1
+    return script
+
+
+def write_advice(model, item):
+    """The daily advice Short: only the points in topics_shorts.json, one or two scenes each."""
+    prompt = f"""{RULES}
+
+Write a YouTube Short (40-52 seconds) with practical advice: "{item['title']}".
+Use EXACTLY these points, in this order, each in its own scene, counted on screen ("E para", "E dyta" ...):
+{json.dumps(item['points'], ensure_ascii=False)}
+Do not add other religious claims, rewards, numbers or promises (never "Allahu do t'ju japë..." or that something is
+guaranteed or healed). 8-11 scenes, each narration 7-14 words, spoken warmly to one person ("ti").
+Scene 1 is the hook and must include "headline": a 5-9 word Albanian hook with 1-3 *gold* words.
+Last scene: one warm sentence that asks to share it with someone who needs it.
+Every visual is {{"type": "image"}} (no maps): calm everyday scenes, hands, homes, nature, a mosque courtyard.
+{SCENE_SCHEMA}
+
+Return JSON:
+{{"scenes": [...],
+{META}}}"""
+    script = _two_pass(model, prompt, "short")
+    for sc in script.get("scenes", []):
+        if sc.get("visual", {}).get("type") == "map":
+            sc["visual"] = {"type": "image", "prompt": "quiet mosque courtyard with trees, wide view"}
     return script
 
 

@@ -33,6 +33,9 @@ class LLM:
     def reflection(self, theme, verse, kind):
         return story.write_reflection(self.model, theme, verse, kind)
 
+    def advice(self, item):
+        return story.write_advice(self.model, item)
+
 
 # ---------------- offline demo ----------------
 def demo_speak(text, voice, rate, out_mp3):
@@ -101,6 +104,9 @@ class DemoLLM:
     def reflection(self, theme, verse, kind):
         return DEMO_REFLECTION
 
+    def advice(self, item):
+        return DEMO_HISTORY
+
 
 DEMO_VERSE = {"ref": "2:153", "surah": 2, "ayah": 153, "surah_name": "Al-Baqara",
               "arabic": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ",
@@ -109,7 +115,7 @@ DEMO_VERSE = {"ref": "2:153", "surah": 2, "ayah": 153, "surah_name": "Al-Baqara"
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["short", "long", "both", "hira", "recitation"])  # both = long first, then its teaser Short
+    ap.add_argument("kind", choices=["short", "long", "both", "hira", "daily", "recitation"])  # both = long first, then its teaser Short
     ap.add_argument("--theme", help="recitation theme id from recitations.json (empty = next one)")
     ap.add_argument("--format", choices=["history", "reflection"])
     ap.add_argument("--count", type=int, default=1)
@@ -149,6 +155,11 @@ def main():
         from imani import recitation
         for _ in range(args.count):
             with_voice_backup(lambda: recitation.make(cfg, speak, args.out, theme_id=args.theme or None))
+        return
+    if args.kind == "daily":   # the one Short of the day: Quran story, advice or dua (topics_shorts.json)
+        for _ in range(args.count):
+            with_voice_backup(lambda: pipeline.make_video("short", cfg, llm, speak, args.out, demo=args.demo,
+                                                          style="daily", topic=args.topic, remake=args.remake))
         return
     topic = None
     if args.topic:

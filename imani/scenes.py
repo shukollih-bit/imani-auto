@@ -80,3 +80,49 @@ def loop(theme, work, W, H):
         imagegen.BACKUPS = 0
         print(f"::warning::surah picture: {e} - using the palm loop")
         return backup, "golden_palms"
+
+
+# ---------- thumbnail pictures: one person (or family) that fits the topic, never a face
+PERSON = ("full figure small in the frame, standing on the right side, seen completely from behind, face not visible, "
+          "modest simple clothes, left half of the picture open and calm")
+THUMB_STYLE = ("real photograph, wide shot, warm soft backlight, rich fresh greens, creamy golden highlights, gentle glow, "
+               "date palms and a small stream far behind, feel-good mood, no text, no watermark")
+THUMB = {
+    "maryam_pregnancy": "a pregnant woman in a long cream dress and long headscarf, hands resting on her belly",
+    "maryam_mothers": "a mother in a long cream dress and long headscarf carrying her baby on her shoulder",
+    "luqman_mothers": "a mother in a long dress and headscarf holding the hand of her small child",
+    "anbiya_children": "a husband and wife in modest clothes, she wears a long headscarf, looking at an empty wooden cradle",
+    "isra_parents": "a grown son walking arm in arm with his elderly mother in a long headscarf",
+    "furkan_marriage": "a husband and wife in modest clothes walking side by side, she wears a long headscarf",
+    "rum_family": "a father, a mother in a long headscarf and two small children walking hand in hand",
+    "huxhurat_family": "a father, a mother in a long headscarf and one child sitting together on the grass",
+    "nur_home": "a warm small stone house with glowing windows in a green garden, a woman in a long headscarf at the door",
+    "yasin_morning_home": "a small stone house in a green morning garden, a man in a long simple robe opening the gate",
+    "fatiha_home": "a small stone house in a green morning garden, a family walking to the door",
+    "taha_anxiety": "a man in a simple long shirt sitting on a stone by the stream, shoulders relaxed",
+    "rad_heart": "a woman in a long headscarf sitting on the grass by the stream",
+    "rahman_calm": "a woman in a long headscarf standing in a meadow of white flowers",
+    "junus_shifa": "a person in a long simple robe with both hands raised in prayer by a calm lake",
+    "feth_success": "a young student with a backpack walking up a green hill path toward the light",
+    "ibrahim_bereqet": "a farmer in simple clothes in a field of tall ripe wheat",
+    "talak_rizq": "a man in a simple long shirt walking on a path through green fields toward the light",
+    "nuh_istigfar": "a man in a simple long robe with both hands raised in prayer in soft rain light",
+    "kahf_friday": "a man in a clean white robe walking toward a small village mosque among palms",
+    "yasin": "a man in a long simple robe sitting on the grass reading an open book",
+}
+NIGHT_THUMB = "a person in a long simple robe sitting by a still pool, calm moonlit night, deep blue sky full of stars, creamy moonlight"
+
+
+def thumb_picture(theme):
+    """A new Cloudflare picture for the thumbnail, or None (then a still of the video is used)."""
+    what = THUMB.get(theme["id"])
+    style = THUMB_STYLE
+    if what is None:
+        what = NIGHT_THUMB if theme.get("palette") == "night" else THUMB["rahman_calm"]
+    if what == NIGHT_THUMB:
+        style = THUMB_STYLE.replace("warm soft backlight, ", "").replace("creamy golden highlights, ", "")
+    try:
+        return imagegen.generate_exact(f"{what}. {PERSON}. {style}.")
+    except Exception as e:
+        print(f"::warning::thumbnail picture: {e} - using a still of the video")
+        return None

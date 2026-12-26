@@ -1,104 +1,118 @@
 {
-  "channel_name": "Imani: Dialogje Islame",
-  "script_model": "github:openai/gpt-4.1",
-  "_script_model_options": "github:openai/gpt-4.1 (free via GitHub Models, falls back to Cloudflare Llama) | cloudflare:@cf/... (free, shares the image allowance) | gemini:<model> (needs Google billing for some accounts) | claude:claude-sonnet-5-5 (paid)",
-  "quran_edition_arabic": "quran-uthmani",
-  "quran_edition_albanian": "sq.ahmeti",
-  "translation_credit": "Përkthimi i Kuranit: Sherif Ahmeti",
-  "arabic_credit": "Teksti arab i Kuranit: Tanzil Project (tanzil.net)",
-  "voice": "besnik",
-  "_voice_options": "Speko only: besnik (male, history), arta (female narrator), driton (soft night voice), merita (female), xheli (cheerful). Backup Speko voice is picked automatically.",
-  "palettes": [
-    "day",
-    "night",
-    "pastel"
-  ],
-  "voice_rate": "-5%",
-  "ambience": "own",
-  "_ambience_options": "random | rain | ocean | wind | stream | own (files in sounds/) | none",
-  "ambience_volume": 1.0,
+ "channel_name": "Imani: Dialogje Islame",
+ "script_model": "github:openai/gpt-4.1",
+ "_script_model_options": "github:openai/gpt-4.1 (free via GitHub Models, falls back to Cloudflare Llama) | cloudflare:@cf/... (free, shares the image allowance) | gemini:<model> (needs Google billing for some accounts) | claude:claude-sonnet-5-5 (paid)",
+ "quran_edition_arabic": "quran-uthmani",
+ "quran_edition_albanian": "sq.ahmeti",
+ "translation_credit": "Përkthimi i Kuranit: Sherif Ahmeti",
+ "arabic_credit": "Teksti arab i Kuranit: Tanzil Project (tanzil.net)",
+ "voice": "besnik",
+ "_voice_options": "Speko only: besnik (male, history), arta (female narrator), driton (soft night voice), merita (female), xheli (cheerful). Backup Speko voice is picked automatically.",
+ "palettes": [
+  "day",
+  "night",
+  "pastel"
+ ],
+ "voice_rate": "-5%",
+ "ambience": "own",
+ "_ambience_options": "random | rain | ocean | wind | stream | own (files in sounds/) | none",
+ "ambience_volume": 1.0,
+ "short": {
+  "width": 1080,
+  "height": 1920,
+  "max_seconds": 60
+ },
+ "long": {
+  "width": 1920,
+  "height": 1080
+ },
+ "fonts": {
+  "caption": "Montserrat ExtraBold",
+  "serif": "Lora",
+  "arabic": "Amiri",
+  "latin": "Montserrat"
+ },
+ "background_queries": [
+  "clouds sky timelapse",
+  "ocean waves calm",
+  "desert dunes",
+  "forest light rays",
+  "mountains mist",
+  "rain window",
+  "starry night sky",
+  "sunrise landscape"
+ ],
+ "closing_line": "Nëse ky mesazh të preku zemrën, shpërndaje me një vëlla apo motër. Abonohu te Imani për më shumë.",
+ "base_tags": [
+  "islam",
+  "islam shqip",
+  "kurani",
+  "kuran shqip",
+  "ajete",
+  "imani",
+  "feja islame",
+  "musliman",
+  "dialogje islame",
+  "këshilla islame"
+ ],
+ "youtube": {
+  "timezone": "Europe/Belgrade",
+  "publish_time": {
+   "hira": "12:00",
+   "short": "17:00",
+   "long": "17:00",
+   "recitation": "19:00",
+   "daily": "12:00"
+  },
+  "_publish_time_note": "Local time the video goes public. If the run happens after this time, it publishes immediately.",
+  "category_id": "27",
+  "language": "sq",
+  "playlists": {
+   "short": "",
+   "long": ""
+  },
+  "_playlists_note": "Optional: paste playlist IDs (the part after list= in the playlist URL).",
+  "made_for_kids": false,
+  "contains_synthetic_media": true,
+  "_contains_synthetic_media_note": "true = YouTube's 'altered or synthetic content' label, because the voice is AI-generated."
+ },
+ "weekly_plan": {
   "short": {
-    "width": 1080,
-    "height": 1920,
-    "max_seconds": 60
+   "mon": "history",
+   "tue": "history",
+   "wed": "history",
+   "thu": "history",
+   "fri": "history",
+   "sat": "history",
+   "sun": "history"
   },
-  "long": {
-    "width": 1920,
-    "height": 1080
-  },
-  "fonts": {
-    "caption": "Montserrat ExtraBold",
-    "serif": "Lora",
-    "arabic": "Amiri",
-    "latin": "Montserrat"
-  },
-  "background_queries": [
-    "clouds sky timelapse",
-    "ocean waves calm",
-    "desert dunes",
-    "forest light rays",
-    "mountains mist",
-    "rain window",
-    "starry night sky",
-    "sunrise landscape"
-  ],
-  "closing_line": "Nëse ky mesazh të preku zemrën, shpërndaje me një vëlla apo motër. Abonohu te Imani për më shumë.",
-  "base_tags": [
-    "islam",
-    "islam shqip",
-    "kurani",
-    "kuran shqip",
-    "ajete",
-    "imani",
-    "feja islame",
-    "musliman",
-    "dialogje islame",
-    "këshilla islame"
-  ],
-  "youtube": {
-    "timezone": "Europe/Belgrade",
-    "publish_time": {
-      "hira": "12:00",
-      "short": "17:00",
-      "long": "17:00",
-      "recitation": "19:00"
-    },
-    "_publish_time_note": "Local time the video goes public. If the run happens after this time, it publishes immediately.",
-    "category_id": "27",
-    "language": "sq",
-    "playlists": {
-      "short": "",
-      "long": ""
-    },
-    "_playlists_note": "Optional: paste playlist IDs (the part after list= in the playlist URL).",
-    "made_for_kids": false,
-    "contains_synthetic_media": true,
-    "_contains_synthetic_media_note": "true = YouTube's 'altered or synthetic content' label, because the voice is AI-generated."
-  },
-  "weekly_plan": {
-    "short": {
-      "mon": "history",
-      "tue": "history",
-      "wed": "history",
-      "thu": "history",
-      "fri": "history",
-      "sat": "history",
-      "sun": "history"
-    },
-    "long": "history",
-    "_note": "Format per day: history = Islamic history story (maps + scenes); reflection = Quran verse + reflection."
-  },
-  "image_vision_check": true,
-  "recitation_no_text": {
-    "count": 1,
-    "_note": "The first N recitations with no_text in state/history.json are made with no text on screen (picture loop only); after that the Arabic + Albanian text comes back. Raise count for more."
-  },
-  "chapter_cards": true,
-  "_styles": "hira = geography history Short 12:00 | ebabil = illustrated long history video + teaser Short 17:00 | sure = recitation 19:00. Never mixed.",
-  "hira_start": "2026-12-22",
-  "_ambience_note": "Background nasheed: normalized to -35 LUFS (~20 LU under the voice at -15) then ducked while the narrator speaks. 1.0 = that level; 0.7 = quieter, 1.3 = a little louder.",
-  "recitation_paused": false,
-  "_recitation_paused_note": "true = no daily recitation until the seamless loop videos are ready (asked 22 Dec).",
-  "ebabil_identity": false,
-  "_ebabil_identity": "true = Ebabil videos use the 'Viti i Elefantit' identity (purple night, silhouettes, gold, pill captions). Off until the owner approves the test."
+  "long": "history",
+  "_note": "Format per day: history = Islamic history story (maps + scenes); reflection = Quran verse + reflection."
+ },
+ "image_vision_check": true,
+ "recitation_no_text": {
+  "count": 1,
+  "_note": "The first N recitations with no_text in state/history.json are made with no text on screen (picture loop only); after that the Arabic + Albanian text comes back. Raise count for more."
+ },
+ "chapter_cards": true,
+ "_styles": "ebabil = long history video + teaser Short 17:00 on history_days | daily = one Short 12:00 on the other days | sure = recitation 19:00. (hira = old geography Short, only by hand.)",
+ "hira_start": "2026-12-22",
+ "_ambience_note": "Background nasheed: normalized to -35 LUFS (~20 LU under the voice at -15) then ducked while the narrator speaks. 1.0 = that level; 0.7 = quieter, 1.3 = a little louder.",
+ "recitation_paused": false,
+ "_recitation_paused_note": "true = no daily recitation until the seamless loop videos are ready (asked 22 Dec).",
+ "ebabil_identity": false,
+ "_ebabil_identity": "true = Ebabil videos use the 'Viti i Elefantit' identity (purple night, silhouettes, gold, pill captions). Off until the owner approves the test.",
+ "history_days": [
+  "sun",
+  "wed"
+ ],
+ "_history_days": "Long history video + its teaser Short (17:00) only on these days.",
+ "daily_short": {
+  "mon": "dua",
+  "tue": "advice",
+  "thu": "dua",
+  "fri": "advice",
+  "sat": "story",
+  "_note": "The one Short (12:00) on the other days: story | advice | dua, from topics_shorts.json."
+ }
 }

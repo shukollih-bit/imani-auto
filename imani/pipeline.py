@@ -7,6 +7,7 @@ import random
 import re
 import shutil
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import cv2
 
@@ -78,6 +79,35 @@ def today_history_topic(date, style="ebabil"):
     return None
 
 
+def pick_daily(cfg, wanted=None):
+    """The daily Short: (type, item). The weekday gives the type (config "daily_short"), the item is the one
+    not used yet, then the one used longest ago. wanted = an item id, or a type, for a run by hand."""
+    lists = {k: v for k, v in load_json(ROOT / "topics_shorts.json").items() if isinstance(v, list)}
+    for k, items in lists.items():
+        for it in items:
+            if it["id"] == wanted:
+                return k, it
+    day = DAYS[dt.datetime.now(ZoneInfo(cfg["youtube"].get("timezone", "Europe/Belgrade"))).weekday()]
+    k = wanted if wanted in lists else cfg.get("daily_short", {}).get(day, "story")
+    used = [u.get("topic") for u in _history()["used"]]
+    last = {it["id"]: max((i for i, u in enumerate(used) if u == it["id"]), default=-1) for it in lists[k]}
+    return k, min(lists[k], key=lambda it: last[it["id"]])
+
+
+SURAH_NAMES = {10: "Junus", 13: "Rad", 17: "Isra", 18: "Kehf", 19: "Merjem", 20: "Taha", 21: "Enbija", 25: "Furkan",
+               36: "Jasin", 49: "Huxhurat", 67: "Mulk", 71: "Nuh"}
+
+
+def _closing(script, link):
+    """The Short leads to the long video: a fixed last line, never written by the AI."""
+    name = SURAH_NAMES.get(link)
+    if name and script.get("scenes"):
+        script["scenes"].append({"narration": f"Suren {name} të plotë e gjen në kanalin tonë.", "highlight": f"Suren {name}",
+                                 "visual": {"type": "image", "prompt": "open Quran on a wooden stand by a bright window with "
+                                            "a green garden outside, no people", "setting": "open book by a window"}})
+    return script
+
+
 def pick_reflection():
     themes = load_json(ROOT / "topics.json")["themes"]
     used = _history()["used"]
@@ -109,8 +139,31 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     W, H = (cfg["short"]["width"], cfg["short"]["height"]) if kind == "short" else (cfg["long"]["width"], cfg["long"]["height"])
     vertical = H > W
 
+    link = None     # surah number of the matching long video
+    daily_type = None
+    if style == "daily":
+        daily_type, item = pick_daily(cfg, topic)
+        topic, link = item, item.get("link")
+        fmt = "reflection" if daily_type == "dua" else "history"
+        print(f"[daily] {daily_type}: {item['id']}")
     verses, record = [], {"date": date.isoformat(), "kind": kind, "format": fmt}
-    if fmt == "history":
+    if style == "daily":
+        if daily_type == "dua":
+            verses = [quran.get_verse(topic["ref"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])]
+            write = lambda: llm.reflection(topic["theme"], verses[0], kind)   # noqa: E731
+            record["refs"] = [topic["ref"]]
+        elif daily_type == "advice":
+            write = lambda: llm.advice(topic)   # noqa: E731
+        else:
+            write = lambda: llm.history(topic, kind, style=style)   # noqa: E731
+        script = _cached(out_root, date, "daily", topic["id"], write, demo)
+        from .writer import fix_all, has_broken_letters
+        script = _closing(fix_all(script), link)
+        if any(has_broken_letters(t) for t in json.dumps(script, ensure_ascii=False).split('"')):
+            raise RuntimeError("broken letters in the script, not making this video")
+        script["title"] = topic["title"]
+        record.update(topic=topic["id"], style=style); theme_name = topic["title"]
+    elif fmt == "history":
         topic = topic or today_history_topic(date, style) or pick_history_topic(0 if style == "ebabil" else 1)
         teaser = style == "ebabil" and kind == "short"
         print(f"[{kind}/history/{style}{' teaser' if teaser else ''}] {topic['title']}")
@@ -118,6 +171,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
                          lambda: llm.history(topic, kind, teaser=teaser, style=style), demo)
         record["topic"] = topic["id"]; theme_name = topic["title"]
         record["style"] = style
+        link = topic.get("link")
         from .writer import fix_all, has_broken_letters
         script = fix_all(script)
         bad = [t for t in json.dumps(script, ensure_ascii=False).split('"') if has_broken_letters(t)]
@@ -125,6 +179,9 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
             raise RuntimeError(f"broken letters in the script, not making this video: {bad[:3]}")
         if teaser:
             record["teaser"] = True
+            script["title"] = topic.get("yt_short") or script["title"]
+        elif kind == "long":   # the title people search for, never one the AI made up
+            script["title"] = topic.get("yt_title") or topic["title"]
     else:
         theme, ref = pick_reflection()
         v = quran.get_verse(ref, cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
@@ -242,7 +299,9 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     uses_maps = base is not None and not base.synthetic
     meta = seo.build(kind, script, verses, cfg, chapters,
                      extra_credit="Hartat: NASA Blue Marble, Natural Earth." if uses_maps else "")
-    if fmt == "history":
+    if link:
+        meta["link_surah"] = link
+    if fmt == "history" or style == "daily":
         meta["topic"] = record["topic"]
         meta["teaser"] = bool(record.get("teaser"))
         meta["style"] = style

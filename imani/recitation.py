@@ -63,6 +63,10 @@ def _get_file(url):
     raise RuntimeError(f"download failed {url}: {last}")
 
 
+def surah_arabic_name(n, cfg):
+    return _get(SURAH_API.format(n=n, ar=cfg["quran_edition_arabic"], sq=cfg["quran_edition_albanian"]))["data"][0]["name"]
+
+
 def surah_text(n, ar_ed, sq_ed):
     data = _get(SURAH_API.format(n=n, ar=ar_ed, sq=sq_ed))["data"]
     ar, sq = data[0], data[1]
@@ -379,7 +383,11 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         thumb_bg = work / "thumb_bg.jpg"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "4", "-i", str(imgs[0]), "-frames:v", "1",
                         str(thumb_bg)], check=True)
-    thumbs.make_thumbnail(thumb_bg, out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
+    if short:
+        thumbs.make_thumbnail(thumb_bg, out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
+    else:   # a person that fits the topic, the surah's name in large Arabic, a few big words
+        thumbs.make_surah_thumbnail(scenery.thumb_picture(th) or thumb_bg, out_dir / "thumbnail.jpg",
+                                    surah_arabic_name(th["surah"], cfg), th["thumbnail_text"], cfg["fonts"])
 
     # 4. metadata (no AI needed). Never a claim the video does not keep: with no text on screen, nothing
     # about a translation or the Arabic text in the title, the about line or the credits.
@@ -412,7 +420,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     ])
     tags = list(dict.fromkeys(th["tags"] + ["kuran", "kurani shqip", "recitim kurani", rc["name"].lower()]))
     meta = {"title": title[:100], "description": desc, "tags": tags, "hashtags": ["#kurani", "#islam", "#imani"],
-            "kind": "short" if short else "long", "format": "recitation", "theme": th["id"], "palette": palette,
+            "kind": "short" if short else "long", "format": "recitation", "surah": 0 if short else th["surah"], "theme": th["id"], "palette": palette,
             "duration_sec": round(total, 1), "categoryId": cfg.get("youtube", {}).get("category_id", "27")}
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 

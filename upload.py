@@ -59,6 +59,17 @@ def body_for(meta, ycfg, when):
     }
 
 
+def surah_video(log, n):
+    """The long video of surah n: the chosen best one (surah_videos.json), else the newest that is already public."""
+    f = ROOT / "surah_videos.json"
+    best = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if best.get(str(n)):
+        return best[str(n)]
+    now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return next((r["video_id"] for r in reversed(log) if r.get("surah") == n and r.get("video_id")
+                 and (r.get("status") == "public" or (r.get("publish_at") or "9") <= now)), None)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "out"))
@@ -108,6 +119,8 @@ def main():
             slot_kind = "recitation" if meta.get("format") == "recitation" and "recitation" in ycfg.get("publish_time", {}) else kind
             if meta.get("style") == "hira" and "hira" in ycfg.get("publish_time", {}):
                 slot_kind = "hira"
+            if meta.get("style") == "daily" and "daily" in ycfg.get("publish_time", {}):
+                slot_kind = "daily"
             when = publish_at(slot_kind, ycfg, seen.get(slot_kind, 0))
             seen[slot_kind] = seen.get(slot_kind, 0) + 1
         if private_only:
@@ -118,6 +131,10 @@ def main():
                             and r.get("kind") == "long" and r.get("video_id")), None)
             if long_id and "youtu.be/" + long_id not in meta["description"]:
                 meta["description"] = f"▶️ Historia e plotë: https://youtu.be/{long_id}\n\n" + meta["description"]
+        if meta.get("link_surah"):   # Shorts and stories lead to the full surah
+            sid = surah_video(log, meta["link_surah"])
+            if sid and "youtu.be/" + sid not in meta["description"]:
+                meta["description"] = f"📖 Surja e plotë: https://youtu.be/{sid}\n\n" + meta["description"]
         body = body_for(meta, ycfg, when)
         if private_only:
             body["status"]["privacyStatus"] = "private"
@@ -152,7 +169,7 @@ def main():
 
         rec = {"date": dt.datetime.now(ZoneInfo(ycfg.get("timezone", "Europe/Belgrade"))).date().isoformat(), "kind": kind, "format": meta.get("format", ""), "topic": meta.get("topic", ""),
                "style": meta.get("style", "sure" if meta.get("format") == "recitation" else ""),
-               "teaser": bool(meta.get("teaser")), "remake": bool(meta.get("remake")), "video_id": vid, "title": meta["title"],
+               "teaser": bool(meta.get("teaser")), "remake": bool(meta.get("remake")), "surah": meta.get("surah", 0), "video_id": vid, "title": meta["title"],
                "publish_at": when, "thumbnail": thumb_ok, "status": st.get("privacyStatus"), "locked": locked}
         (folder / "uploaded.json").write_text(json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
         log.append(rec)

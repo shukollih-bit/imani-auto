@@ -1,9 +1,9 @@
 """Decides what today's run should make, so the schedule can fire several times a day.
 GitHub's scheduled runs are often late (sometimes many hours), so the workflow wakes up
 every 2 hours and this script schedules only what hasn't been uploaded yet today:
-- Hira style: 1 history Short with maps + painted scenes, its own story (public 12:00)
-- Ebabil style: 1 long illustrated history video + its teaser Short, same story (public 17:00)
-- Sure: 1 full-surah recitation with paradise-nature loops (public 19:00)
+- On config "history_days": 1 long history video + its teaser Short, same story (public 17:00)
+- On the other days: 1 daily Short - Quran story, advice or dua (public 12:00)
+- Sure: 1 full-surah recitation (public 19:00)
 Writes tasks=, kind=, count= and skip= to $GITHUB_OUTPUT."""
 import datetime as dt
 import json
@@ -29,7 +29,7 @@ def style_of(r):
     return r.get("style") or "ebabil"
 
 
-done = {"ebabil_long": 0, "ebabil_short": 0, "hira": 0, "sure": 0}
+done = {"ebabil_long": 0, "ebabil_short": 0, "daily": 0, "sure": 0}
 for r in today_logs:
     if r.get("remake"):
         continue
@@ -40,12 +40,14 @@ for r in today_logs:
         done[st] += 1
 
 tasks = []
-if done["ebabil_long"] < 1:
-    tasks.append("long")      # long first: the teaser Short then uses the same story
-if done["ebabil_short"] < 1:
-    tasks.append("short")
-if done["hira"] < 1 and today_str >= cfg.get("hira_start", "2000-01-01"):
-    tasks.append("hira")
+weekday = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"][today.weekday()]
+if weekday in cfg.get("history_days", []):
+    if done["ebabil_long"] < 1:
+        tasks.append("long")      # long first: the teaser Short then uses the same story
+    if done["ebabil_short"] < 1:
+        tasks.append("short")
+elif done["daily"] < 1:
+    tasks.append("daily")
 if done["sure"] < 1 and not cfg.get("recitation_paused"):
     tasks.append("recitation")
 
@@ -56,8 +58,8 @@ groups = []
 hist = [t for t in tasks if t in ("long", "short")]
 if hist:
     groups.append({"name": "ebabil", "tasks": " ".join(hist)})
-if "hira" in tasks:
-    groups.append({"name": "hira", "tasks": "hira"})
+if "daily" in tasks:
+    groups.append({"name": "daily", "tasks": "daily"})
 if "recitation" in tasks:
     groups.append({"name": "recitation", "tasks": "recitation"})
 print(f"{today:%a %Y-%m-%d %H:%M} local: tasks={tasks or 'none'} (done today: {done})")

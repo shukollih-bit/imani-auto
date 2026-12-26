@@ -100,7 +100,12 @@ SURAH_NAMES = {10: "Junus", 13: "Rad", 17: "Isra", 18: "Kehf", 19: "Merjem", 20:
 
 def _closing(script, link):
     """The Short leads to the long video: a fixed last line, never written by the AI."""
-    name = SURAH_NAMES.get(link)
+    from upload import LOG, surah_video
+    try:
+        on_channel = surah_video(json.loads(LOG.read_text(encoding="utf-8")), link) if link else None
+    except Exception:
+        on_channel = None
+    name = SURAH_NAMES.get(link) if on_channel else None     # never point to a surah that is not public
     if name and script.get("scenes"):
         script["scenes"].append({"narration": f"Suren {name} të plotë e gjen në kanalin tonë.", "highlight": f"Suren {name}",
                                  "visual": {"type": "image", "prompt": "open Quran on a wooden stand by a bright window with "

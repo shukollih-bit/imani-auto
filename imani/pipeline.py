@@ -255,7 +255,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
             mo = v.get("motion") if v.get("motion") in motions else motions[i % 4]
             if vertical and mo in ("in", "out"):
                 mo = "left" if i % 2 else "right"   # square image on a tall screen: pan across it
-            dim = 0.38 if v.get("type") == "verse" else 0.0
+            dim = 0.42 if v.get("type") == "verse" and style == "daily" else 0.38 if v.get("type") == "verse" else \
+                (0.24 if i == 0 else 0.10) if style == "daily" else 0.0   # bright pictures: white text stays readable
             it["make"] = (lambda p, m, dm: lambda d: ImageScene(p, W, H, d, m, dm, palette))(sc.get("image"), mo, dim)
 
     # 4. subtitles, sound, render

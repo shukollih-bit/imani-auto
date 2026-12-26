@@ -31,12 +31,16 @@ def make_surah_thumbnail(bg_image, out_jpg, arabic_name, text, fonts):
     import numpy as np
     W, H = 1280, 720
     img = cv2.imread(str(bg_image))
-    if img.shape[1] / img.shape[0] < 1.4:      # a square picture: on the right, its left edge mirrored behind the words
-        P = 960
+    if img.shape[1] / img.shape[0] < 1.4:      # a square picture: on the right; behind the words only its soft colours
+        P = 880
         img = cv2.resize(img, (P, P), interpolation=cv2.INTER_AREA if img.shape[0] > P else cv2.INTER_LANCZOS4)
-        y0 = int((P - H) * 0.30)
+        y0 = int((P - H) * 0.22)
         img = img[y0:y0 + H]
-        img = np.hstack([cv2.GaussianBlur(img[:, :W - P][:, ::-1], (0, 0), 3), img])
+        edge = cv2.GaussianBlur(np.hstack([img[:, :W - P][:, ::-1], img]), (0, 0), 55).astype(np.float32)
+        sharp = np.hstack([np.zeros((H, W - P, 3), np.uint8), img]).astype(np.float32)
+        a = np.clip((np.arange(W, dtype=np.float32) - (W - P)) / 170, 0, 1)[None, :, None]
+        a = a * a * (3 - 2 * a)
+        img = sharp * a + edge * (1 - a)
     else:
         sc = max(W / img.shape[1], H / img.shape[0])
         img = cv2.resize(img, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_LANCZOS4)

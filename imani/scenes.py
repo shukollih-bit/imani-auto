@@ -88,7 +88,7 @@ PERSON = ("seen from behind, back to the camera, face not visible, the whole per
 THUMB_STYLE = ("real photograph, wide shot, warm soft backlight, rich fresh greens, creamy golden highlights, gentle glow, "
                "date palms and a small stream far behind, feel-good mood, no text, no watermark")
 THUMB = {
-    "maryam_pregnancy": "a pregnant woman in a long cream dress and long headscarf, framed from her shoulders to her knees, head outside the picture, both hands resting on her belly",
+    "maryam_pregnancy": "close-up of two hands resting gently on a pregnant belly in a long cream dress, only the middle of the body in the picture, cropped below the neck",
     "maryam_mothers": "a mother in a long cream dress and long headscarf carrying her baby on her shoulder",
     "luqman_mothers": "a mother in a long dress and headscarf holding the hand of her small child",
     "anbiya_children": "a husband and wife in modest clothes, she wears a long headscarf, looking at an empty wooden cradle",
@@ -122,7 +122,7 @@ def thumb_picture(theme):
     if what == NIGHT_THUMB:
         style = THUMB_STYLE.replace("warm soft backlight, ", "").replace("creamy golden highlights, ", "")
     try:
-        person = "face not visible, modest simple clothes, on the right side of the picture" if "head outside" in what else PERSON
+        person = "no head, no face, on the right side of the picture" if "below the neck" in what else PERSON
         return imagegen.generate_exact(f"{what}. {person}. {style}.")
     except Exception as e:
         print(f"::warning::thumbnail picture: {e} - using a still of the video")

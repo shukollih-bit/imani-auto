@@ -311,6 +311,14 @@
    "topic": "andalus",
    "style": "ebabil",
    "teaser": true
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "maryam_pregnancy",
+   "no_text": false,
+   "scene": "flower_meadow"
   }
  ]
 }

@@ -3,13 +3,13 @@ name: Imani auto videos
 on:
   schedule:
     # GitHub often starts scheduled runs late, so it wakes every 2 hours (06:17-22:17 local);
-    # plan.py schedules only what hasn't been uploaded yet today: 1 long history video + its teaser Short
-    # (both public 17:00) and 1 full-surah recitation (public 19:00). A failed part is retried by the next wake-up.
+    # plan.py schedules only what hasn't been uploaded yet today: on Sunday and Wednesday 1 long history video + its
+    # teaser Short (17:00), on the other days 1 daily Short (12:00), and every day 1 full surah (19:00). A failed part is retried by the next wake-up.
     - cron: "17 5-21/2 * * *"
   workflow_dispatch:
     inputs:
       kind:
-        description: "hira (geography Short) | both (Ebabil long + teaser) | long | short | recitation"
+        description: "daily (story / advice / dua Short) | hira (geography Short) | both (Ebabil long + teaser) | long | short | recitation"
         default: "short"
       count:
         description: "how many"
@@ -21,7 +21,7 @@ on:
         description: "recitation only: mulk_sleep, maryam_pregnancy, kahf_friday, yasin, rahman_calm, waqiah_rizq (empty = next)"
         default: ""
       topic:
-        description: "history only: a topic id from topics_history.json, e.g. hudaybiyyah (empty = next in line)"
+        description: "a topic id from topics_history.json (history) or topics_shorts.json (daily; also story / advice / dua). Empty = next in line"
         default: ""
       remake:
         description: "true = a replacement for a broken video (not counted as today's daily video)"

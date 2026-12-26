@@ -87,6 +87,12 @@ EBABIL = ("flat minimal 2D vector illustration, every person, animal and buildin
           "lots of empty sky, clean simple shapes, no outlines, no texture, no text, wide shot")
 
 
+# The daily Shorts: the colours of the channel's palm video, bright and fresh.
+FRESH = ("real photograph, vertical-friendly wide shot, bright soft natural light, rich fresh deep greens, creamy highlights, "
+         "gentle warm glow, clear blue or cream sky, smooth harmonious colours, sharp detail, peaceful feel-good mood, "
+         "not dark, not grey, no haze")
+
+
 def build_prompt(prompt, setting="", palette="day"):
     if not is_safe_prompt(prompt):
         print(f"[imagegen] unsafe prompt replaced: {prompt[:80]}")
@@ -94,6 +100,8 @@ def build_prompt(prompt, setting="", palette="day"):
     prompt = re.sub(r"(warm )?golden[- ]hour|golden light|sunset glow", "", prompt, flags=re.I)
     if STYLE_MODE == "ebabil":
         return f"{prompt.strip().rstrip('.')}. {EBABIL}. {SAFETY}."
+    if STYLE_MODE == "fresh":
+        return f"{prompt.strip().rstrip('.')}. {FRESH}. {SAFETY}."
     style = PHOTO_STYLE if palette == "blush" else ILLUSTRATED if STYLE_MODE == "illustrated" else STYLE
     return f"{prompt.strip().rstrip('.')}. {style}, {PALETTES.get(palette, PALETTES['day'])}, {COLOUR}. {SAFETY}."
 

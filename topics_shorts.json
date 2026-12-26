@@ -1,0 +1,240 @@
+{
+ "_note": "The one daily Short (12:00) on days without a history video. config.json -> daily_short says which type on which day. 'link' = surah number of the matching long video. Only the listed points may be used; dua verses come word for word from the Quran source.",
+ "story": [
+  {
+   "id": "s_merjem_hurma",
+   "title": "Merjemja dhe pema e hurmës 🌴 | Tregim nga Kurani #shorts",
+   "link": 19,
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Merjem",
+    "Merjemja u largua në një vend të vetmuar",
+    "Dhembjet e lindjes e sollën te trungu i një hurme",
+    "Asaj iu tha të mos pikëllohej, poshtë saj kishte një burim uji",
+    "Iu tha ta tundte trungun e hurmës që t'i binin hurma të freskëta"
+   ]
+  },
+  {
+   "id": "s_ibrahim_zjarri",
+   "title": "Zjarri që nuk e dogji Ibrahimin a.s. 🔥 | Tregim nga Kurani #shorts",
+   "link": 21,
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Enbija",
+    "Ibrahimi a.s. e thirri popullin të linte idhujt",
+    "Ai i theu idhujt, përveç më të madhit",
+    "Populli vendosi ta digjte",
+    "Allahu e urdhëroi zjarrin të bëhej i ftohtë dhe shpëtim për Ibrahimin a.s."
+   ]
+  },
+  {
+   "id": "s_100_vjet",
+   "title": "Njeriu që u zgjua pas 100 vitesh 😳 | Tregim nga Kurani #shorts",
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Bekare",
+    "Një njeri kaloi pranë një qyteti të rrënuar dhe pyeti si do ta ringjallë Allahu",
+    "Allahu e la të vdekur njëqind vjet, pastaj e ringjalli",
+    "Ai mendoi se kishte qëndruar një ditë a pjesë të ditës",
+    "Ushqimi dhe pija e tij nuk ishin prishur",
+    "Emri i tij nuk përmendet në Kuran"
+   ]
+  },
+  {
+   "id": "s_musa_lumi",
+   "title": "Foshnja në lumë 🌊 | Nëna e Musait a.s. #shorts",
+   "link": 20,
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Taha dhe Suren Kasas",
+    "Faraoni i vriste djemtë e porsalindur",
+    "Nëna e Musait a.s. u frymëzua ta vendoste foshnjën në një arkë dhe në lumë",
+    "Familja e Faraonit e gjeti",
+    "Motra e tij e ndoqi nga larg",
+    "Allahu ia ktheu foshnjën nënës që të mos pikëllohej"
+   ]
+  },
+  {
+   "id": "s_milingona",
+   "title": "Milingona që e bëri Sulejmanin a.s. të buzëqeshte 🐜 | Tregim nga Kurani #shorts",
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Neml",
+    "Ushtria e Sulejmanit a.s. arriti te lugina e milingonave",
+    "Një milingonë i paralajmëroi të tjerat të hynin në banesat e tyre",
+    "Sulejmani a.s. buzëqeshi nga fjalët e saj",
+    "Ai iu lut Allahut që ta bënte falënderues"
+   ]
+  },
+  {
+   "id": "s_dy_kopshte",
+   "title": "Kishte gjithçka, e humbi krejt 😢 | Njeriu me dy kopshtet #shorts",
+   "link": 18,
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Kehf",
+    "Një njeri kishte dy kopshte të bukura me rrush e hurma",
+    "Ai u mburr me pasurinë dhe mendoi se nuk do të zhdukej kurrë",
+    "Shoku i tij e këshilloi të kujtonte Allahun",
+    "Kopshti u shkatërrua dhe ai u pendua"
+   ]
+  }
+ ],
+ "advice": [
+  {
+   "id": "a_prinder",
+   "title": "5 mënyra si t'u bësh mirë prindërve 🤲 #shorts",
+   "link": 17,
+   "points": [
+    "U fol me fjalë të buta dhe mos i ndërprit",
+    "Vizitoji ose telefonoji shpesh",
+    "Ndihmoji pa pritur të ta kërkojnë",
+    "Bëj lutje për ta çdo ditë",
+    "Kërkoju falje nëse i ke lënduar"
+   ]
+  },
+  {
+   "id": "a_xhuma",
+   "title": "5 gjëra që mos t'i harrosh ditën e Xhuma 🕌 #shorts",
+   "link": 18,
+   "points": [
+    "Pastrohu dhe vish rroba të pastra",
+    "Shko herët në xhami",
+    "Dëgjoje hutben në qetësi",
+    "Lexo ose dëgjo Suren Kehf",
+    "Bëj shumë lutje dhe salavate"
+   ]
+  },
+  {
+   "id": "a_gjumi",
+   "title": "5 gjëra para gjumit për një natë të qetë 🌙 #shorts",
+   "link": 67,
+   "points": [
+    "Merr abdes",
+    "Lëre telefonin larg shtratit",
+    "Fali ata që të kanë lënduar",
+    "Lexo ose dëgjo pak Kuran",
+    "Kujtoje Allahun dhe bëj nijet për namazin e sabahut"
+   ]
+  },
+  {
+   "id": "a_zemra",
+   "title": "Të rëndon zemra? 5 gjëra që e qetësojnë 🤍 #shorts",
+   "link": 13,
+   "points": [
+    "Kujtoje Allahun me gjuhë e me zemër",
+    "Falu pa nxitim",
+    "Dëgjo Kuran",
+    "Fol me Allahun në lutje për atë që të mundon",
+    "Kërko shoqëri të mirë dhe fol me dikë që i beson"
+   ]
+  },
+  {
+   "id": "a_namazi",
+   "title": "Si të përqendrohesh në namaz? 5 këshilla #shorts",
+   "points": [
+    "Fike zërin e telefonit",
+    "Merr abdes pa nxitim",
+    "Mëso kuptimin e asaj që lexon",
+    "Mos e lër namazin për minutën e fundit",
+    "Bëji lëvizjet qetë, pa nguti"
+   ]
+  },
+  {
+   "id": "a_kurani",
+   "title": "Si ta lexosh Kuranin çdo ditë? 5 këshilla 📖 #shorts",
+   "link": 36,
+   "points": [
+    "Fillo me pak ajete, por çdo ditë",
+    "Zgjidh të njëjtën orë",
+    "Lexo edhe përkthimin",
+    "Dëgjo recitim kur je në rrugë",
+    "Nëse humb një ditë, vazhdo të nesërmen"
+   ]
+  },
+  {
+   "id": "a_ramazani",
+   "title": "5 përgatitje për Ramazanin që duhet t'i nisësh tani 🌙 #shorts",
+   "points": [
+    "Nëse ke ditë agjërimi borxh, planifiko t'i kompensosh",
+    "Fillo leximin e Kuranit që tani",
+    "Mëso rregullat bazë të agjërimit",
+    "Lër një zakon të keq para se të vijë Ramazani",
+    "Lutu që ta arrish Ramazanin me shëndet"
+   ]
+  },
+  {
+   "id": "a_gjuha",
+   "title": "Para se të flasësh për dikë, mendo për këto 4 gjëra 🤐 #shorts",
+   "link": 49,
+   "points": [
+    "Kurani e ndalon përgojimin",
+    "Pyet veten: a do ta thoja po të ishte këtu?",
+    "Ndërroje temën kur nis përgojimi",
+    "Nëse ke gabuar, kërko falje dhe fol mirë për atë person"
+   ]
+  }
+ ],
+ "dua": [
+  {
+   "id": "d_junus",
+   "ref": "21:87",
+   "theme": "Dua për qetësim dhe dalje nga vështirësia (lutja e Junusit a.s.)",
+   "title": "Dua për qetësim kur je në vështirësi 🤲 | Lutja e Junusit a.s. #shorts",
+   "link": 10
+  },
+  {
+   "id": "d_martesa",
+   "ref": "25:74",
+   "theme": "Dua për martesë, bashkëshort dhe fëmijë të mbarë",
+   "title": "Dua për martesë dhe familje të mbarë 🤍 | Sureja Furkan #shorts",
+   "link": 25
+  },
+  {
+   "id": "d_prinderit",
+   "ref": "17:24",
+   "theme": "Dua për prindërit",
+   "title": "Dua për nënën dhe babanë 🤲 | Sureja Isra #shorts",
+   "link": 17
+  },
+  {
+   "id": "d_dituria",
+   "ref": "20:114",
+   "theme": "Dua për provim dhe dituri",
+   "title": "Dua për provim dhe dituri 📖 | Sureja Taha #shorts",
+   "link": 20
+  },
+  {
+   "id": "d_sherimi",
+   "ref": "21:83",
+   "theme": "Dua për shërim (lutja e Ejubit a.s.)",
+   "title": "Dua për shërim 🤲 | Lutja e Ejubit a.s. #shorts",
+   "link": 21
+  },
+  {
+   "id": "d_femije",
+   "ref": "21:89",
+   "theme": "Dua për ata që duan fëmijë (lutja e Zekerijasë a.s.)",
+   "title": "Dua për ata që duan fëmijë 🤲 | Lutja e Zekerijasë a.s. #shorts",
+   "link": 21
+  },
+  {
+   "id": "d_puna",
+   "ref": "28:24",
+   "theme": "Dua për punë dhe mirësi (lutja e Musait a.s.)",
+   "title": "Dua për punë dhe mirësi 🤲 | Lutja e Musait a.s. #shorts"
+  },
+  {
+   "id": "d_dynja_ahiret",
+   "ref": "2:201",
+   "theme": "Dua për të mira në dynja dhe Ahiret",
+   "title": "Dua për të mira në dynja dhe Ahiret 🤲 | Sureja Bekare #shorts"
+  },
+  {
+   "id": "d_zemra",
+   "ref": "3:8",
+   "theme": "Dua që zemra të mbetet në udhëzim",
+   "title": "Dua që zemra të mos largohet nga udhëzimi 🤍 #shorts"
+  }
+ ]
+}

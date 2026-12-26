@@ -2,6 +2,185 @@
  "_note": "History topics. 'anchors' are facts the script must stay consistent with. 'places' are keys from imani/places.py. Add topics freely.",
  "topics": [
   {
+   "id": "ashab_kahf",
+   "title": "Shokët e Shpellës: të rinjtë që fjetën 309 vjet",
+   "places": [],
+   "anchors": [
+    "Tregimi është në Suren Kehf",
+    "Disa të rinj besimtarë u strehuan në një shpellë për të ruajtur besimin",
+    "Kurani thotë se qëndruan në shpellë 300 vjet dhe shtuan 9",
+    "Me ta ishte edhe qeni i tyre",
+    "Numrin e tyre të saktë e di vetëm Allahu"
+   ],
+   "yt_title": "Historia e Shokëve të Shpellës | Ashabul-Kehf: të rinjtë që fjetën 309 vjet",
+   "yt_short": "Fjetën 309 vjet në një shpellë 😳 | Shokët e Shpellës #shorts",
+   "link": 18
+  },
+  {
+   "id": "yunus_fish",
+   "title": "Junusi a.s. në barkun e peshkut: lutja nga errësira",
+   "places": [],
+   "anchors": [
+    "Tregimi i Junusit a.s. është në Kuran, në disa sure",
+    "Ai u largua nga populli i tij dhe hipi në një anije",
+    "U hodh në det dhe e gëlltiti një peshk i madh",
+    "Në errësirë ai iu lut Allahut dhe kërkoi falje",
+    "Allahu e shpëtoi, dhe populli i tij më vonë besoi"
+   ],
+   "yt_title": "Historia e Junusit a.s. në Barkun e Peshkut | Lutja nga errësira",
+   "yt_short": "Në barkun e peshkut, në errësirë 🐋 | Historia e Junusit a.s. #shorts",
+   "link": 10
+  },
+  {
+   "id": "qarun",
+   "title": "Karuni: thesari që e gëlltiti toka",
+   "places": [],
+   "anchors": [
+    "Tregimi i Karunit është në Suren Kasas",
+    "Karuni ishte nga populli i Musait a.s. dhe ishte shumë i pasur",
+    "Çelësat e thesareve të tij i rëndonin një grup burrash të fortë",
+    "Ai u mburr se pasurinë e fitoi me diturinë e vet",
+    "Allahu e fundosi në tokë atë dhe shtëpinë e tij"
+   ],
+   "yt_title": "Historia e Karunit | Thesaret që i gëlltiti toka",
+   "yt_short": "Toka e gëlltiti me gjithë thesaret 😳 | Karuni #shorts"
+  },
+  {
+   "id": "nuh_ark",
+   "title": "Historia e Nuhut a.s.: anija dhe përmbytja e madhe",
+   "places": [],
+   "link": 71,
+   "yt_title": "Historia e Nuhut a.s. | Anija dhe përmbytja e madhe",
+   "yt_short": "E tallnin pse ndërtonte anije 🌊 | Historia e Nuhut a.s. #shorts",
+   "anchors": [
+    "Tregimi është në Kuran, sidomos në Suren Hud dhe Suren Nuh",
+    "Nuhu a.s. qëndroi mes popullit të tij 950 vjet",
+    "Pak njerëz i besuan",
+    "Ai ndërtoi anijen sipas urdhrit të Allahut, ndërsa paria e popullit e tallte",
+    "Në anije hipën besimtarët dhe nga një çift prej çdo lloji",
+    "Uji erdhi nga qielli dhe shpërtheu nga toka",
+    "Një bir i tij nuk pranoi të hipte dhe u mbyt",
+    "Anija u ndal në Xhudij"
+   ]
+  },
+  {
+   "id": "yusuf_story",
+   "title": "Historia e Jusufit a.s.: nga pusi te thesaret e Egjiptit",
+   "places": [],
+   "yt_title": "Historia e Jusufit a.s. | Nga pusi te thesaret e Egjiptit",
+   "yt_short": "Vëllezërit e hodhën në pus 😢 | Historia e Jusufit a.s. #shorts",
+   "anchors": [
+    "Tregimi është në Suren Jusuf",
+    "Jusufi a.s. pa në ëndërr njëmbëdhjetë yje, diellin dhe hënën",
+    "Vëllezërit e hodhën në një pus",
+    "Një karvan e nxori dhe u shit në Egjipt",
+    "U burgos padrejtësisht",
+    "Ai e shpjegoi ëndrrën e mbretit për shtatë lopë të majme dhe shtatë të dobëta",
+    "Iu besuan depot e vendit",
+    "Ai i fali vëllezërit dhe u bashkua me babanë e tij"
+   ]
+  },
+  {
+   "id": "musa_sea",
+   "title": "Historia e Musait a.s.: deti që u nda në dysh",
+   "places": [],
+   "link": 20,
+   "yt_title": "Historia e Musait a.s. dhe Faraonit | Deti që u nda në dysh",
+   "yt_short": "Deti para, ushtria mbrapa 🌊 | Historia e Musait a.s. #shorts",
+   "anchors": [
+    "Tregimi është në shumë sure, p.sh. Taha, Shuara dhe Kasas",
+    "Musai a.s. u dërgua te Faraoni bashkë me vëllanë e tij Harunin a.s.",
+    "Faraoni i ndoqi me ushtri",
+    "Musai a.s. i ra detit me shkop dhe deti u nda",
+    "Musai a.s. dhe ata që ishin me të shpëtuan",
+    "Faraoni dhe ushtria e tij u mbytën"
+   ]
+  },
+  {
+   "id": "sulejman_saba",
+   "title": "Historia e Sulejmanit a.s. dhe mbretëreshës së Sabasë",
+   "places": [],
+   "yt_title": "Historia e Sulejmanit a.s. | Zogu pupëzë dhe mbretëresha e Sabasë",
+   "anchors": [
+    "Tregimi është në Suren Neml",
+    "Sulejmanit a.s. iu mësua gjuha e shpendëve",
+    "Pupëza (hudhudi) i solli lajm nga Sabaja për një mbretëreshë që adhuronte me popullin e saj diellin",
+    "Sulejmani a.s. i dërgoi një letër",
+    "Froni i saj u soll para tij",
+    "Ajo pranoi besimin në Allahun, Zotin e botëve"
+   ]
+  },
+  {
+   "id": "two_gardens",
+   "title": "Njeriu me dy kopshtet: pasuria që humbi në një natë",
+   "places": [],
+   "link": 18,
+   "yt_title": "Historia e Njeriut me Dy Kopshtet | Pasuria që humbi krejt",
+   "anchors": [
+    "Tregimi është në Suren Kehf",
+    "Një njeri kishte dy kopshte me rrush, të rrethuara me hurma, dhe një lumë mes tyre",
+    "Ai u mburr para shokut të tij dhe mendoi se kopshti nuk do të shkatërrohej kurrë",
+    "Shoku i tij besimtar e këshilloi të kujtonte Allahun",
+    "Kopshti u shkatërrua dhe ai u pendua"
+   ]
+  },
+  {
+   "id": "thamud",
+   "title": "Themudët: populli që gdhendi shtëpi në shkëmbinj",
+   "places": [
+    "madinah",
+    "tabuk"
+   ],
+   "anchors": [
+    "Populli Themud përmendet në Kuran",
+    "Ata gdhendnin shtëpi në shkëmbinj malesh",
+    "Mbetjet e Hixhrit (Medain Salih) ndodhen në veriperëndim të Arabisë",
+    "Ata e therën devenë që ishte shenjë nga Allahu, dhe u shkatërruan"
+   ],
+   "yt_title": "Historia e Popullit Themud | Shtëpitë e gdhendura në shkëmb"
+  },
+  {
+   "id": "dhulqarnejn",
+   "title": "Dhul-Karnejni dhe pengesa prej hekuri",
+   "places": [],
+   "link": 18,
+   "yt_title": "Historia e Dhul-Karnejnit | Pengesa kundër Jexhuxhëve dhe Mexhuxhëve",
+   "anchors": [
+    "Tregimi është në Suren Kehf",
+    "Dhul-Karnejnit iu dha pushtet në tokë dhe ai udhëtoi në perëndim e në lindje",
+    "Një popull i kërkoi mbrojtje nga Jexhuxhi dhe Mexhuxhi",
+    "Ai ndërtoi një pengesë me copa hekuri dhe bakër të shkrirë mes dy maleve, pa kërkuar pagesë",
+    "Kush ishte ai në histori nuk dihet me siguri"
+   ]
+  },
+  {
+   "id": "ad_iram",
+   "title": "Populli Ad dhe qyteti Irem: era që zgjati 8 ditë",
+   "places": [
+    "sanaa"
+   ],
+   "anchors": [
+    "Populli Ad përmendet disa herë në Kuran",
+    "Ata jetonin në jug të Arabisë, në zonën El-Ahkaf",
+    "Kurani përmend Iremin me shtylla të larta",
+    "Ata u shkatërruan nga një erë e fortë që zgjati shtatë net dhe tetë ditë"
+   ],
+   "yt_title": "Historia e Popullit Ad | Era që zgjati shtatë net e tetë ditë"
+  },
+  {
+   "id": "zamzam",
+   "title": "Zemzemi: burimi që nuk shteron prej mijëra vitesh",
+   "places": [
+    "makkah"
+   ],
+   "anchors": [
+    "Zemzemi është burim pranë Qabes në Mekë",
+    "Haxheri vrapoi shtatë herë mes kodrave Safa dhe Merve duke kërkuar ujë për djalin e saj Ismailin",
+    "Haxhinjtë sot e përsërisin këtë ecje: quhet sa'j",
+    "Uji i Zemzemit pihet nga miliona haxhinj çdo vit"
+   ]
+  },
+  {
    "id": "hijra",
    "title": "Hixhra: rruga nga Meka në Medinë",
    "places": [
@@ -321,84 +500,6 @@
     "Ushtria muslimane ishte rreth 10.000 veta",
     "Idhujt rreth Qabes u hoqën",
     "Pejgamberi a.s. i fali banorët e Mekës që e kishin përndjekur"
-   ]
-  },
-  {
-   "id": "zamzam",
-   "title": "Zemzemi: burimi që nuk shteron prej mijëra vitesh",
-   "places": [
-    "makkah"
-   ],
-   "anchors": [
-    "Zemzemi është burim pranë Qabes në Mekë",
-    "Haxheri vrapoi shtatë herë mes kodrave Safa dhe Merve duke kërkuar ujë për djalin e saj Ismailin",
-    "Haxhinjtë sot e përsërisin këtë ecje: quhet sa'j",
-    "Uji i Zemzemit pihet nga miliona haxhinj çdo vit"
-   ]
-  },
-  {
-   "id": "ashab_kahf",
-   "title": "Shokët e Shpellës: të rinjtë që fjetën 309 vjet",
-   "places": [],
-   "anchors": [
-    "Tregimi është në Suren Kehf",
-    "Disa të rinj besimtarë u strehuan në një shpellë për të ruajtur besimin",
-    "Kurani thotë se qëndruan në shpellë 300 vjet dhe shtuan 9",
-    "Me ta ishte edhe qeni i tyre",
-    "Numrin e tyre të saktë e di vetëm Allahu"
-   ]
-  },
-  {
-   "id": "qarun",
-   "title": "Karuni: thesari që e gëlltiti toka",
-   "places": [
-    "cairo"
-   ],
-   "anchors": [
-    "Tregimi i Karunit është në Suren Kasas",
-    "Karuni ishte nga populli i Musait a.s. dhe ishte shumë i pasur",
-    "Çelësat e thesareve të tij i rëndonin një grup burrash të fortë",
-    "Ai u mburr se pasurinë e fitoi me diturinë e vet",
-    "Allahu e fundosi në tokë atë dhe shtëpinë e tij"
-   ]
-  },
-  {
-   "id": "ad_iram",
-   "title": "Populli Ad dhe qyteti Irem: era që zgjati 8 ditë",
-   "places": [
-    "sanaa"
-   ],
-   "anchors": [
-    "Populli Ad përmendet disa herë në Kuran",
-    "Ata jetonin në jug të Arabisë, në zonën El-Ahkaf",
-    "Kurani përmend Iremin me shtylla të larta",
-    "Ata u shkatërruan nga një erë e fortë që zgjati shtatë net dhe tetë ditë"
-   ]
-  },
-  {
-   "id": "thamud",
-   "title": "Themudët: populli që gdhendi shtëpi në shkëmbinj",
-   "places": [
-    "madinah",
-    "tabuk"
-   ],
-   "anchors": [
-    "Populli Themud përmendet në Kuran",
-    "Ata gdhendnin shtëpi në shkëmbinj malesh",
-    "Mbetjet e Hixhrit (Medain Salih) ndodhen në veriperëndim të Arabisë",
-    "Ata e therën devenë që ishte shenjë nga Allahu, dhe u shkatërruan"
-   ]
-  },
-  {
-   "id": "yunus_fish",
-   "title": "Junusi a.s. në barkun e peshkut: lutja nga errësira",
-   "places": [],
-   "anchors": [
-    "Tregimi i Junusit a.s. është në Kuran, në disa sure",
-    "Ai u largua nga populli i tij dhe hipi në një anije",
-    "U hodh në det dhe e gëlltiti një peshk i madh",
-    "Në errësirë ai iu lut Allahut dhe kërkoi falje",
-    "Allahu e shpëtoi, dhe populli i tij më vonë besoi"
    ]
   },
   {

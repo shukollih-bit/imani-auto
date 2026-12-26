@@ -1,0 +1,51 @@
+name: Test the new thumbnails + daily Short (nothing is posted)
+on:
+  workflow_dispatch:
+    inputs:
+      thumbs: {description: "surah theme ids, space between", default: "isra_parents"}
+      daily: {description: "daily Short: item id or story / advice / dua (empty = none)", default: ""}
+permissions:
+  contents: write
+  models: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      SPEKO_API_KEY: ${{ secrets.SPEKO_API_KEY }}
+      GITHUB_TOKEN: ${{ github.token }}
+      THUMBS: ${{ inputs.thumbs }}
+      DAILY: ${{ inputs.daily }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          mkdir -p ~/.local/share/fonts data/models /tmp/p && cp fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
+          pip install -q -r requirements.txt
+          curl -fsSL -o data/models/FSRCNN_x2.pb https://raw.githubusercontent.com/Saafke/FSRCNN_Tensorflow/master/models/FSRCNN_x2.pb || rm -f data/models/FSRCNN_x2.pb
+      - run: |
+          python -u - <<'PY'
+          import json, os
+          from imani import recitation, scenes, thumbs
+          cfg = json.load(open("config.json")); T = {t["id"]: t for t in json.load(open("recitations.json"))["themes"]}
+          for i in os.environ["THUMBS"].split():
+              pic = scenes.thumb_picture(T[i]); print(i, pic)
+              if pic:
+                  name = recitation.surah_arabic_name(T[i]["surah"], cfg); print(name)
+                  thumbs.make_surah_thumbnail(pic, f"/tmp/p/{i}.jpg", name, T[i]["thumbnail_text"], cfg["fonts"])
+          PY
+      - if: ${{ env.DAILY != '' }}
+        run: |
+          python -u run.py daily --topic "$DAILY"
+          V=$(ls out/*/video.mp4); ffmpeg -y -loglevel error -i $V -vf scale=720:-2 -c:v libx264 -crf 25 -c:a aac /tmp/p/short.mp4
+          ffmpeg -y -loglevel error -i $V -vf "fps=1/4,scale=300:-2,tile=8x2" -frames:v 1 /tmp/p/short.jpg
+          cp out/*/metadata.json out/*/script.json out/*/thumbnail.jpg /tmp/p/
+      - if: always()
+        run: |
+          cd /tmp/p && git init -q -b previews-strategy && git add . && git -c user.name=imani-bot -c user.email=b@users.noreply.github.com commit -qm "strategy test"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:previews-strategy

@@ -24,6 +24,65 @@ def _lines(text, max_chars):
     return lines + ([cur] if cur else [])
 
 
+def make_surah_thumbnail(bg_image, out_jpg, arabic_name, text, fonts):
+    """Surah videos, like the channel's best one: bright picture with the person on the right, the surah's name in
+    large golden Arabic and 2-5 big Albanian words on the left."""
+    import cv2
+    import numpy as np
+    W, H = 1280, 720
+    img = cv2.imread(str(bg_image))
+    if img.shape[1] / img.shape[0] < 1.4:      # a square picture: on the right; behind the words only its soft colours
+        P = 880
+        img = cv2.resize(img, (P, P), interpolation=cv2.INTER_AREA if img.shape[0] > P else cv2.INTER_LANCZOS4)
+        y0 = int((P - H) * 0.22)
+        img = img[y0:y0 + H]
+        edge = cv2.GaussianBlur(np.hstack([img[:, :W - P][:, ::-1], img]), (0, 0), 55).astype(np.float32)
+        sharp = np.hstack([np.zeros((H, W - P, 3), np.uint8), img]).astype(np.float32)
+        a = np.clip((np.arange(W, dtype=np.float32) - (W - P)) / 170, 0, 1)[None, :, None]
+        a = a * a * (3 - 2 * a)
+        img = sharp * a + edge * (1 - a)
+    else:
+        sc = max(W / img.shape[1], H / img.shape[0])
+        img = cv2.resize(img, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_LANCZOS4)
+        y0, x0 = int((img.shape[0] - H) * 0.45), (img.shape[1] - W) // 2
+        img = img[y0:y0 + H, x0:x0 + W]
+    img = img.astype(np.float32)
+    x = np.linspace(0, 1, W, dtype=np.float32)
+    shade = 0.46 + 0.54 * np.clip((x - 0.38) / 0.34, 0, 1) ** 1.2        # dark only behind the words
+    img = np.clip((img * 1.06 + 4) * shade[None, :, None], 0, 255).astype(np.uint8)
+    prepared, ass = Path(out_jpg).with_suffix(".bg.png"), Path(out_jpg).with_suffix(".ass")
+    cv2.imwrite(str(prepared), img)
+    lines = _lines(_esc(text), 13)
+    longest = max(len(re.sub(r"\*", "", ln)) for ln in lines)
+    size = min(132, int(1260 / max(8, longest)), int(350 / len(lines)))
+    body = re.sub(r"\*(.+?)\*", lambda m: "{\\c" + GOLD + "}" + m.group(1) + "{\\c&HFFFFFF&}", "\\N".join(lines))
+    letters = len(re.sub(r"[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]", "", arabic_name))
+    ar_size = min(350, int(3150 / max(9, letters)))
+    ass.write_text(f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Ar,{fonts['arabic']},{ar_size},&H008FD8F5,&H000000FF,&H00101820,&H78000000,0,0,0,0,100,100,0,0,1,3,3,5,0,0,0,1
+Style: Sq,{fonts['caption']},{size},&H00FFFFFF,&H000000FF,&H00101010,&H78000000,-1,0,0,0,100,100,0,0,1,4,3,5,0,0,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:05.00,Ar,,0,0,0,,{{\\pos(400,195)}}{arabic_name}
+Dialogue: 1,0:00:00.00,0:00:05.00,Sq,,0,0,0,,{{\\pos(400,510)}}{body}
+""", encoding="utf-8")
+    a = str(ass).replace("\\", "/").replace(":", "\\:")
+    fontsdir = Path(__file__).resolve().parent.parent / "fonts"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(prepared), "-frames:v", "1", "-vf",
+                    f"subtitles='{a}':fontsdir='{fontsdir}'", "-q:v", "2", str(out_jpg)], check=True)
+    ass.unlink(missing_ok=True); prepared.unlink(missing_ok=True)
+    return out_jpg
+
+
 def make_thumbnail(bg_image, out_jpg, text, fonts, vertical):
     W, H = (1080, 1920) if vertical else (1280, 720)
     ass_path = Path(out_jpg).with_suffix(".ass")

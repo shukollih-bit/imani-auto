@@ -4,8 +4,6 @@ on:
     inputs:
       thumbs: {description: "surah theme ids, space between", default: "isra_parents"}
       daily: {description: "daily Short: item id or story / advice / dua (empty = none)", default: ""}
-  push:
-    branches: [strategy]
 permissions:
   contents: write
   models: read
@@ -19,7 +17,7 @@ jobs:
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       SPEKO_API_KEY: ${{ secrets.SPEKO_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
-      THUMBS: ${{ inputs.thumbs || 'isra_parents maryam_pregnancy anbiya_children mulk_sleep' }}
+      THUMBS: ${{ inputs.thumbs }}
       DAILY: ${{ inputs.daily }}
     steps:
       - uses: actions/checkout@v4

@@ -88,7 +88,7 @@ PERSON = ("seen from behind, back to the camera, face not visible, the whole per
 THUMB_STYLE = ("real photograph, wide shot, warm soft backlight, rich fresh greens, creamy golden highlights, gentle glow, "
                "date palms and a small stream far behind, feel-good mood, no text, no watermark")
 THUMB = {
-    "maryam_pregnancy": "close-up of two hands resting gently on a pregnant belly in a long cream dress, only the middle of the body in the picture, cropped below the neck",
+    "maryam_pregnancy": "close-up of two hands resting gently on a pregnant belly, modest long cream dress with long sleeves to the wrists, the end of a cream headscarf falling over the chest, no hair, only the middle of the body in the picture, cropped below the neck",
     "maryam_mothers": "a mother in a long cream dress and long headscarf carrying her baby on her shoulder",
     "luqman_mothers": "a mother in a long dress and headscarf holding the hand of her small child",
     "anbiya_children": "a husband and wife in modest clothes, she wears a long headscarf, looking at an empty wooden cradle",
@@ -102,7 +102,7 @@ THUMB = {
     "taha_anxiety": "a man in a simple long shirt sitting on a stone by the stream, shoulders relaxed",
     "rad_heart": "a woman in a long headscarf sitting on the grass by the stream",
     "rahman_calm": "a woman in a long headscarf standing in a meadow of white flowers",
-    "junus_shifa": "a person in a long simple robe with both hands raised in prayer by a calm lake",
+    "junus_shifa": "a man in a long simple robe with both hands raised in prayer by a calm lake",
     "feth_success": "a young student with a backpack walking up a green hill path toward the light",
     "ibrahim_bereqet": "a farmer in simple clothes in a field of tall ripe wheat",
     "talak_rizq": "a man in a simple long shirt walking on a path through green fields toward the light",
@@ -110,7 +110,7 @@ THUMB = {
     "kahf_friday": "a man in a clean white robe walking toward a small village mosque among palms",
     "yasin": "a man in a long simple robe sitting on the grass reading an open book",
 }
-NIGHT_THUMB = "a person in a long simple robe sitting by a still pool, calm moonlit night, deep blue sky full of stars, creamy moonlight"
+NIGHT_THUMB = "a man with short hair in a long simple robe sitting by a still pool, calm moonlit night, deep blue sky full of stars, creamy moonlight"
 
 
 def thumb_picture(theme):

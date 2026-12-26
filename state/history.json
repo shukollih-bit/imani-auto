@@ -296,6 +296,21 @@
    "format": "history",
    "topic": "mansa_musa",
    "style": "hira"
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "long",
+   "format": "history",
+   "topic": "andalus",
+   "style": "ebabil"
+  },
+  {
+   "date": "2026-12-26",
+   "kind": "short",
+   "format": "history",
+   "topic": "andalus",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

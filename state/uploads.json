@@ -581,5 +581,35 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-26",
+  "kind": "long",
+  "format": "history",
+  "topic": "andalus",
+  "style": "ebabil",
+  "teaser": false,
+  "remake": false,
+  "video_id": "BJrBGYHvO0U",
+  "title": "Kordoba: qyteti i dritës në andaluzi",
+  "publish_at": "2026-12-26T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-26",
+  "kind": "short",
+  "format": "history",
+  "topic": "andalus",
+  "style": "ebabil",
+  "teaser": true,
+  "remake": false,
+  "video_id": "lJMvUYdXK5I",
+  "title": "Kordoba e artë, qyteti që ndriçoi andaluzi",
+  "publish_at": "2026-12-26T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

@@ -31,10 +31,18 @@ def make_surah_thumbnail(bg_image, out_jpg, arabic_name, text, fonts):
     import numpy as np
     W, H = 1280, 720
     img = cv2.imread(str(bg_image))
-    sc = max(W / img.shape[1], H / img.shape[0])
-    img = cv2.resize(img, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_LANCZOS4)
-    y0, x0 = int((img.shape[0] - H) * 0.45), (img.shape[1] - W) // 2
-    img = img[y0:y0 + H, x0:x0 + W].astype(np.float32)
+    if img.shape[1] / img.shape[0] < 1.4:      # a square picture: on the right, its left edge mirrored behind the words
+        P = 960
+        img = cv2.resize(img, (P, P), interpolation=cv2.INTER_AREA if img.shape[0] > P else cv2.INTER_LANCZOS4)
+        y0 = int((P - H) * 0.30)
+        img = img[y0:y0 + H]
+        img = np.hstack([cv2.GaussianBlur(img[:, :W - P][:, ::-1], (0, 0), 3), img])
+    else:
+        sc = max(W / img.shape[1], H / img.shape[0])
+        img = cv2.resize(img, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA if sc < 1 else cv2.INTER_LANCZOS4)
+        y0, x0 = int((img.shape[0] - H) * 0.45), (img.shape[1] - W) // 2
+        img = img[y0:y0 + H, x0:x0 + W]
+    img = img.astype(np.float32)
     x = np.linspace(0, 1, W, dtype=np.float32)
     shade = 0.46 + 0.54 * np.clip((x - 0.38) / 0.34, 0, 1) ** 1.2        # dark only behind the words
     img = np.clip((img * 1.06 + 4) * shade[None, :, None], 0, 255).astype(np.uint8)

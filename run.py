@@ -36,6 +36,9 @@ class LLM:
     def advice(self, item):
         return story.write_advice(self.model, item)
 
+    def dua(self, item, verse):
+        return story.write_dua(self.model, item, verse)
+
 
 # ---------------- offline demo ----------------
 def demo_speak(text, voice, rate, out_mp3):
@@ -106,6 +109,9 @@ class DemoLLM:
 
     def advice(self, item):
         return DEMO_HISTORY
+
+    def dua(self, item, verse):
+        return DEMO_REFLECTION
 
 
 DEMO_VERSE = {"ref": "2:153", "surah": 2, "ayah": 153, "surah_name": "Al-Baqara",

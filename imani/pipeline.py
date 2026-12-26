@@ -150,7 +150,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     if style == "daily":
         if daily_type == "dua":
             verses = [quran.get_verse(topic["ref"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])]
-            write = lambda: llm.reflection(topic["theme"], verses[0], kind)   # noqa: E731
+            write = lambda: llm.dua(topic, verses[0])   # noqa: E731
             record["refs"] = [topic["ref"]]
         elif daily_type == "advice":
             write = lambda: llm.advice(topic)   # noqa: E731
@@ -198,6 +198,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     eb_new = fmt == "history" and style == "ebabil" and (cfg.get("ebabil_identity") or os.environ.get("EBABIL_IDENTITY") == "1")
     if eb_new:
         palette = "ebabil"     # one fixed look for every Ebabil video (the channel's identity)
+    if style == "daily":
+        palette = "day"        # the palm video's fresh colours (imagegen.FRESH), no grey or pastel wash
     print(f"[{kind}] colour mood: {palette}")
 
     # 1. voice, scene by scene (scene length = its narration)
@@ -224,7 +226,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         print(f"[short] warning: {total:.0f}s – longer than a classic Short")
 
     # 2. images (API) before rendering
-    imagegen.STYLE_MODE = "ebabil" if eb_new else ("illustrated" if (fmt == "history" and style == "ebabil") else "painted")
+    imagegen.STYLE_MODE = "fresh" if style == "daily" else "ebabil" if eb_new else ("illustrated" if (fmt == "history" and style == "ebabil") else "painted")
     captions.LOOK = "ebabil" if eb_new else "default"
     for sc in scenes:
         v = sc["visual"]

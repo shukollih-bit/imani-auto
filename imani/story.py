@@ -56,7 +56,7 @@ META = """ "title": "SEO title, 45-60 chars, main search phrase first; normal Al
 
 
 STORY = """VISUAL STYLE: no map scenes: every visual is {"type": "image"} - painted landscapes, places, objects and small
-silhouettes seen from behind. This is a story FROM THE QURAN: tell only what the listed facts say, in your own simple
+silhouettes seen from behind, bright and rich in colour. Do not use "the traveler". This is a story FROM THE QURAN: tell only what the listed facts say, in your own simple
 words, and say which surah it is in. No extra details from other sources, no invented dialogue. Never show a prophet:
 show the place, the sea, the fire, the tree, the animal, never the person."""
 
@@ -133,6 +133,35 @@ def _ensure_maps(script, topic, kind):
     return script
 
 
+FRESH = """PICTURES FOR THIS SHORT (this replaces the rule about "the traveler": do NOT use him): bright, fresh, feel-good
+scenes in soft natural light: green meadows, date palms, clear streams, olive trees, blue sky, white flowers, a sunny
+simple home, a garden, a bright mosque courtyard. People only from behind, in simple modest clothes. No dark rooms,
+no lanterns, no monks, no robes with hoods. A different place in every scene."""
+
+
+def write_dua(model, item, verse):
+    """The daily dua Short: hook, the verse word for word (read by the system), then what it means for today."""
+    prompt = f"""{RULES}
+
+Write a very short YouTube Short about this dua from the Quran: "{item['theme']}".
+The verse (Sherif Ahmeti translation, {verse['surah_name']} {verse['ayah']}) is: "{verse['albanian']}"
+Exactly 5 scenes:
+ 1. hook, 7-12 words, a warm question or sentence for someone who needs exactly this dua now, with "headline"
+    (4-7 words, 1-2 *gold* words, e.g. "Mësoje këtë *dua*"). No reproach, no doubt about the viewer's life.
+ 2. {{"visual": {{"type": "verse", "prompt": "bright calm nature behind the text", "setting": "..."}}, "narration": ""}} - the system reads the verse
+ 3. 8-13 words: what this dua asks for, in simple words, true to the verse above
+ 4. 8-13 words: when or how to say it today (for example after a prayer, before sleep, in your own words too)
+ 5. 6-11 words: ask to save it or to share it with someone who needs it
+Never promise a result, never say it heals or is guaranteed, no hadith, no numbers of repetitions.
+{FRESH}
+{SCENE_SCHEMA}
+
+Return JSON:
+{{"scenes": [...],
+{META}}}"""
+    return _two_pass(model, prompt, "short")
+
+
 def write_advice(model, item):
     """The daily advice Short: only the points in topics_shorts.json, one or two scenes each."""
     prompt = f"""{RULES}
@@ -144,7 +173,8 @@ Do not add other religious claims, rewards, numbers or promises (never "Allahu d
 guaranteed or healed). 8-11 scenes, each narration 7-14 words, spoken warmly to one person ("ti").
 Scene 1 is the hook and must include "headline": a 5-9 word Albanian hook with 1-3 *gold* words.
 Last scene: one warm sentence that asks to share it with someone who needs it.
-Every visual is {{"type": "image"}} (no maps): calm everyday scenes, hands, homes, nature, a mosque courtyard.
+Every visual is {{"type": "image"}} (no maps).
+{FRESH}
 {SCENE_SCHEMA}
 
 Return JSON:

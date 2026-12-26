@@ -83,12 +83,12 @@ def loop(theme, work, W, H):
 
 
 # ---------- thumbnail pictures: one person (or family) that fits the topic, never a face
-PERSON = ("full figure small in the frame, standing on the right side, seen completely from behind, face not visible, "
-          "modest simple clothes, left half of the picture open and calm")
+PERSON = ("seen from behind, back to the camera, face not visible, the whole person from head to knees in the frame with air "
+          "above the head, on the right side of the picture, modest simple clothes, the left side open and calm")
 THUMB_STYLE = ("real photograph, wide shot, warm soft backlight, rich fresh greens, creamy golden highlights, gentle glow, "
                "date palms and a small stream far behind, feel-good mood, no text, no watermark")
 THUMB = {
-    "maryam_pregnancy": "a pregnant woman in a long cream dress and long headscarf, hands resting on her belly",
+    "maryam_pregnancy": "a pregnant woman in a long cream dress and long headscarf, framed from her shoulders to her knees, head outside the picture, both hands resting on her belly",
     "maryam_mothers": "a mother in a long cream dress and long headscarf carrying her baby on her shoulder",
     "luqman_mothers": "a mother in a long dress and headscarf holding the hand of her small child",
     "anbiya_children": "a husband and wife in modest clothes, she wears a long headscarf, looking at an empty wooden cradle",
@@ -122,7 +122,8 @@ def thumb_picture(theme):
     if what == NIGHT_THUMB:
         style = THUMB_STYLE.replace("warm soft backlight, ", "").replace("creamy golden highlights, ", "")
     try:
-        return imagegen.generate_exact(f"{what}. {PERSON}. {style}.")
+        person = "face not visible, modest simple clothes, on the right side of the picture" if "head outside" in what else PERSON
+        return imagegen.generate_exact(f"{what}. {person}. {style}.")
     except Exception as e:
         print(f"::warning::thumbnail picture: {e} - using a still of the video")
         return None

@@ -19,7 +19,7 @@ jobs:
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       SPEKO_API_KEY: ${{ secrets.SPEKO_API_KEY }}
       GITHUB_TOKEN: ${{ github.token }}
-      THUMBS: ${{ inputs.thumbs || 'isra_parents furkan_marriage maryam_pregnancy taha_anxiety' }}
+      THUMBS: ${{ inputs.thumbs || 'isra_parents nur_home maryam_pregnancy kahf_friday' }}
       DAILY: ${{ github.event_name == 'push' && 'd_martesa' || inputs.daily }}
     steps:
       - uses: actions/checkout@v4

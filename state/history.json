@@ -341,6 +341,14 @@
    "topic": "ashab_kahf",
    "style": "ebabil",
    "teaser": true
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "isra_parents",
+   "no_text": false,
+   "scene": "wheat_wind"
   }
  ]
 }

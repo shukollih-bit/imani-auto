@@ -326,6 +326,21 @@
    "format": "history",
    "topic": "s_merjem_hurma",
    "style": "daily"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "long",
+   "format": "history",
+   "topic": "ashab_kahf",
+   "style": "ebabil"
+  },
+  {
+   "date": "2026-12-27",
+   "kind": "short",
+   "format": "history",
+   "topic": "ashab_kahf",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

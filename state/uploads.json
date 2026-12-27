@@ -642,5 +642,37 @@
   "thumbnail": true,
   "status": "public",
   "locked": false
+ },
+ {
+  "date": "2026-12-27",
+  "kind": "long",
+  "format": "history",
+  "topic": "ashab_kahf",
+  "style": "ebabil",
+  "teaser": false,
+  "remake": false,
+  "surah": 0,
+  "video_id": "_C3IokL8m7M",
+  "title": "Historia e Shokëve të Shpellës | Ashabul-Kehf: të rinjtë që fjetën 309 vjet",
+  "publish_at": "2026-12-27T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
+ },
+ {
+  "date": "2026-12-27",
+  "kind": "short",
+  "format": "history",
+  "topic": "ashab_kahf",
+  "style": "ebabil",
+  "teaser": true,
+  "remake": false,
+  "surah": 0,
+  "video_id": "lgQBC7ChCq0",
+  "title": "Fjetën 309 vjet në një shpellë 😳 | Shokët e Shpellës #shorts",
+  "publish_at": "2026-12-27T16:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

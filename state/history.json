@@ -349,6 +349,16 @@
    "recitation": "isra_parents",
    "no_text": false,
    "scene": "wheat_wind"
+  },
+  {
+   "date": "2026-12-28",
+   "kind": "short",
+   "format": "reflection",
+   "refs": [
+    "21:87"
+   ],
+   "topic": "d_junus",
+   "style": "daily"
   }
  ]
 }

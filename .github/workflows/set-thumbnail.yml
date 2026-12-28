@@ -1,0 +1,29 @@
+name: Set a finished thumbnail
+# Puts the picture <theme>.jpg from the branch "previews-strategy" (made by "Test the new thumbnails") on a video.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id: {description: "YouTube video id", required: true}
+      theme: {description: "surah theme id = picture name", required: true}
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      VIDEO_ID: ${{ inputs.video_id }}
+      THEME: ${{ inputs.theme }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: {ref: previews-strategy, path: pics}
+      - run: pip install -q requests
+      - run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from imani import youtube
+          yt = next(v for v in vars(youtube).values() if isinstance(v, type) and hasattr(v, "set_thumbnail"))()
+          print("RESULT", yt.set_thumbnail(os.environ["VIDEO_ID"], Path("pics") / (os.environ["THEME"] + ".jpg")))
+          PY

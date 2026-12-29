@@ -61,7 +61,9 @@ META = """ "title": "SEO title, 45-60 chars, main search phrase first; normal Al
 STORY = """VISUAL STYLE: no map scenes: every visual is {"type": "image"} - painted landscapes, places, objects and small
 silhouettes seen from behind, bright and rich in colour. Do not use "the traveler". This is a story FROM THE QURAN: tell only what the listed facts say, in your own simple
 words, and say which surah it is in. No extra details from other sources, no invented dialogue. Never show a prophet:
-show the place, the sea, the fire, the tree, the animal, never the person."""
+show the place, the sea, the fire, the tree, the animal, never the person: when a sentence is about the prophet, the
+picture has NO people at all. If others are needed: tiny far silhouettes in long ancient robes. Every prompt says
+"ancient times, no modern clothes, no modern objects"."""
 
 
 def _places_hint():

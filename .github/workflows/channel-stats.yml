@@ -1,0 +1,66 @@
+name: Channel numbers and Short scripts (nothing is changed)
+
+# Prints the public numbers of the latest uploads and the text of earlier Shorts. Changes and posts nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      runs: {description: "run id:artifact name, separated by spaces (their scripts are printed)", default: ""}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      RUNS: ${{ inputs.runs }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - name: Numbers
+        run: |
+          python3 - <<'PY'
+          import os, requests
+          t = requests.post("https://oauth2.googleapis.com/token", data={"client_id": os.environ["YT_CLIENT_ID"],
+              "client_secret": os.environ["YT_CLIENT_SECRET"], "refresh_token": os.environ["YT_REFRESH_TOKEN"],
+              "grant_type": "refresh_token"}, timeout=30).json()["access_token"]
+          def get(path, **p):
+              r = requests.get("https://www.googleapis.com/youtube/v3/" + path, params=p, headers={"Authorization": "Bearer " + t}, timeout=30)
+              r.raise_for_status()
+              return r.json()
+          ch = get("channels", part="statistics,contentDetails", mine="true")["items"][0]
+          s = ch["statistics"]
+          print("CHANNEL", s.get("subscriberCount"), "subscribers", s.get("viewCount"), "views", s.get("videoCount"), "videos")
+          up, ids, page = ch["contentDetails"]["relatedPlaylists"]["uploads"], [], None
+          while len(ids) < 150:
+              r = get("playlistItems", part="contentDetails", playlistId=up, maxResults=50, **({"pageToken": page} if page else {}))
+              ids += [i["contentDetails"]["videoId"] for i in r["items"]]
+              page = r.get("nextPageToken")
+              if not page:
+                  break
+          for k in range(0, len(ids), 50):
+              for v in get("videos", part="snippet,statistics,contentDetails,status", id=",".join(ids[k:k + 50]))["items"]:
+                  st = v["statistics"]
+                  print("VIDEO", v["id"], v["status"].get("publishAt") or v["snippet"]["publishedAt"], v["status"]["privacyStatus"],
+                        v["contentDetails"]["duration"], "views", st.get("viewCount"), "likes", st.get("likeCount"),
+                        "comments", st.get("commentCount"), "|", v["snippet"]["title"])
+          PY
+      - name: Scripts
+        if: inputs.runs != ''
+        run: |
+          for p in $RUNS; do gh run download "${p%%:*}" -R "$GITHUB_REPOSITORY" -n "${p##*:}" -D "art/${p##*:}" || true; done
+          python3 - <<'PY'
+          import json, pathlib
+          for f in sorted(pathlib.Path("art").rglob("script.json")):
+              s = json.loads(f.read_text())
+              if len(s["scenes"]) > 20:
+                  continue
+              print("SCRIPT", s["title"], "| headline:", s["scenes"][0].get("headline"))
+              for x in s["scenes"]:
+                  print("   -", x.get("narration"))
+          PY

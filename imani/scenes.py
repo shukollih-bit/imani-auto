@@ -107,7 +107,7 @@ THUMB = {
     "ibrahim_bereqet": "a farmer in simple clothes in a field of tall ripe wheat",
     "talak_rizq": "a man in a simple long shirt walking on a path through green fields toward the light",
     "nuh_istigfar": "a man in a simple long robe with both hands raised in prayer in soft rain light",
-    "kahf_friday": "a man in a clean white robe walking toward a small village mosque among palms",
+    "kahf_friday": "a man with thick short dark hair, bareheaded, in a long simple white robe walking toward a small village mosque among palms",
     "yasin": "a man in a long simple robe sitting on the grass reading an open book",
 }
 NIGHT_THUMB = "a man with short hair in a long simple robe sitting by a still pool, calm moonlit night, deep blue sky full of stars, creamy moonlight"

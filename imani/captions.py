@@ -163,9 +163,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                       f"{headline_markup(title, 34)}")
             continue
         if sc.get("headline") and vertical:   # the hook: there from the first frame (no fade-in), big and easy to read
-            hook = headline_markup(sc["headline"].upper(), 14 if len(sc["headline"]) < 34 else 17)
+            words = re.sub(r"\*([^*]+)\*", lambda m: " ".join(f"*{w}*" for w in m.group(1).split()), sc["headline"].upper())
+            hook = headline_markup(words, 12 if len(sc["headline"]) < 34 else 15)
             longest = max(len(re.sub(r"\{[^}]*\}", "", ln)) for ln in hook.split("\\N"))
-            size = int(min(W * 0.15, W * 0.86 / (0.56 * longest)))      # as big as the longest line allows
+            size = int(min(W * 0.15, W * 0.86 / (0.53 * longest)))      # as big as the longest line allows
             hook = hook.replace("{\\c" + GOLD, "{\\c&H00DCFF&").replace("{\\r}", "{\\c&HFFFFFF&\\fscx100\\fscy100}")
             ev.append(f"Dialogue: 2,{_t(0)},{_t(e + 0.2)},Head,,0,0,0,,{{\\fad(0,200)\\fn{fonts['caption']}\\fs{size}\\c&HFFFFFF&"
                       f"\\3c&H000000&\\bord{max(5, size // 16)}\\shad4}}{hook}")

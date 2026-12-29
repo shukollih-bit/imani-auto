@@ -33,7 +33,7 @@ jobs:
           import json, os
           from imani import recitation, scenes, thumbs
           cfg = json.load(open("config.json")); T = {t["id"]: t for t in json.load(open("recitations.json"))["themes"]}
-          for i in os.environ["THUMBS"].split():
+          for i in [x for x in os.environ["THUMBS"].split() if x in T]:
               pic = scenes.thumb_picture(T[i]); print(i, pic)
               if pic:
                   name = recitation.surah_arabic_name(T[i]["surah"], cfg); print(name)

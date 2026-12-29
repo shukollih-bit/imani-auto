@@ -59,7 +59,7 @@ def make_punchy_thumbnail(bg_image, out_jpg, arabic_name, parts, fonts):
         return int(min(cap, width / (0.45 * max(1, len(txt)))))
 
     lines = [need]
-    if len(need) > 11 and " " in need:      # two lines, cut where the halves are most equal
+    if len(need) > 8 and " " in need:      # two lines, cut where the halves are most equal
         ws = need.split()
         cut = min(range(1, len(ws)), key=lambda i: max(len(" ".join(ws[:i])), len(" ".join(ws[i:]))))
         lines = [" ".join(ws[:cut]), " ".join(ws[cut:])]

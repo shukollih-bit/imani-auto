@@ -117,6 +117,18 @@ def fixed_lines(script, topic):
     return script
 
 
+def message_script(item):
+    """"Mesazh për ty": 5 handwritten sentences said to the viewer over one calm scene. No text model is used."""
+    lines = item["lines"]
+    plain = [ln.replace("*", "") for ln in lines]
+    return {"title": item["title"], "slug": item["id"], "thumbnail_text": lines[0], "seo_keyword": "mesazh islam shqip",
+            "description": " ".join(plain[:3]) + "\n\nNjë mesazh i shkurtër islam në shqip, për zemrën tënde.",
+            "tags": ["mesazh islam", "mesazh për ty", "fjalë të bukura islame", "motivim islam shqip", "këshilla islame"],
+            "hashtags": [],
+            "scenes": [{"narration": p, "message": ln, "highlight": "", "visual": {"type": "message", "prompt": item["scene"]}}
+                       for p, ln in zip(plain, lines)]}
+
+
 def _keep(topic):
     h = topic.get("hook")
     return f"""{KEEP}

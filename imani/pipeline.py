@@ -14,12 +14,14 @@ import cv2
 from . import quran, render, ambience, seo, thumbs, captions, imagegen
 from .numbers_sq import speakable, spoken_len
 from .tts import _estimate_words
-from .video import Timeline, ImageScene, encode, XFADE
+from .video import Timeline, ImageScene, LoopScene, encode, XFADE
 from .maps import Basemap, MapScene
 
 ROOT = Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "state" / "history.json"
 VERSE_INTRO = "Allahu i Madhëruar thotë në Kuranin Fisnik:"
+MESSAGE_STYLE = ("real photograph, vertical feel, calm and quiet mood, soft low light, deep dark tones with one gentle warm glow, "
+                 "cinematic, large simple dark area in the middle, no people, no animals close, no text, no watermark")
 GAP = 0.25
 DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
@@ -157,6 +159,9 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
             verses = [quran.get_verse(topic["ref"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])]
             write = lambda: llm.dua(topic, verses[0])   # noqa: E731
             record["refs"] = [topic["ref"]]
+        elif daily_type == "message":
+            from .story import message_script
+            write = lambda: message_script(topic)   # noqa: E731
         elif daily_type == "advice":
             write = lambda: llm.advice(topic)   # noqa: E731
         else:
@@ -212,6 +217,8 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     print(f"[{kind}] colour mood: {palette}")
 
     # 1. voice, scene by scene (scene length = its narration)
+    message = daily_type == "message"
+    gap = 0.6 if message else GAP      # a message breathes between its sentences
     scenes, t, mp3s = [], 0.0, []
     for i, sc in enumerate(script["scenes"]):
         vis = sc.get("visual", {}) or {}
@@ -227,10 +234,10 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
                        "verse": verses[0] if vis.get("type") == "verse" and verses else None,
                        "year": vis.get("year") if vis.get("type") == "map" else None})
         mp3s.append(mp3)
-        t += dur + GAP
-    total = t - GAP + 1.4
+        t += dur + gap
+    total = t - gap + (1.0 if message else 1.4)
     audio = work / "voice.mp3"
-    render.concat_audio(mp3s, GAP, audio)
+    render.concat_audio(mp3s, gap, audio)
     if kind == "short" and total > cfg["short"]["max_seconds"] + 1.4:
         print(f"[short] warning: {total:.0f}s – longer than a classic Short")
 
@@ -242,6 +249,18 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         if v.get("type") in ("image", "verse"):
             sc["image"] = imagegen.generate(v.get("prompt") or v.get("setting") or "", v.get("setting", ""),
                                             vision_check=cfg.get("image_vision_check", True), palette=palette)
+    msg_loop = None
+    if message:      # one calm picture, slowly alive for the whole Short
+        pic = None if demo else imagegen.generate_exact(f"{topic['scene']}, {MESSAGE_STYLE}")
+        scenes[0]["image"] = pic or imagegen.generate(topic["scene"], vision_check=cfg.get("image_vision_check", True), palette="night")
+        try:
+            if not demo:
+                from . import living
+                msg_loop = living.make(scenes[0]["image"], work / "message_loop.mp4", W, H, seed=random.randrange(10 ** 6))
+        except Exception as e:
+            print(f"::warning::moving picture: {e} - a slow zoom is used")
+        for sc in scenes:
+            sc["hold"] = gap - 0.08
     n_img = sum(1 for sc in scenes if sc.get("image"))
     if imagegen.BACKUPS > max(1, n_img // 5):   # don't publish a video full of grey backup pictures
         raise RuntimeError(f"{imagegen.BACKUPS} of {n_img} pictures failed – not making this video")
@@ -251,14 +270,16 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
     # 3. timeline: each visual starts slightly before its narration and crossfades into the next
     motions = ["in", "left", "out", "right"]
     items = []
-    for i, sc in enumerate(scenes):
+    for i, sc in enumerate(scenes[:1] if message else scenes):
         vstart = 0.0 if i == 0 else sc["start"] - 0.15
         items.append({"vstart": vstart, "sc": sc})
     for i, it in enumerate(items):
         it["vend"] = items[i + 1]["vstart"] + XFADE if i + 1 < len(items) else total
         sc = it["sc"]
         v = sc["visual"]
-        if v.get("type") == "map" and base is not None:
+        if message:
+            it["make"] = (lambda p: lambda d: LoopScene(msg_loop, W, H, d, 0.30) if msg_loop else ImageScene(p, W, H, d, "in", 0.35, palette))(sc.get("image"))
+        elif v.get("type") == "map" and base is not None:
             it["make"] = (lambda spec: lambda d: MapScene(base, spec, W, H, d))(v)
         else:
             mo = v.get("motion") if v.get("motion") in motions else motions[i % 4]

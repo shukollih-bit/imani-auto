@@ -162,6 +162,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ev.append(f"Dialogue: 2,{_t(s + 0.15)},{_t(e)},Head,,0,0,0,,{{\\fad(400,300)\\an8\\fscx72\\fscy72\\pos({W // 2},{int(H * 0.065 + year * 0.95)})}}"
                       f"{headline_markup(title, 34)}")
             continue
+        if sc.get("message"):     # "Mesazh për ty": one sentence at a time, big, in the middle of the screen
+            words = re.sub(r"\*([^*]+)\*", lambda m: " ".join(f"*{w}*" for w in m.group(1).split()),
+                           re.sub(r"\*([.,:?!]+)", r"\1*", sc["message"]))   # the full stop stays with its word
+            txt = headline_markup(words, 14)
+            longest = max(len(re.sub(r"\{[^}]*\}", "", ln)) for ln in txt.split("\\N"))
+            size = int(min(W * 0.135, W * 0.84 / (0.50 * longest)))
+            txt = txt.replace("{\\c" + GOLD + "\\fscx106\\fscy106}", "{\\c&H00DCFF&}").replace("{\\r}", "{\\c&HFFFFFF&}")
+            ev.append(f"Dialogue: 2,{_t(s)},{_t(e + sc.get('hold', 0.4))},Head,,0,0,0,,{{\\an5\\pos({W // 2},{int(H * 0.44)})"
+                      f"\\fad({0 if s <= 0 else 180},120)\\fn{fonts['caption']}\\fs{size}\\c&HFFFFFF&\\3c&H000000&\\bord{max(4, size // 22)}\\shad4}}{txt}")
+            continue
         if sc.get("headline") and vertical:   # the hook: there from the first frame (no fade-in), big and easy to read
             words = re.sub(r"\*([^*]+)\*", lambda m: " ".join(f"*{w}*" for w in m.group(1).split()), sc["headline"].upper())
             hook = headline_markup(words, 12 if len(sc["headline"]) < 34 else 15)

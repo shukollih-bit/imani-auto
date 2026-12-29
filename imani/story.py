@@ -34,6 +34,8 @@ IMAGE RULES for "prompt" (English, for an AI image model):
   only his hands (making dua, holding a tasbih, turning manuscript pages). Never his face.
 - Do not ask for golden hour, sunset or golden light (the system sets the colours).
 - NEVER depict any prophet, companion (sahaba), angel, God, or a "holy light figure". Do not name them.
+- Idols only as plain rough blocks of stone, without face, body or decoration. NEVER a statue, god or symbol of any
+  real religion (no Hindu, Buddhist, Christian or Jewish figures, temples, crosses, stars or kippahs).
 - No text in images. Historically plausible (7th-19th century), no modern objects unless the story is modern.
 
 OUTPUT: valid JSON only."""
@@ -77,6 +79,12 @@ KEEP = """KEEP THE VIEWER (this decides whether the Short is shown to anyone; mo
 - Never open or fill with "Sot do të flasim", "ky është një tregim", "kjo është bukuria e kësaj historie" or a summary.
 - Not a flat narration: talk to one person ("ti"). Every scene gives one new concrete thing (an action, a picture, a turn)
   and leaves the next one open: "Por...", "Dhe pastaj...", "Askush nuk e priste këtë.". Mostly 5-11 words per scene.
+- Scene 1 picture: the one thing the headline is about, huge and close, filling the middle of the frame (the fire itself,
+  the giant fish, the wall of water), never a wide empty place. No scene that only says "the Quran tells this".
+- The last scene is one concrete sentence the viewer takes along, never "kjo është shenjë e madhe".
+- The rhythm to copy (only the rhythm, not the content): "E hodhën në zjarr. Por zjarri nuk e dogji." / "Pse e bënë
+  këtë? Sepse ai ua theu idhujt." / "Vetëm më të madhin e la në këmbë." / "Mblodhën dru. Ndezën një zjarr të tmerrshëm." /
+  "Ai ishte vetëm. Askush nuk doli ta mbronte." / "Por një urdhër erdhi nga Allahu." / "Dhe zjarri u bë i ftohtë."
 - Keep the strongest moment for the second-last scene. No general praise, no moral that repeats what was shown.
 - Grammar: "Surja Merjem" as the subject, "Suren Merjem" only as the object or after "në"."""
 

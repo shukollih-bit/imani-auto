@@ -374,6 +374,14 @@
    "format": "history",
    "topic": "a_prinder",
    "style": "daily"
+  },
+  {
+   "date": "2026-12-29",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "taha_anxiety",
+   "no_text": false,
+   "scene": "almond_bloom"
   }
  ]
 }

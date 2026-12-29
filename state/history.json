@@ -367,6 +367,13 @@
    "recitation": "furkan_marriage",
    "no_text": false,
    "scene": "dunes_oasis"
+  },
+  {
+   "date": "2026-12-29",
+   "kind": "short",
+   "format": "history",
+   "topic": "a_prinder",
+   "style": "daily"
   }
  ]
 }

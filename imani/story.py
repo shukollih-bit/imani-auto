@@ -5,6 +5,7 @@
 Two AI passes: write, then review (facts, invented quotes, depiction rules, Albanian).
 """
 import json
+import re
 
 from .places import PLACES, COUNTRIES
 from .writer import _call_llm, _check
@@ -89,10 +90,36 @@ KEEP = """KEEP THE VIEWER (this decides whether the Short is shown to anyone; mo
 - Grammar: "Surja Merjem" as the subject, "Suren Merjem" only as the object or after "në"."""
 
 
+def _lines(topic):
+    """Story Shorts: every spoken word is written by hand (the AI once called a prophet a saviour); it only makes the pictures."""
+    if not topic.get("lines"):
+        return ""
+    return f"""THE WORDS ARE FINISHED. Exactly {len(topic['lines']) + 1} scenes: scene 1 = the hook, then one scene for each of these
+narrations, in this order, copied word for word: {json.dumps(topic['lines'], ensure_ascii=False)}
+Your work: for every scene a picture that shows exactly what its sentence says (never a library, office, room with
+bookshelves or modern object), and the highlight. This replaces every rule above about the length and the text."""
+
+
+def fixed_lines(script, topic):
+    texts, scenes = topic.get("lines"), script.get("scenes") or []
+    if not texts or not scenes:
+        return script
+    texts = [topic["hook"][0], *texts]
+    while len(scenes) < len(texts):
+        scenes.append(json.loads(json.dumps(scenes[-1])))
+    del scenes[len(texts):]
+    for sc, text in zip(scenes, texts):
+        if (sc.get("highlight") or "").lower() not in text.lower():
+            sc["highlight"] = ""
+        sc["narration"] = text
+    return script
+
+
 def _keep(topic):
     h = topic.get("hook")
     return f"""{KEEP}
-Scene 1 narration: {json.dumps(h[0], ensure_ascii=False)} headline: {json.dumps(h[1], ensure_ascii=False)}""" if h else ""
+Scene 1 narration: {json.dumps(h[0], ensure_ascii=False)} headline: {json.dumps(h[1], ensure_ascii=False)}
+{_lines(topic)}""" if h else ""
 
 
 def fixed_hook(script, topic):
@@ -103,6 +130,11 @@ def fixed_hook(script, topic):
     first = scenes[0]
     if (first.get("narration") or "").strip().lower().startswith("e para") or (first.get("visual") or {}).get("type") == "verse":
         scenes.insert(0, {"visual": {**(first.get("visual") or {}), "type": "image"}})    # the AI forgot the hook
+    for sc in scenes:      # picture models turn "idol" into a real religion's statue
+        v = sc.get("visual") or {}
+        for k in ("prompt", "setting"):
+            if v.get(k):
+                v[k] = re.sub(r"\b(idols?|statues?|sculptures?|figurines?)\b", "rough uncarved standing stones", v[k], flags=re.I)
     scenes[0].update(narration=h[0], headline=h[1], highlight="")
     for sc in scenes[1:]:
         sc.pop("headline", None)
@@ -140,6 +172,8 @@ Return JSON:
 {{"scenes": [...],
 {META}}}"""
     script = _two_pass(model, prompt, kind)
+    if kind == "short":
+        script = fixed_lines(script, topic)
     if style in ("ebabil", "daily"):   # no maps in this style: turn any map the model still wrote into an illustration
         for sc in script.get("scenes", []):
             v = sc.get("visual", {})

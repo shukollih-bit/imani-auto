@@ -386,8 +386,9 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     if short:
         thumbs.make_thumbnail(thumb_bg, out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
     else:   # a person that fits the topic, the surah's name in large Arabic, a few big words
-        thumbs.make_surah_thumbnail(scenery.thumb_picture(th) or thumb_bg, out_dir / "thumbnail.jpg",
-                                    surah_arabic_name(th["surah"], cfg), th["thumbnail_text"], cfg["fonts"])
+        thumbs.make_punchy_thumbnail(scenery.thumb_picture(th) or thumb_bg, out_dir / "thumbnail.jpg",
+                                    surah_arabic_name(th["surah"], cfg),
+                                     th.get("thumb") or ("DËGJOJENI", th["surah_name_sq"].upper(), "ME PËRKTHIM SHQIP!"), cfg["fonts"])
 
     # 4. metadata (no AI needed). Never a claim the video does not keep: with no text on screen, nothing
     # about a translation or the Arabic text in the title, the about line or the credits.

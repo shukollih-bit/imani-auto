@@ -72,7 +72,12 @@
     "kuran i qete"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Mulk"
+   "surah_name_sq": "Mulk",
+   "thumb": [
+    "NUK JU ZË",
+    "GJUMI?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "maryam_pregnancy",
@@ -117,7 +122,12 @@
     ]
    },
    "reciter": "aaqib",
-   "surah_name_sq": "Merjem"
+   "surah_name_sq": "Merjem",
+   "thumb": [
+    "JENI",
+    "SHTATZËNË?",
+    "DËGJOJENI ÇDO DITË!"
+   ]
   },
   {
    "id": "luqman_mothers",
@@ -154,7 +164,12 @@
     "_shots_note": "No shots: the opening reuses this theme's already made pictures. Add a shots list to make new ones."
    },
    "reciter": "aaqib",
-   "surah_name_sq": "Llukman"
+   "surah_name_sq": "Llukman",
+   "thumb": [
+    "DONI",
+    "FËMIJË TË MBARË?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "maryam_mothers",
@@ -194,7 +209,12 @@
     "recitim kurani per shtatzena",
     "kuran i qete"
    ],
-   "reciter": "aaqib"
+   "reciter": "aaqib",
+   "thumb": [
+    "NUK JU FLE",
+    "BEBI?",
+    "LËSHOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "kahf_friday",
@@ -229,7 +249,12 @@
     "Sure për Ditën e Xhuma 🤲 | Surja Kehf e plotë me tekst arab dhe shqip",
     "Xhuma e Bekuar 🕌 | Surja Kehf e plotë me përkthim shqip"
    ],
-   "surah_name_sq": "Kehf"
+   "surah_name_sq": "Kehf",
+   "thumb": [
+    "SOT ËSHTË",
+    "XHUMA!",
+    "MOS E HARRONI SUREN KEHF!"
+   ]
   },
   {
    "id": "yasin",
@@ -256,7 +281,12 @@
     "sureja jasin perkthim"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Jasin"
+   "surah_name_sq": "Jasin",
+   "thumb": [
+    "DËGJOJENI",
+    "SUREN JASIN",
+    "ME PËRKTHIM SHQIP!"
+   ]
   },
   {
    "id": "rahman_calm",
@@ -284,7 +314,12 @@
     "kuran i qete"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Rahman"
+   "surah_name_sq": "Rahman",
+   "thumb": [
+    "E KENI",
+    "ZEMRËN E RËNDUAR?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "waqiah_rizq",
@@ -311,7 +346,12 @@
     "kuran i qete"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Vakia"
+   "surah_name_sq": "Vakia",
+   "thumb": [
+    "DËGJOJENI",
+    "SUREN VAKIA",
+    "ÇDO NATË PARA GJUMIT!"
+   ]
   },
   {
    "id": "yasin_morning_home",
@@ -349,7 +389,12 @@
     "kuran i qete"
    ],
    "dim": 0.45,
-   "reciter": "aaqib"
+   "reciter": "aaqib",
+   "thumb": [
+    "NISENI DITËN ME",
+    "SUREN JASIN",
+    "LËSHOJENI NË SHTËPI!"
+   ]
   },
   {
    "id": "yasin_morning_short",
@@ -422,6 +467,11 @@
     "rabbi la tedherni ferden",
     "kuran shqip",
     "recitim kurani"
+   ],
+   "thumb": [
+    "DONI TË KENI",
+    "FËMIJË?",
+    "DËGJOJENI KËTË DUA!"
    ]
   },
   {
@@ -458,6 +508,11 @@
     "kuran shqip",
     "recitim kurani",
     "kuran i qete"
+   ],
+   "thumb": [
+    "DONI",
+    "DASHURI NË FAMILJE?",
+    "DËGJOJENI KËTË SURE!"
    ]
   },
   {
@@ -494,6 +549,11 @@
     "kuran shqip",
     "recitim kurani",
     "kuran i qete"
+   ],
+   "thumb": [
+    "E DONI",
+    "NËNËN TUAJ?",
+    "DËGJOJENI KËTË SURE PËR TË!"
    ]
   },
   {
@@ -627,6 +687,11 @@
     "nena e kuranit",
     "kuran shqip",
     "el fatiha"
+   ],
+   "thumb": [
+    "LËSHOJENI",
+    "SUREN FATIHA",
+    "NË SHTËPINË TUAJ!"
    ]
   },
   {
@@ -743,7 +808,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Junus"
+   "surah_name_sq": "Junus",
+   "thumb": [
+    "KENI NJË",
+    "TË SËMURË?",
+    "LUTUNI ME KËTË SURE!"
+   ]
   },
   {
    "id": "taha_anxiety",
@@ -774,7 +844,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Taha"
+   "surah_name_sq": "Taha",
+   "thumb": [
+    "KENI",
+    "ANKTH DHE STRES?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "rad_heart",
@@ -803,7 +878,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Rad"
+   "surah_name_sq": "Rad",
+   "thumb": [
+    "E KENI",
+    "ZEMRËN E SHQETËSUAR?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "ibrahim_bereqet",
@@ -833,7 +913,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Ibrahim"
+   "surah_name_sq": "Ibrahim",
+   "thumb": [
+    "DONI",
+    "BEREQET DHE RIZK?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "nur_home",
@@ -864,7 +949,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Nur"
+   "surah_name_sq": "Nur",
+   "thumb": [
+    "NUK KENI",
+    "QETËSI NË SHTËPI?",
+    "LËSHOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "furkan_marriage",
@@ -894,7 +984,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Furkan"
+   "surah_name_sq": "Furkan",
+   "thumb": [
+    "NËSE DONI",
+    "MARTESË TË MBARË",
+    "DËGJOJENI KËTË DUA!"
+   ]
   },
   {
    "id": "sexhde_sleep",
@@ -924,7 +1019,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Sexhde"
+   "surah_name_sq": "Sexhde",
+   "thumb": [
+    "PARA SE TË",
+    "FLINI SONTE",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "feth_success",
@@ -954,7 +1054,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Fet'h"
+   "surah_name_sq": "Fet'h",
+   "thumb": [
+    "KENI",
+    "PROVIM?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "huxhurat_family",
@@ -984,7 +1089,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Huxhurat"
+   "surah_name_sq": "Huxhurat",
+   "thumb": [
+    "KENI GRINDJE",
+    "NË FAMILJE?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "talak_rizq",
@@ -1014,7 +1124,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Talak"
+   "surah_name_sq": "Talak",
+   "thumb": [
+    "JENI NË",
+    "VËSHTIRËSI?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "nuh_istigfar",
@@ -1043,7 +1158,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Nuh"
+   "surah_name_sq": "Nuh",
+   "thumb": [
+    "DONI TË KËRKONI",
+    "FALJE NGA ALLAHU?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   },
   {
    "id": "muzemmil_night",
@@ -1073,7 +1193,12 @@
     "recitim kurani"
    ],
    "reciter": "aaqib",
-   "surah_name_sq": "Muzzemmil"
+   "surah_name_sq": "Muzzemmil",
+   "thumb": [
+    "ZGJUAR",
+    "NATËN VONË?",
+    "DËGJOJENI KËTË SURE!"
+   ]
   }
  ]
 }

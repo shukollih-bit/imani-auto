@@ -294,8 +294,11 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         g = work / "thumb_ebabil.jpg"
         cv2.imwrite(str(g), _grade(cv2.imread(str(first_img)), "ebabil"))
         first_img = g
-    thumbs.make_thumbnail(first_img, out_dir / "thumbnail.jpg", script.get("thumbnail_text") or theme_name,
-                          cfg["fonts"], vertical)
+    if kind == "long" and isinstance(topic, dict) and topic.get("thumb"):    # says everything without the title
+        thumbs.make_punchy_thumbnail(first_img, out_dir / "thumbnail.jpg", "", topic["thumb"], cfg["fonts"])
+    else:
+        thumbs.make_thumbnail(first_img, out_dir / "thumbnail.jpg", script.get("thumbnail_text") or theme_name,
+                              cfg["fonts"], vertical)
 
     # 6. SEO metadata
     chapters = None

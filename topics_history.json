@@ -14,7 +14,12 @@
    ],
    "yt_title": "Historia e Shokëve të Shpellës | Ashabul-Kehf: të rinjtë që fjetën 309 vjet",
    "yt_short": "Fjetën 309 vjet në një shpellë 😳 | Shokët e Shpellës #shorts",
-   "link": 18
+   "link": 18,
+   "thumb": [
+    "FJETËN",
+    "309 VJET!",
+    "NË NJË SHPELLË!"
+   ]
   },
   {
    "id": "yunus_fish",
@@ -29,7 +34,12 @@
    ],
    "yt_title": "Historia e Junusit a.s. në Barkun e Peshkut | Lutja nga errësira",
    "yt_short": "Në barkun e peshkut, në errësirë 🐋 | Historia e Junusit a.s. #shorts",
-   "link": 10
+   "link": 10,
+   "thumb": [
+    "NË BARKUN E",
+    "PESHKUT!",
+    "SI SHPËTOI JUNUSI A.S.?"
+   ]
   },
   {
    "id": "qarun",
@@ -43,7 +53,12 @@
     "Allahu e fundosi në tokë atë dhe shtëpinë e tij"
    ],
    "yt_title": "Historia e Karunit | Thesaret që i gëlltiti toka",
-   "yt_short": "Toka e gëlltiti me gjithë thesaret 😳 | Karuni #shorts"
+   "yt_short": "Toka e gëlltiti me gjithë thesaret 😳 | Karuni #shorts",
+   "thumb": [
+    "TOKA E",
+    "GËLLTITI!",
+    "ME GJITHË THESARET!"
+   ]
   },
   {
    "id": "nuh_ark",
@@ -61,6 +76,11 @@
     "Uji erdhi nga qielli dhe shpërtheu nga toka",
     "Një bir i tij nuk pranoi të hipte dhe u mbyt",
     "Anija u ndal në Xhudij"
+   ],
+   "thumb": [
+    "E TALLNIN...",
+    "ERDHI PËRMBYTJA!",
+    "HISTORIA E NUHUT A.S."
    ]
   },
   {
@@ -78,6 +98,11 @@
     "Ai e shpjegoi ëndrrën e mbretit për shtatë lopë të majme dhe shtatë të dobëta",
     "Iu besuan depot e vendit",
     "Ai i fali vëllezërit dhe u bashkua me babanë e tij"
+   ],
+   "thumb": [
+    "VËLLEZËRIT E",
+    "HODHËN NË PUS!",
+    "HISTORIA E JUSUFIT A.S."
    ]
   },
   {
@@ -94,6 +119,11 @@
     "Musai a.s. i ra detit me shkop dhe deti u nda",
     "Musai a.s. dhe ata që ishin me të shpëtuan",
     "Faraoni dhe ushtria e tij u mbytën"
+   ],
+   "thumb": [
+    "DETI U",
+    "NDA NË DYSH!",
+    "HISTORIA E MUSAIT A.S."
    ]
   },
   {
@@ -108,6 +138,11 @@
     "Sulejmani a.s. i dërgoi një letër",
     "Froni i saj u soll para tij",
     "Ajo pranoi besimin në Allahun, Zotin e botëve"
+   ],
+   "thumb": [
+    "ZOGU QË SOLLI",
+    "LAJMIN E MADH!",
+    "HISTORIA E SULEJMANIT A.S."
    ]
   },
   {
@@ -122,6 +157,11 @@
     "Ai u mburr para shokut të tij dhe mendoi se kopshti nuk do të shkatërrohej kurrë",
     "Shoku i tij besimtar e këshilloi të kujtonte Allahun",
     "Kopshti u shkatërrua dhe ai u pendua"
+   ],
+   "thumb": [
+    "U MBURR DHE",
+    "HUMBI GJITHÇKA!",
+    "TREGIM NGA KURANI"
    ]
   },
   {
@@ -137,7 +177,12 @@
     "Mbetjet e Hixhrit (Medain Salih) ndodhen në veriperëndim të Arabisë",
     "Ata e therën devenë që ishte shenjë nga Allahu, dhe u shkatërruan"
    ],
-   "yt_title": "Historia e Popullit Themud | Shtëpitë e gdhendura në shkëmb"
+   "yt_title": "Historia e Popullit Themud | Shtëpitë e gdhendura në shkëmb",
+   "thumb": [
+    "POPULLI QË",
+    "U SHKATËRRUA!",
+    "HISTORIA E THEMUDIT"
+   ]
   },
   {
    "id": "dhulqarnejn",
@@ -151,6 +196,11 @@
     "Një popull i kërkoi mbrojtje nga Jexhuxhi dhe Mexhuxhi",
     "Ai ndërtoi një pengesë me copa hekuri dhe bakër të shkrirë mes dy maleve, pa kërkuar pagesë",
     "Kush ishte ai në histori nuk dihet me siguri"
+   ],
+   "thumb": [
+    "KUSH JANË",
+    "JEXHUXHËT?",
+    "HISTORIA E DHUL-KARNEJNIT"
    ]
   },
   {
@@ -165,7 +215,12 @@
     "Kurani përmend Iremin me shtylla të larta",
     "Ata u shkatërruan nga një erë e fortë që zgjati shtatë net dhe tetë ditë"
    ],
-   "yt_title": "Historia e Popullit Ad | Era që zgjati shtatë net e tetë ditë"
+   "yt_title": "Historia e Popullit Ad | Era që zgjati shtatë net e tetë ditë",
+   "thumb": [
+    "ERA QË ZHDUKU",
+    "NJË POPULL!",
+    "HISTORIA E POPULLIT AD"
+   ]
   },
   {
    "id": "zamzam",

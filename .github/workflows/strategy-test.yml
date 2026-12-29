@@ -37,7 +37,8 @@ jobs:
               pic = scenes.thumb_picture(T[i]); print(i, pic)
               if pic:
                   name = recitation.surah_arabic_name(T[i]["surah"], cfg); print(name)
-                  thumbs.make_surah_thumbnail(pic, f"/tmp/p/{i}.jpg", name, T[i]["thumbnail_text"], cfg["fonts"])
+                  import shutil; shutil.copy(pic, f"/tmp/p/pic_{i}.jpg")
+                  thumbs.make_punchy_thumbnail(pic, f"/tmp/p/{i}.jpg", name, T[i]["thumb"], cfg["fonts"])
           PY
       - if: ${{ env.DAILY != '' }}
         run: |

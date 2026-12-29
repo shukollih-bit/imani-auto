@@ -19,6 +19,7 @@ Makes and posts videos for the YouTube channel **Imani: Dialogje Islame** (@iman
 - **Sunday + Wednesday:** one long history video with its teaser Short (17:00), stories of the prophets and the Quran first. Days: `config.json` -> `history_days`.
 - **The other days:** one Short (12:00). Mon + Thu a dua, Tue + Fri advice, Sat a story from the Quran (`config.json` -> `daily_short`, texts in `topics_shorts.json`). It names the matching long surah.
 - **Every day:** one surah (19:00), with a thumbnail that says everything without the title: a lead-in, the need in huge yellow letters and what to do in a red strip (`thumb` in `recitations.json`; the same for history in `topics_history.json`), beside a person seen from behind (`imani/scenes.py` THUMB, `imani/thumbs.py`). A question or a call to listen, never a promise in Allah's name.
+- **Shorts open with a fixed hook** (`hook` in `topics_shorts.json` and `topics_history.json`: the spoken first sentence and the big text on the first frame). The AI writes only what follows (`KEEP` in `imani/story.py`). Numbers: **Actions -> Channel numbers and Short scripts**.
 - To look without posting: **Actions -> Test the new thumbnails + daily Short**.
 
 **How every surah video is built (since 24 Dec 2026):**

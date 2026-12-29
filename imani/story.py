@@ -72,14 +72,44 @@ Scene 1 headline must create curiosity. The last scene invites viewers to watch 
 Title: curiosity-driven, different from a plain topic name."""
 
 
+KEEP = """KEEP THE VIEWER (this decides whether the Short is shown to anyone; most people swipe in the first 2 seconds):
+- Scene 1 is given below. Use its narration and headline word for word. Scene 2 must continue straight from it.
+- Never open or fill with "Sot do të flasim", "ky është një tregim", "kjo është bukuria e kësaj historie" or a summary.
+- Not a flat narration: talk to one person ("ti"). Every scene gives one new concrete thing (an action, a picture, a turn)
+  and leaves the next one open: "Por...", "Dhe pastaj...", "Askush nuk e priste këtë.". Mostly 5-11 words per scene.
+- Keep the strongest moment for the second-last scene. No general praise, no moral that repeats what was shown.
+- Grammar: "Surja Merjem" as the subject, "Suren Merjem" only as the object or after "në"."""
+
+
+def _keep(topic):
+    h = topic.get("hook")
+    return f"""{KEEP}
+Scene 1 narration: {json.dumps(h[0], ensure_ascii=False)} headline: {json.dumps(h[1], ensure_ascii=False)}""" if h else ""
+
+
+def fixed_hook(script, topic):
+    """The first words of a Short are ours, never the AI's: the spoken sentence and the big text on the first frame."""
+    h, scenes = topic.get("hook"), script.get("scenes") or []
+    if not h or not scenes:
+        return script
+    first = scenes[0]
+    if (first.get("narration") or "").strip().lower().startswith("e para") or (first.get("visual") or {}).get("type") == "verse":
+        scenes.insert(0, {"visual": {**(first.get("visual") or {}), "type": "image"}})    # the AI forgot the hook
+    scenes[0].update(narration=h[0], headline=h[1], highlight="")
+    for sc in scenes[1:]:
+        sc.pop("headline", None)
+    script["thumbnail_text"] = h[1]
+    return script
+
+
 EBABIL = """VISUAL STYLE: flat 2D storybook illustrations only. Do NOT use any map scenes: every visual is
 {"type": "image"} - wide illustrated scenes of places, landscapes, buildings, objects, and figures seen from
 behind or as small silhouettes. Mention places and years in the narration instead of maps."""
 
 
 def write_history(model, topic, kind, teaser=False, style="ebabil"):
-    n = "9-12 scenes, 45-58 seconds total" if kind == "short" else "45-65 scenes, 6-8 minutes total"
-    per = "8-16 words" if kind == "short" else "15-30 words"
+    n = "8-10 scenes, 32-45 seconds total" if kind == "short" else "45-65 scenes, 6-8 minutes total"
+    per = "5-12 words" if kind == "short" else "15-30 words"
     prompt = f"""{RULES}
 
 Write a {'YouTube Short' if kind == 'short' else 'long YouTube video'} about: "{topic['title']}".
@@ -91,6 +121,7 @@ Scene 1 must be the hook and must include "headline": a 6-10 word Albanian hook 
 {'' if kind == 'short' else 'Long video: structure it in 4-6 chapters; the first scene of each chapter gets "chapter": "chapter title" (max 5 words, shown on screen as a numbered header, with the one key word between *stars*, e.g. "Paqja që u bë *fitore*").'}
 {TEASER if teaser else 'Last scene: a short reflection or question for comments.'}
 {EBABIL if style == 'ebabil' else STORY if style == 'daily' else ''}
+{_keep(topic) if kind == 'short' else ''}
 
 Allowed place keys (use ONLY these): {_places_hint()}
 Allowed country names for map highlight: {COUNTRIES}
@@ -153,6 +184,7 @@ Exactly 5 scenes:
  4. 8-13 words: when or how to say it today (for example after a prayer, before sleep, in your own words too)
  5. 6-11 words: ask to save it or to share it with someone who needs it
 Never promise a result, never say it heals or is guaranteed, no hadith, no numbers of repetitions.
+{_keep(item)}
 {FRESH}
 {SCENE_SCHEMA}
 
@@ -166,14 +198,15 @@ def write_advice(model, item):
     """The daily advice Short: only the points in topics_shorts.json, one or two scenes each."""
     prompt = f"""{RULES}
 
-Write a YouTube Short (40-52 seconds) with practical advice: "{item['title']}".
+Write a YouTube Short (30-42 seconds) with practical advice: "{item['title']}".
 Use EXACTLY these points, in this order, each in its own scene, counted on screen ("E para", "E dyta" ...):
 {json.dumps(item['points'], ensure_ascii=False)}
 Do not add other religious claims, rewards, numbers or promises (never "Allahu do t'ju japë..." or that something is
-guaranteed or healed). 8-11 scenes, each narration 7-14 words, spoken warmly to one person ("ti").
+guaranteed or healed). One scene for the hook, one per point, one at the end; each narration 6-12 words, spoken warmly to one person ("ti").
 Scene 1 is the hook and must include "headline": a 5-9 word Albanian hook with 1-3 *gold* words.
 Last scene: one warm sentence that asks to share it with someone who needs it.
 Every visual is {{"type": "image"}} (no maps).
+{_keep(item)}
 {FRESH}
 {SCENE_SCHEMA}
 

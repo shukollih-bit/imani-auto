@@ -55,7 +55,7 @@ def build(kind, script, verses, cfg, chapters=None, extra_credit=""):
 
     tags_ai = script.get("hashtags", [])[:3]
     if kind == "short":
-        hashtags = ["#shorts", "#islam", "#kurani"] + [hashtag(t) for t in tags_ai]
+        hashtags = ["#shorts", "#islamshqip", "#shqip", "#kuran"] + [hashtag(t) for t in tags_ai]
     else:
         hashtags = ["#islam", "#historiaislame" if not verses else "#kuranishqip", "#imani"] + [hashtag(t) for t in tags_ai]
     hashtags = list(dict.fromkeys(h for h in hashtags if h))[:5]

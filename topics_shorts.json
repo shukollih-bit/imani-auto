@@ -12,6 +12,10 @@
     "Dhembjet e lindjes e sollën te trungu i një hurme",
     "Asaj iu tha të mos pikëllohej, poshtë saj kishte një burim uji",
     "Iu tha ta tundte trungun e hurmës që t'i binin hurma të freskëta"
+   ],
+   "hook": [
+    "Ishte vetëm, me dhimbje lindjeje. Dhe nuk kishte askënd pranë.",
+    "Vetëm, me *dhimbje lindjeje!*"
    ]
   },
   {
@@ -25,6 +29,10 @@
     "Ai i theu idhujt, përveç më të madhit",
     "Populli vendosi ta digjte",
     "Allahu e urdhëroi zjarrin të bëhej i ftohtë dhe shpëtim për Ibrahimin a.s."
+   ],
+   "hook": [
+    "E hodhën në zjarr. Por zjarri nuk e dogji.",
+    "Zjarri *nuk e dogji!*"
    ]
   },
   {
@@ -38,6 +46,10 @@
     "Ai mendoi se kishte qëndruar një ditë a pjesë të ditës",
     "Ushqimi dhe pija e tij nuk ishin prishur",
     "Emri i tij nuk përmendet në Kuran"
+   ],
+   "hook": [
+    "Ky njeri vdiq për 100 vjet. Pastaj u zgjua.",
+    "U zgjua pas *100 vjetësh!*"
    ]
   },
   {
@@ -52,6 +64,10 @@
     "Familja e Faraonit e gjeti",
     "Motra e tij e ndoqi nga larg",
     "Allahu ia ktheu foshnjën nënës që të mos pikëllohej"
+   ],
+   "hook": [
+    "Një nënë e la foshnjën e saj në lumë. Për ta shpëtuar.",
+    "Pse e la *foshnjën në lumë?*"
    ]
   },
   {
@@ -64,6 +80,10 @@
     "Një milingonë i paralajmëroi të tjerat të hynin në banesat e tyre",
     "Sulejmani a.s. buzëqeshi nga fjalët e saj",
     "Ai iu lut Allahut që ta bënte falënderues"
+   ],
+   "hook": [
+    "Një milingonë foli. Dhe Sulejmani, alejhi selam, e dëgjoi.",
+    "Çfarë tha *milingona?*"
    ]
   },
   {
@@ -77,6 +97,10 @@
     "Ai u mburr me pasurinë dhe mendoi se nuk do të zhdukej kurrë",
     "Shoku i tij e këshilloi të kujtonte Allahun",
     "Kopshti u shkatërrua dhe ai u pendua"
+   ],
+   "hook": [
+    "Kishte gjithçka. U mburr, dhe e humbi krejt.",
+    "U mburr dhe *humbi gjithçka!*"
    ]
   }
  ],
@@ -91,6 +115,10 @@
     "Ndihmoji pa pritur të ta kërkojnë",
     "Bëj lutje për ta çdo ditë",
     "Kërkoju falje nëse i ke lënduar"
+   ],
+   "hook": [
+    "Nëse e ke nënën gjallë, mos e kalo këtë video.",
+    "E ke *nënën gjallë?* Dëgjoje këtë!"
    ]
   },
   {
@@ -103,6 +131,41 @@
     "Dëgjoje hutben në qetësi",
     "Lexo ose dëgjo Suren Kehf",
     "Bëj shumë lutje dhe salavate"
+   ],
+   "hook": [
+    "Sot është Xhuma. Sa nga këto 5 gjëra i ke bërë?",
+    "Sot është *Xhuma!* Mos i harro këto 5"
+   ]
+  },
+  {
+   "id": "a_7gjera",
+   "title": "7 gjëra që çdo musliman duhet t'i bëjë çdo ditë 🤲 #shorts",
+   "points": [
+    "Fali pesë kohët e namazit",
+    "Lexo ose dëgjo pak Kuran",
+    "Përmende Allahun gjatë ditës",
+    "Bëj dua për prindërit",
+    "Ndihmo dikë, qoftë edhe me pak",
+    "Ruaje gjuhën nga përgojimi",
+    "Kërkoji falje Allahut para gjumit"
+   ],
+   "hook": [
+    "7 gjëra që çdo musliman duhet t'i bëjë çdo ditë. Sa prej tyre i bën ti?",
+    "*7 gjëra* që çdo musliman duhet t'i bëjë çdo ditë!"
+   ]
+  },
+  {
+   "id": "a_koha",
+   "title": "Ke kohë për gjithçka, po për Allahun? 🤍 #shorts",
+   "points": [
+    "Fale namazin para se ta hapësh telefonin",
+    "Lexo një faqe Kuran para rrjeteve sociale",
+    "Përmende Allahun kur je në rrugë",
+    "Bëj një dua të shkurtër para gjumit"
+   ],
+   "hook": [
+    "Ke kohë për telefonin. Po për Allahun?",
+    "Ke kohë për telefonin. *Po për Allahun?*"
    ]
   },
   {
@@ -115,6 +178,10 @@
     "Fali ata që të kanë lënduar",
     "Lexo ose dëgjo pak Kuran",
     "Kujtoje Allahun dhe bëj nijet për namazin e sabahut"
+   ],
+   "hook": [
+    "Nuk të zë gjumi? Bëji këto 5 gjëra sonte.",
+    "Nuk të zë *gjumi?*"
    ]
   },
   {
@@ -127,6 +194,10 @@
     "Dëgjo Kuran",
     "Fol me Allahun në lutje për atë që të mundon",
     "Kërko shoqëri të mirë dhe fol me dikë që i beson"
+   ],
+   "hook": [
+    "Të rëndon zemra, dhe nuk ia ke thënë askujt? Dëgjoje këtë.",
+    "Të rëndon *zemra?* Kjo është për ty"
    ]
   },
   {
@@ -138,6 +209,10 @@
     "Mëso kuptimin e asaj që lexon",
     "Mos e lër namazin për minutën e fundit",
     "Bëji lëvizjet qetë, pa nguti"
+   ],
+   "hook": [
+    "Falesh, por mendja të ikën diku tjetër? Provoje këtë.",
+    "Të ikën *mendja në namaz?*"
    ]
   },
   {
@@ -150,6 +225,10 @@
     "Lexo edhe përkthimin",
     "Dëgjo recitim kur je në rrugë",
     "Nëse humb një ditë, vazhdo të nesërmen"
+   ],
+   "hook": [
+    "Do ta lexosh Kuranin çdo ditë, por nuk ia del? Fillo kështu.",
+    "Nuk ia del ta *lexosh Kuranin?*"
    ]
   },
   {
@@ -161,6 +240,10 @@
     "Mëso rregullat bazë të agjërimit",
     "Lër një zakon të keq para se të vijë Ramazani",
     "Lutu që ta arrish Ramazanin me shëndet"
+   ],
+   "hook": [
+    "Ramazani po afrohet. A je gati?",
+    "Ramazani po vjen! *A je gati?*"
    ]
   },
   {
@@ -172,6 +255,10 @@
     "Pyet veten: a do ta thoja po të ishte këtu?",
     "Ndërroje temën kur nis përgojimi",
     "Nëse ke gabuar, kërko falje dhe fol mirë për atë person"
+   ],
+   "hook": [
+    "Para se të flasësh për dikë, ndalo dhe dëgjoje këtë.",
+    "Ndalo! *Mos fol për të*"
    ]
   }
  ],
@@ -181,60 +268,96 @@
    "ref": "21:87",
    "theme": "Dua për qetësim dhe dalje nga vështirësia (lutja e Junusit a.s.)",
    "title": "Dua për qetësim kur je në vështirësi 🤲 | Lutja e Junusit a.s. #shorts",
-   "link": 10
+   "link": 10,
+   "hook": [
+    "Nuk po sheh rrugëdalje? Thuaje këtë dua.",
+    "Nuk sheh *rrugëdalje?* Thuaje këtë dua"
+   ]
   },
   {
    "id": "d_martesa",
    "ref": "25:74",
    "theme": "Dua për martesë, bashkëshort dhe fëmijë të mbarë",
    "title": "Dua për martesë dhe familje të mbarë 🤍 | Sureja Furkan #shorts",
-   "link": 25
+   "link": 25,
+   "hook": [
+    "Nëse do martesë të mbarë, dëgjoje këtë dua.",
+    "Do *martesë të mbarë?* Dëgjoje këtë dua"
+   ]
   },
   {
    "id": "d_prinderit",
    "ref": "17:24",
    "theme": "Dua për prindërit",
    "title": "Dua për nënën dhe babanë 🤲 | Sureja Isra #shorts",
-   "link": 17
+   "link": 17,
+   "hook": [
+    "Bëj dua për nënën dhe babanë tani. Janë vetëm pak fjalë.",
+    "Bëj *dua për nënën* tani!"
+   ]
   },
   {
    "id": "d_dituria",
    "ref": "20:114",
    "theme": "Dua për provim dhe dituri",
    "title": "Dua për provim dhe dituri 📖 | Sureja Taha #shorts",
-   "link": 20
+   "link": 20,
+   "hook": [
+    "Ke provim? Thuaje këtë dua para se të hysh.",
+    "Ke *provim?* Thuaje këtë dua"
+   ]
   },
   {
    "id": "d_sherimi",
    "ref": "21:83",
    "theme": "Dua për shërim (lutja e Ejubit a.s.)",
    "title": "Dua për shërim 🤲 | Lutja e Ejubit a.s. #shorts",
-   "link": 21
+   "link": 21,
+   "hook": [
+    "Ke një të sëmurë në familje? Dëgjoje këtë dua.",
+    "Ke një *të sëmurë?* Dëgjoje këtë dua"
+   ]
   },
   {
    "id": "d_femije",
    "ref": "21:89",
    "theme": "Dua për ata që duan fëmijë (lutja e Zekerijasë a.s.)",
    "title": "Dua për ata që duan fëmijë 🤲 | Lutja e Zekerijasë a.s. #shorts",
-   "link": 21
+   "link": 21,
+   "hook": [
+    "Dëshiron një fëmijë? Kjo dua është në Kuran.",
+    "Dëshiron *fëmijë?* Dëgjoje këtë dua"
+   ]
   },
   {
    "id": "d_puna",
    "ref": "28:24",
    "theme": "Dua për punë dhe mirësi (lutja e Musait a.s.)",
-   "title": "Dua për punë dhe mirësi 🤲 | Lutja e Musait a.s. #shorts"
+   "title": "Dua për punë dhe mirësi 🤲 | Lutja e Musait a.s. #shorts",
+   "hook": [
+    "Po kërkon punë? Dëgjoje duanë e Musait, alejhi selam.",
+    "Po kërkon *punë?* Dëgjoje këtë dua"
+   ]
   },
   {
    "id": "d_dynja_ahiret",
    "ref": "2:201",
    "theme": "Dua për të mira në dynja dhe Ahiret",
-   "title": "Dua për të mira në dynja dhe Ahiret 🤲 | Sureja Bekare #shorts"
+   "title": "Dua për të mira në dynja dhe Ahiret 🤲 | Sureja Bekare #shorts",
+   "hook": [
+    "Nëse di vetëm një dua, le të jetë kjo.",
+    "Nëse di *vetëm një dua,* mësoje këtë"
+   ]
   },
   {
    "id": "d_zemra",
    "ref": "3:8",
    "theme": "Dua që zemra të mbetet në udhëzim",
-   "title": "Dua që zemra të mos largohet nga udhëzimi 🤍 #shorts"
+   "title": "Dua që zemra të mos largohet nga udhëzimi 🤍 #shorts",
+   "hook": [
+    "Ke frikë se po largohesh nga feja? Thuaje këtë dua.",
+    "Po *largohesh nga feja?* Thuaje këtë dua"
+   ]
   }
  ]
 }

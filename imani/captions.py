@@ -162,7 +162,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             ev.append(f"Dialogue: 2,{_t(s + 0.15)},{_t(e)},Head,,0,0,0,,{{\\fad(400,300)\\an8\\fscx72\\fscy72\\pos({W // 2},{int(H * 0.065 + year * 0.95)})}}"
                       f"{headline_markup(title, 34)}")
             continue
-        if sc.get("headline"):
+        if sc.get("headline") and vertical:   # the hook: there from the first frame (no fade-in), big and easy to read
+            size = int(W * (0.112 if len(sc["headline"]) < 34 else 0.095))
+            hook = headline_markup(sc["headline"].upper(), 14 if len(sc["headline"]) < 34 else 17)
+            hook = hook.replace("{\\c" + GOLD, "{\\c&H00DCFF&").replace("{\\r}", "{\\c&HFFFFFF&\\fscx100\\fscy100}")
+            ev.append(f"Dialogue: 2,{_t(0)},{_t(e + 0.2)},Head,,0,0,0,,{{\\fad(0,200)\\fn{fonts['caption']}\\fs{size}\\c&HFFFFFF&"
+                      f"\\3c&H000000&\\bord{max(5, size // 16)}\\shad4}}{hook}")
+        elif sc.get("headline"):
             ev.append(f"Dialogue: 2,{_t(s)},{_t(e + 0.2)},Head,,0,0,0,,{{\\fad(350,250)}}{headline_markup(sc['headline'], 17 if vertical else 34)}")
         if sc.get("year"):
             ev.append(f"Dialogue: 2,{_t(s + 0.2)},{_t(e + 0.2)},Year,,0,0,0,,{{\\fad(300,250)}}{_esc(str(sc['year']))}")

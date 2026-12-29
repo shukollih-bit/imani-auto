@@ -195,6 +195,10 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         script = _cached(out_root, date, kind, ref, lambda: llm.reflection(theme["name"], v, kind), demo)
         record.update(theme=theme["id"], refs=[ref]); theme_name = theme["name"]
 
+    if kind == "short" and isinstance(topic, dict):
+        from .story import fixed_hook
+        script = fixed_hook(script, topic)
+
     out_dir = Path(out_root) / f"{date.isoformat()}_{kind}_{_slug(script.get('slug') or script['title'])}"
     work = out_dir / "_work"
     work.mkdir(parents=True, exist_ok=True)

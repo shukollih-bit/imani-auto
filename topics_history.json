@@ -19,6 +19,10 @@
     "FJETËN",
     "309 VJET!",
     "NË NJË SHPELLË!"
+   ],
+   "hook": [
+    "Menduan se fjetën një ditë. Kishin kaluar 309 vjet.",
+    "Fjetën *309 vjet!*"
    ]
   },
   {
@@ -39,6 +43,10 @@
     "NË BARKUN E",
     "PESHKUT!",
     "SI SHPËTOI JUNUSI A.S.?"
+   ],
+   "hook": [
+    "Një peshk i madh e gëlltiti. Dhe ai ishte ende gjallë.",
+    "Gjallë në *barkun e peshkut!*"
    ]
   },
   {
@@ -58,6 +66,10 @@
     "TOKA E",
     "GËLLTITI!",
     "ME GJITHË THESARET!"
+   ],
+   "hook": [
+    "Kishte thesare pa fund. Toka e gëlltiti bashkë me shtëpinë.",
+    "Toka e *gëlltiti!*"
    ]
   },
   {
@@ -81,6 +93,10 @@
     "E TALLNIN...",
     "ERDHI PËRMBYTJA!",
     "HISTORIA E NUHUT A.S."
+   ],
+   "hook": [
+    "E tallnin pse ndërtonte anije. Pastaj erdhi uji.",
+    "E tallnin... *pastaj erdhi uji!*"
    ]
   },
   {
@@ -103,6 +119,10 @@
     "VËLLEZËRIT E",
     "HODHËN NË PUS!",
     "HISTORIA E JUSUFIT A.S."
+   ],
+   "hook": [
+    "E hodhën në pus. Dhe ishin vëllezërit e tij.",
+    "Vëllezërit e *hodhën në pus!*"
    ]
   },
   {
@@ -124,6 +144,10 @@
     "DETI U",
     "NDA NË DYSH!",
     "HISTORIA E MUSAIT A.S."
+   ],
+   "hook": [
+    "Para tyre deti. Pas tyre ushtria e Faraonit. Ku të shkonin?",
+    "Deti para, *ushtria pas!*"
    ]
   },
   {
@@ -143,6 +167,10 @@
     "ZOGU QË SOLLI",
     "LAJMIN E MADH!",
     "HISTORIA E SULEJMANIT A.S."
+   ],
+   "hook": [
+    "Një zog solli një lajm. Dhe një mbretëreshë mori një letër.",
+    "Çfarë lajmi solli *zogu?*"
    ]
   },
   {
@@ -162,6 +190,10 @@
     "U MBURR DHE",
     "HUMBI GJITHÇKA!",
     "TREGIM NGA KURANI"
+   ],
+   "hook": [
+    "Mendoi se pasuria e tij nuk do të mbaronte kurrë. Gaboi.",
+    "U mburr dhe *humbi gjithçka!*"
    ]
   },
   {
@@ -182,6 +214,10 @@
     "POPULLI QË U",
     "SHKATËRRUA!",
     "HISTORIA E THEMUDIT"
+   ],
+   "hook": [
+    "I gdhendnin shtëpitë në male. As mali nuk i shpëtoi.",
+    "As *mali* nuk i shpëtoi!"
    ]
   },
   {
@@ -201,6 +237,10 @@
     "KUSH JANË",
     "JEXHUXHËT?",
     "HISTORIA E DHUL-KARNEJNIT"
+   ],
+   "hook": [
+    "Dy male, dhe mes tyre një mur hekuri. Kush mbeti pas tij?",
+    "Kush mbeti *pas murit?*"
    ]
   },
   {
@@ -220,6 +260,10 @@
     "ERA QË ZHDUKU",
     "NJË POPULL!",
     "HISTORIA E POPULLIT AD"
+   ],
+   "hook": [
+    "Një erë fryu shtatë net rresht. Dhe një popull u zhduk.",
+    "Era që *zhduku një popull!*"
    ]
   },
   {

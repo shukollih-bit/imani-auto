@@ -382,6 +382,21 @@
    "recitation": "taha_anxiety",
    "no_text": false,
    "scene": "almond_bloom"
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "long",
+   "format": "history",
+   "topic": "yunus_fish",
+   "style": "ebabil"
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "short",
+   "format": "history",
+   "topic": "yunus_fish",
+   "style": "ebabil",
+   "teaser": true
   }
  ]
 }

@@ -6,7 +6,9 @@ recording (state/ayah_times.json), so nothing starts or ends in the middle of a 
 is always the ayah being recited."""
 import subprocess
 
-from . import library, listen
+import numpy as np
+
+from . import align, library, listen
 from .tts import duration
 
 PAUSE, ROUND_PAUSE = 0.9, 2.2
@@ -14,6 +16,13 @@ PAUSE, ROUND_PAUSE = 0.9, 2.2
 
 def surahs(theme):
     return sorted({p["surah"] for p in theme.get("parts", [])})
+
+
+def _quiet(db, t):
+    """The quietest moment just before an ayah starts: a cut there never touches a word."""
+    a, b = max(0, int((t - 0.7) / align.HOP)), max(1, int((t + 0.02) / align.HOP))
+    w = np.convolve(db[a:b], np.ones(5) / 5, mode="same") if b - a >= 5 else db[a:b]
+    return (a + int(np.argmin(w[2:-2] if len(w) > 8 else w)) + (2 if len(w) > 8 else 0)) * align.HOP
 
 
 def build(th, reciter, work, get_file, get_text, loudness):
@@ -25,18 +34,18 @@ def build(th, reciter, work, get_file, get_text, loudness):
         f.write_bytes(get_file(e["url"]))
         ayahs = get_text(n)
         heard = listen.times_for(library.key(e["url"]), f, [a["arabic"] for a in ayahs], n)
-        src[n] = (f, ayahs, heard, duration(f))
+        src[n] = (f, ayahs, heard, duration(f), align._energy_db(f))
         print(f"[rukje] surah {n}: {e['reciter']} - {e['licence']}")
     bismillah = dict(get_text(1)[0], ref="Bismilahi")
     pieces, k = [], 0                       # one round: (wav, ayah or bismillah list with offsets, length)
     for p in th["parts"]:
         n = p["surah"]
-        f, ayahs, heard, end = src[n]
+        f, ayahs, heard, end, db = src[n]
         a, b = p.get("ayahs") or [1, len(ayahs)]
         st = heard["starts"]
         whole = a == 1 and n not in (1, 9) and heard.get("bismillah") is not None
-        t0 = max(0.0, (heard["bismillah"] if whole else st[a - 1]) - 0.12)
-        t1 = st[b] - 0.12 if b < len(st) else end
+        t0 = max(0.0, _quiet(db, heard["bismillah"] if whole else st[a - 1]))
+        t1 = _quiet(db, st[b]) if b < len(st) else end
         if level is None:
             level = loudness(f)
             gain = 0.0

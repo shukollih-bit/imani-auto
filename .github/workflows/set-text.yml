@@ -1,0 +1,46 @@
+name: Change a video's title / description
+
+# Changes only the given text of one video. Empty title = keep it. In the description only "find" is replaced by "replace".
+on:
+  workflow_dispatch:
+    inputs:
+      video_id: {description: "YouTube video id", required: true}
+      title: {description: "new title (empty = keep)", default: ""}
+      changes: {description: 'JSON list of [find, replace] for the description', default: "[]"}
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      VIDEO_ID: ${{ inputs.video_id }}
+      TITLE: ${{ inputs.title }}
+      CHANGES: ${{ inputs.changes }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests
+      - run: |
+          python3 - <<'PY'
+          import json, os, requests
+          from imani.youtube import API, YouTube
+          yt, vid = YouTube(), os.environ["VIDEO_ID"]
+          r = requests.get(f"{API}/videos?part=snippet&id={vid}", headers=yt._h(), timeout=60); r.raise_for_status()
+          sn = r.json()["items"][0]["snippet"]
+          new = {k: sn[k] for k in ("title", "description", "tags", "categoryId", "defaultLanguage", "defaultAudioLanguage") if k in sn}
+          print("BEFORE", sn["title"])
+          if os.environ["TITLE"].strip():
+              new["title"] = os.environ["TITLE"].strip()
+          for a, b in json.loads(os.environ["CHANGES"]):
+              if a not in new["description"]:
+                  raise SystemExit(f"not in the description: {a}")
+              new["description"] = new["description"].replace(a, b)
+          r = requests.put(f"{API}/videos?part=snippet", headers=yt._h({"Content-Type": "application/json"}),
+                           json={"id": vid, "snippet": new}, timeout=60)
+          r.raise_for_status()
+          print("RESULT", r.json()["snippet"]["title"]); print(r.json()["snippet"]["description"][:300])
+          PY

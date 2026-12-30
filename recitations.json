@@ -849,7 +849,7 @@
    "surah": 20,
    "palette": "pastel",
    "ambience": "none",
-   "title": "Sure për Ankthin dhe Qetësim 🤍 | Sureja Taha e plotë me përkthim shqip",
+   "title": "Rukje për Ankth dhe Stres 🤍 | Surja Taha e plotë me përkthim shqip",
    "thumbnail_text": "Për *ankthin* dhe qetësim",
    "intro": "Mirë se vini në kanalin Imani. Nëse mendimet nuk të lënë të qetë dhe zemra të rëndohet, ndalo pak. Merr frymë thellë dhe dëgjo Suren Taha.",
    "about": "Sureja Taha e plotë me recitim të qetë, për ditët kur ankthi dhe stresi e rëndojnë zemrën. Dëgjoje me qetësi, me tekstin arab dhe përkthimin shqip për çdo ajet.",
@@ -860,6 +860,11 @@
     "a peaceful garden path with white flowers moving in a gentle breeze"
    ],
    "tags": [
+    "rukje per ankth",
+    "rukje per stres",
+    "rukje per qetsim",
+    "rukje",
+    "rukje shqip",
     "sure per ankthin",
     "sure per qetsim",
     "kuran per ankth",
@@ -875,8 +880,8 @@
    "reciter": "aaqib",
    "surah_name_sq": "Taha",
    "thumb": [
-    "KENI",
-    "ANKTH DHE STRES?",
+    "RUKJE PËR",
+    "ANKTH DHE STRES",
     "DËGJOJENI KËTË SURE!"
    ]
   },
@@ -885,7 +890,7 @@
    "surah": 13,
    "palette": "night",
    "ambience": "none",
-   "title": "Rukje për Ankth dhe Stres 🤍 | Surja Rad e plotë me përkthim shqip",
+   "title": "Rukje për Zemrën e Shqetësuar 🤍 | Surja Rad e plotë me përkthim shqip",
    "thumbnail_text": "Për *zemrën* e shqetësuar",
    "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Rad. Lëre telefonin pak mënjanë, mbyll sytë, dhe le të qetësohet zemra me fjalët e Allahut.",
    "about": "Sureja Rad (Bubullima) e plotë me recitim të qetë, për zemrat që kërkojnë qetësi. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
@@ -915,7 +920,7 @@
    "surah_name_sq": "Rad",
    "thumb": [
     "RUKJE PËR",
-    "ANKTH DHE STRES",
+    "ZEMRËN E SHQETËSUAR",
     "DËGJOJENI KËTË SURE!"
    ]
   },

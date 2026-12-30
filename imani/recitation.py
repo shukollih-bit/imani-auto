@@ -69,6 +69,33 @@ def surah_arabic_name(n, cfg):
     return _get(SURAH_API.format(n=n, ar=cfg["quran_edition_arabic"], sq=cfg["quran_edition_albanian"]))["data"][0]["name"]
 
 
+def pages(a, s, e):
+    """A very long ayah (up to a whole page, like 2:282) as several screens that follow the recitation: cut at a
+    pause mark in the Arabic and at a comma or full stop in the translation. -> [(start, end, verse)]"""
+    ar, sq = a["arabic"].split(), a["albanian"].split()
+    n = max(-(-len(ar) // 36), -(-len(a["albanian"]) // 400))
+    if n < 2 or len(ar) < 3 * n or len(sq) < 3 * n:
+        return [(s, e, a)]
+    letters = [sum(1 for c in w if "\u0621" <= c <= "\u064a" or c == "\u0671") or 1 for w in ar]
+    cs, cl = [0], [0]
+    for w in sq:
+        cs.append(cs[-1] + len(w) + 1)
+    for x in letters:
+        cl.append(cl[-1] + x)
+    qi, ai = [0], [0]
+    for k in range(1, n):
+        def cost(i, f, ok, cum, slack):     # distance from the ideal place, a natural pause is worth `slack` of the text
+            return abs(cum[i] / cum[-1] - f) + (0 if ok else slack)
+        q = min(range(qi[-1] + 2, len(sq) - 1), key=lambda i: cost(i, k / n, sq[i - 1][-1] in ".;:!?,)", cs, 0.25 / n))
+        f = cs[q] / cs[-1]
+        w = min(range(ai[-1] + 2, len(ar) - 1), key=lambda i: cost(i, f, any("\u06d6" <= c <= "\u06dc" for c in ar[i - 1]), cl, 0.2 / n))
+        qi.append(q); ai.append(w)
+    qi.append(len(sq)); ai.append(len(ar))
+    t = [s + (e - s) * cl[i] / cl[-1] for i in ai]
+    return [(t[k], t[k + 1] - (0.3 if k + 1 < n else 0),
+             {**a, "arabic": " ".join(ar[ai[k]:ai[k + 1]]), "albanian": " ".join(sq[qi[k]:qi[k + 1]])}) for k in range(n)]
+
+
 def surah_text(n, ar_ed, sq_ed):
     data = _get(SURAH_API.format(n=n, ar=ar_ed, sq=sq_ed))["data"]
     ar, sq = data[0], data[1]
@@ -368,7 +395,8 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
                            "verse": {**b, "ref": "Bismilahi"}})
         shown = min(len(ayahs), len(vt))
     for a, (s, e) in zip(ayahs, vt):
-        scenes.append({"start": s, "end": e, "verse": a, "words": []})
+        for s1, e1, part in (pages(a, s, e) if full and not short else [(s, e, a)]):
+            scenes.append({"start": s1, "end": e1, "verse": part, "words": []})
     if outro: # thank-you text while the outro voice plays
         scenes.append({"start": times[-1][0], "end": times[-1][1] + 1.5,
                        "headline": GOODBYE_TEXT, "words": []})

@@ -397,6 +397,14 @@
    "topic": "yunus_fish",
    "style": "ebabil",
    "teaser": true
+  },
+  {
+   "date": "2026-12-30",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "nur_home",
+   "no_text": false,
+   "scene": "palms_day"
   }
  ]
 }

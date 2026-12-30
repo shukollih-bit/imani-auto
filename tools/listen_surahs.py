@@ -13,7 +13,10 @@ from imani import library, listen, recitation  # noqa: E402
 k, n = int(sys.argv[1]), int(sys.argv[2])
 cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 conf = json.loads((ROOT / "recitations.json").read_text(encoding="utf-8"))
-todo = sorted({t["surah"] for t in conf["themes"] if t.get("reciter", "aaqib") in library.SOURCES})
+todo = sorted({n for t in conf["themes"] if t.get("reciter", "aaqib") in library.SOURCES
+               for n in ([p["surah"] for p in t["parts"]] if t.get("parts") else [t["surah"]])})
+known = json.loads(listen.CACHE.read_text(encoding="utf-8")) if listen.CACHE.exists() else {}
+todo = [s for s in todo if library.key(library.pick(s, "aaqib", None)["url"]) not in known]
 bad = 0
 for s in todo[k::n]:
     print(f"\n=== surah {s}", flush=True)

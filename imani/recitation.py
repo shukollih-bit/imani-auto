@@ -86,7 +86,8 @@ def pages(a, s, e):
     for k in range(1, n):
         def cost(i, f, ok, cum, slack):     # distance from the ideal place, a natural pause is worth `slack` of the text
             return abs(cum[i] / cum[-1] - f) + (0 if ok else slack)
-        q = min(range(qi[-1] + 2, len(sq) - 1), key=lambda i: cost(i, k / n, sq[i - 1][-1] in ".;:!?,)", cs, 0.25 / n))
+        q = min(range(qi[-1] + 2, len(sq) - 1), key=lambda i: cost(i, k / n, sq[i - 1][-1] in ".;:!?,)", cs, 0.25 / n)
+                + (0.12 / n if sq[i - 1][-1] in ":,)" else 0))      # the end of a sentence is better than a comma
         f = cs[q] / cs[-1]
         w = min(range(ai[-1] + 2, len(ar) - 1), key=lambda i: cost(i, f, any("\u06d6" <= c <= "\u06dc" for c in ar[i - 1]), cl, 0.2 / n))
         qi.append(q); ai.append(w)

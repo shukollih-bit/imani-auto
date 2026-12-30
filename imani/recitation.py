@@ -169,7 +169,8 @@ def pick_theme(conf, theme_id=None, day=None):
     if theme_id:
         return next(t for t in themes if t["id"] == theme_id)
     try:
-        used = [u.get("recitation") for u in json.loads(HISTORY.read_text())["used"]]
+        used = [u.get("recitation") for u in json.loads(HISTORY.read_text())["used"]
+                if u.get("posted", True)]     # "posted": false = made, but never put on the channel
     except Exception:
         used = []
     themes = [t for t in themes if not t.get("short")] or themes  # the daily 19:00 slot is long-form only

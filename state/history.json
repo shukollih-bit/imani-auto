@@ -88,7 +88,8 @@
    "date": "2026-12-16",
    "kind": "long",
    "format": "recitation",
-   "recitation": "fatiha_home"
+   "recitation": "fatiha_home",
+   "posted": false
   },
   {
    "date": "2026-12-16",
@@ -106,7 +107,8 @@
    "date": "2026-12-18",
    "kind": "long",
    "format": "recitation",
-   "recitation": "fatiha_home"
+   "recitation": "fatiha_home",
+   "posted": false
   },
   {
    "date": "2026-12-18",
@@ -136,7 +138,8 @@
    "date": "2026-12-21",
    "kind": "long",
    "format": "recitation",
-   "recitation": "junus_shifa"
+   "recitation": "junus_shifa",
+   "posted": false
   },
   {
    "date": "2026-12-21",

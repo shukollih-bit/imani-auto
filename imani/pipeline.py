@@ -278,7 +278,7 @@ def make_video(kind, cfg, llm, speak_fn, out_root, demo=False, fmt=None, topic=N
         sc = it["sc"]
         v = sc["visual"]
         if message:
-            it["make"] = (lambda p: lambda d: LoopScene(msg_loop, W, H, d, 0.30) if msg_loop else ImageScene(p, W, H, d, "in", 0.35, palette))(sc.get("image"))
+            it["make"] = (lambda p: lambda d: LoopScene(msg_loop, W, H, d, 0.12) if msg_loop else ImageScene(p, W, H, d, "in", 0.2, palette))(sc.get("image"))
         elif v.get("type") == "map" and base is not None:
             it["make"] = (lambda spec: lambda d: MapScene(base, spec, W, H, d))(v)
         else:

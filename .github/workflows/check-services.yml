@@ -20,7 +20,6 @@ jobs:
         env:
           SPEKO_API_KEY: ${{ secrets.SPEKO_API_KEY }}
           TOGETHER_API_KEY: ${{ secrets.TOGETHER_API_KEY }}
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -29,7 +28,7 @@ jobs:
           sys.path.insert(0, ".")
           from imani import imagegen, tts
           p = "a calm turquoise lake with green mountains, no people"
-          for name, fn in (("Google Imagen", imagegen._google), ("Together AI", imagegen._together), ("Cloudflare", lambda q, s: imagegen._cloudflare(q, s)),
+          for name, fn in (("Together AI", imagegen._together), ("Cloudflare", lambda q, s: imagegen._cloudflare(q, s)),
                            ("Pollinations", imagegen._pollinations)):
               try:
                   data = fn(p, 12345)

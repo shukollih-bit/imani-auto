@@ -104,7 +104,7 @@ GitHub secrets (Settings → Secrets and variables → Actions):
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | images, safety check, backup text model |
 | `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN` | uploading to YouTube |
 | `SPEKO_API_KEY` | the voice (required) |
-| `GEMINI_API_KEY` | not used any more (can be deleted) |
+| `GEMINI_API_KEY`, `GOOGLE_API_KEY` | not used any more since 30 Dec 2026: Google was billed to a card (can be deleted). Pictures come only from free services |
 
 Google side: Cloud project "Imani Auto" (hirashukolli1@gmail.com) with YouTube Data API v3 on; OAuth app **In production**, Web client "Imani uploader". Privacy policy: https://gist.github.com/shukollih-bit/5b531833afd00cbcf723249675174f70
 

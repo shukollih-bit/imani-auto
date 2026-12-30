@@ -28,7 +28,6 @@ jobs:
           mkdir -p store
       - name: Make loops
         env:
-          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         run: python tools/veo_loops.py loops/veo_prompts.json store store/library.json "${{ inputs.count }}"
       - name: Save to branch loops-veo
         run: |

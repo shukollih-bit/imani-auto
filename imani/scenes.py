@@ -108,10 +108,9 @@ THUMB = {
     "talak_rizq": "a man in a simple long shirt walking on a path through green fields toward the light",
     "nuh_istigfar": "a man in a simple long robe with both hands raised in prayer in soft rain light",
     "kahf_friday": "a man with thick short dark hair, bareheaded, in a long simple white robe walking toward a small village mosque among palms",
-    "rukje_femije": "a mother in a long cream dress and long headscarf sitting beside a simple wooden cradle, one hand resting on the cradle",
-    "rukje_msysh": "a father in simple long clothes and a mother in a long headscarf holding the hands of their small child between them",
-    "rukje_qetsim": "a woman in a long headscarf sitting on the grass by a still lake",
-    "rukje_sherim": "a grown son in simple clothes standing beside his elderly mother in a long headscarf, his arm around her shoulders",
+    "jusuf_femije": "a mother in a long cream dress and long headscarf sitting beside a simple wooden cradle, one hand resting on the cradle",
+    "kalem_msysh": "a father in simple long clothes and a mother in a long headscarf holding the hands of their small child between them",
+    "saffat_mbrojtje": "a man in a long simple robe with both hands raised in prayer, looking at soft light through the clouds",
     "bekare_home": "a warm small stone house with glowing windows in a green garden, a family in modest clothes walking to the door, the mother in a long headscarf",
     "yasin": "a man in a long simple robe sitting on the grass reading an open book",
 }

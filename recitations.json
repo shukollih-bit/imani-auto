@@ -18,31 +18,29 @@
   "friday": "kahf_friday",
   "order": [
    "mulk_sleep",
-   "rukje_femije",
-   "rukje_msysh",
+   "jusuf_femije",
+   "kalem_msysh",
    "junus_shifa",
-   "rukje_qetsim",
-   "ibrahim_bereqet",
-   "rukje_gjum",
    "rahman_calm",
+   "ibrahim_bereqet",
    "bekare_home",
-   "rukje_sherim",
-   "yasin",
    "sexhde_sleep",
+   "saffat_mbrojtje",
+   "yasin",
    "feth_success",
+   "fatiha_home",
    "huxhurat_family",
    "talak_rizq",
-   "fatiha_home",
    "muzemmil_night",
    "nuh_istigfar",
    "luqman_mothers",
+   "rad_heart",
+   "maryam_mothers",
    "anbiya_children",
    "maryam_pregnancy",
    "waqiah_rizq",
-   "rad_heart",
    "yasin_morning_home",
    "rum_family",
-   "maryam_mothers",
    "isra_parents",
    "furkan_marriage",
    "taha_anxiety",
@@ -55,7 +53,7 @@
    "surah": 67,
    "palette": "night",
    "ambience": "none",
-   "title": "Sure për Gjumë të Qetë 🌙 | Sureja Mulk e plotë me përkthim shqip",
+   "title": "Rukje për Gjumë 🌙 | Surja Mulk e plotë | Për gjumë të qetë me përkthim shqip",
    "thumbnail_text": "Për *gjumë* të qetë",
    "intro": "Sureja Mulk, para gjumit. Shtrihu, qetësohu dhe dëgjoje me zemër.",
    "about": "Sureja Mulk (Sundimi) me recitim të qetë, për ta dëgjuar çdo natë para gjumit. Mbylle ditën me fjalët e Allahut dhe lëre zemrën të qetësohet.",
@@ -66,6 +64,11 @@
     "a calm starry night sky reflected in a still lake"
    ],
    "tags": [
+    "rukje per gjum",
+    "rukje per gjume",
+    "rukje per qetsim",
+    "rukje",
+    "rukje shqip",
     "sure per gjum",
     "sure per gjume",
     "kuran per gjum",
@@ -80,9 +83,9 @@
    "reciter": "aaqib",
    "surah_name_sq": "Mulk",
    "thumb": [
-    "NUK JU ZË",
-    "GJUMI?",
-    "DËGJOJENI KËTË SURE!"
+    "RUKJE PËR",
+    "GJUMË TË QETË",
+    "DËGJOJENI KËTË PARA GJUMIT!"
    ]
   },
   {
@@ -140,7 +143,7 @@
    "surah": 31,
    "palette": "pastel",
    "ambience": "none",
-   "title": "Sure për Fëmijë të Mbarë 🤲 | Sureja Llukman e plotë me përkthim shqip",
+   "title": "Rukje për Fëmijë të Mbarë 🤲 | Surja Llukman e plotë me përkthim shqip",
    "thumbnail_text": "Për *fëmijë* të mbarë",
    "intro": "Sureja Llukman, për ty nënë dhe motër shtatzënë. Dëgjoje me qetësi dhe lutu për fëmijën tënd.",
    "about": "Sureja Llukman me recitim të qetë, për gratë shtatzëna dhe për çdo nënë. Në këtë sure Allahu përmend nënën që e barti fëmijën me mundim mbi mundim, si dhe këshillat e Llukmanit për birin e tij – një kujtesë e bukur për ta rritur fëmijën me besim, mirësjellje dhe dashuri.",
@@ -151,7 +154,10 @@
     "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
    ],
    "tags": [
+    "rukje per femije",
     "sure per femije",
+    "rukje",
+    "rukje shqip",
     "kuran per femije",
     "sureja llukman",
     "sure llukman shqip",
@@ -172,8 +178,8 @@
    "reciter": "aaqib",
    "surah_name_sq": "Llukman",
    "thumb": [
-    "DONI",
-    "FËMIJË TË MBARË?",
+    "RUKJE PËR",
+    "FËMIJË TË MBARË",
     "DËGJOJENI KËTË SURE!"
    ]
   },
@@ -183,7 +189,7 @@
    "palette": "blush",
    "dim": 0.3,
    "ambience": "none",
-   "title": "Sure për Qetësim të Bebes dhe Nënës 🤲 | Sureja Merjem e plotë me përkthim shqip",
+   "title": "Rukje për Bebe 🤲 | Surja Merjem e plotë | Për gjumë dhe qetësim me përkthim shqip",
    "thumbnail_text": "Qetësim për *bebin*",
    "surah_name_sq": "Merjem",
    "intro": "",
@@ -201,7 +207,11 @@
     "a small child, a faceless figure seen from behind, walking hand in hand with a mother in a long pastel dress and hijab seen from behind, through a flower meadow, faces not visible"
    ],
    "tags": [
+    "rukje per bebe",
+    "rukje per femije",
     "sure per bebe",
+    "rukje",
+    "rukje shqip",
     "sure per qetsim per bebe",
     "kuran per bebe",
     "sureja merjem",
@@ -219,7 +229,7 @@
    "thumb": [
     "NUK JU FLE",
     "BEBI?",
-    "LËSHOJENI KËTË SURE!"
+    "LËSHOJENI KËTË RUKJE!"
    ]
   },
   {
@@ -299,7 +309,7 @@
    "surah": 55,
    "palette": "pastel",
    "ambience": "none",
-   "title": "Sure për Qetësim të Zemrës 🌸 | Sureja Rahman e plotë me përkthim shqip",
+   "title": "Rukje për Qetësim 🤍 | Surja Rahman e plotë | Për zemrën e lodhur me përkthim shqip",
    "thumbnail_text": "Qetësim për *zemrën*",
    "intro": "Sureja Rahman. Merr frymë thellë dhe dëgjoje me zemër të qetë.",
    "about": "Sureja Rahman (Mëshiruesi) me recitim të qetë – për qetësi, falënderim dhe kujtim të mirësive të Allahut.",
@@ -310,7 +320,11 @@
     "a field of flowers in pale pink and lavender under a soft sky"
    ],
    "tags": [
+    "rukje per qetsim",
+    "rukje per qetesim",
     "sure per qetsim",
+    "rukje",
+    "rukje shqip",
     "sure per qetsim zemre",
     "surja rahman",
     "sureja rahman",
@@ -322,9 +336,9 @@
    "reciter": "aaqib",
    "surah_name_sq": "Rahman",
    "thumb": [
-    "E KENI",
-    "ZEMRËN E RËNDUAR?",
-    "DËGJOJENI KËTË SURE!"
+    "RUKJE PËR",
+    "QETËSIM",
+    "DËGJOJENI KËTË KUR KENI STRES!"
    ]
   },
   {
@@ -675,7 +689,7 @@
      43.85
     ]
    },
-   "title": "Surja Fatiha 🏡 | Nëna e Kuranit me përkthim shqip",
+   "title": "Rukje me Suren Fatiha 🤲 | Nëna e Kuranit me përkthim shqip",
    "thumbnail_text": "Surja *Fatiha*",
    "about": "Sureja Fatiha, nëna e Kuranit dhe lutja që e themi në çdo namaz. Dëgjoje për bekim në shtëpinë dhe familjen tënde, me tekstin arab dhe përkthimin shqip për çdo ajet.",
    "scenes": [
@@ -685,6 +699,10 @@
     "a peaceful garden courtyard with a small stone fountain, roses and lemon trees in soft morning sun, no people"
    ],
    "tags": [
+    "rukje me fatiha",
+    "rukje",
+    "sure el fatiha",
+    "rukje shqip",
     "surja fatiha",
     "sure fatiha",
     "sureja fatiha",
@@ -695,9 +713,9 @@
     "el fatiha"
    ],
    "thumb": [
-    "LËSHOJENI",
+    "RUKJE ME",
     "SUREN FATIHA",
-    "NË SHTËPINË TUAJ!"
+    "DËGJOJENI ME FAMILJEN!"
    ]
   },
   {
@@ -793,7 +811,7 @@
    "surah": 10,
    "palette": "day",
    "ambience": "none",
-   "title": "Sure dhe Lutje për Shërim 🤲 | Sureja Junus e plotë me përkthim shqip",
+   "title": "Rukje për Shërim 🤲 | Surja Junus e plotë | Lutje për shërim me përkthim shqip",
    "thumbnail_text": "Lutje për *shërim*",
    "intro": "Mirë se vini në kanalin Imani. Për ty që po lufton me një sëmundje, apo lutesh për shëndetin e dikujt që e do. Dëgjo Suren Junus me qetësi, dhe kërko shërimin nga Allahu.",
    "about": "Sureja Junus e plotë me recitim të qetë, për çdo njeri që lutet për shërim dhe shëndet, për veten apo për familjen. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
@@ -804,8 +822,13 @@
     "a clear mountain stream flowing over smooth stones in a quiet forest"
    ],
    "tags": [
-    "kuran per sherim",
+    "rukje per sherim",
+    "lutje per sherim",
     "dua per sherim",
+    "sherim me kuran",
+    "rukje",
+    "rukje shqip",
+    "kuran per sherim",
     "kuran per shendet",
     "sureja junus",
     "sure junus shqip",
@@ -816,8 +839,8 @@
    "reciter": "aaqib",
    "surah_name_sq": "Junus",
    "thumb": [
-    "KENI NJË",
-    "TË SËMURË?",
+    "RUKJE PËR",
+    "SHËRIM",
     "LUTUNI ME KËTË SURE!"
    ]
   },
@@ -862,7 +885,7 @@
    "surah": 13,
    "palette": "night",
    "ambience": "none",
-   "title": "Sure për Zemrën e Shqetësuar 🌙 | Sureja Rad e plotë me përkthim shqip",
+   "title": "Rukje për Ankth dhe Stres 🤍 | Surja Rad e plotë me përkthim shqip",
    "thumbnail_text": "Për *zemrën* e shqetësuar",
    "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Rad. Lëre telefonin pak mënjanë, mbyll sytë, dhe le të qetësohet zemra me fjalët e Allahut.",
    "about": "Sureja Rad (Bubullima) e plotë me recitim të qetë, për zemrat që kërkojnë qetësi. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
@@ -873,6 +896,11 @@
     "a calm starry sky after the rain over quiet hills"
    ],
    "tags": [
+    "rukje per ankth",
+    "rukje per stres",
+    "rukje per qetsim",
+    "rukje",
+    "rukje shqip",
     "sure per qetsim zemre",
     "kuran per zemren",
     "sureja rad",
@@ -886,8 +914,8 @@
    "reciter": "aaqib",
    "surah_name_sq": "Rad",
    "thumb": [
-    "E KENI",
-    "ZEMRËN E SHQETËSUAR?",
+    "RUKJE PËR",
+    "ANKTH DHE STRES",
     "DËGJOJENI KËTË SURE!"
    ]
   },
@@ -1002,7 +1030,7 @@
    "surah": 32,
    "palette": "night",
    "ambience": "none",
-   "title": "Sure para Gjumit 🌙 | Sureja Sexhde e plotë me përkthim shqip",
+   "title": "Rukje para Gjumit 🌙 | Surja Sexhde e plotë me përkthim shqip",
    "thumbnail_text": "*Para gjumit*",
    "intro": "Mirë se vini në kanalin Imani. Kjo është Sureja Sexhde. Shtrihu, qetësohu, dhe mbylle ditën me fjalët e Allahut.",
    "about": "Sureja Sexhde e plotë me recitim të qetë, për ta dëgjuar para gjumit. Me tekstin arab dhe përkthimin shqip për çdo ajet.",
@@ -1013,8 +1041,12 @@
     "a still lake reflecting stars at night"
    ],
    "tags": [
-    "sure per gjum",
+    "rukje per gjum",
+    "rukje para gjumit",
     "sure para gjumit",
+    "rukje",
+    "rukje shqip",
+    "sure per gjum",
     "kuran para gjumit",
     "sureja sexhde",
     "sure sexhde shqip",
@@ -1027,9 +1059,9 @@
    "reciter": "aaqib",
    "surah_name_sq": "Sexhde",
    "thumb": [
-    "PARA SE TË",
-    "FLINI SONTE",
-    "DËGJOJENI KËTË SURE!"
+    "RUKJE PARA",
+    "GJUMIT",
+    "DËGJOJENI KËTË SONTE!"
    ]
   },
   {
@@ -1207,372 +1239,18 @@
    ]
   },
   {
-   "id": "rukje_femije",
-   "palette": "night",
-   "ambience": "none",
-   "title": "Rukje për Fëmijë 🤲 | Për mësysh, qetësim dhe gjumë | Me përkthim shqip",
-   "thumbnail_text": "Rukje për Fëmijë",
-   "about": "Rukje për fëmijë: lëshojeni pranë fëmijës, para gjumit ose kur është i shqetësuar. Fatiha, Ajetul Kursi, Ihlas, Felek dhe Nas, të përsëritura 7 herë, me recitim të qetë.",
-   "contents": "Fatiha, Ajetul Kursi (2:255), Ihlas, Felek dhe Nas – 7 herë",
-   "tags": [
-    "rukje per femije",
-    "rukje per femije per gjum",
-    "rukje per msysh",
-    "sure per femije",
-    "sure per bebe",
-    "rukje per qetsim",
-    "kuran per femije",
-    "rukje shqip",
-    "rukje",
-    "mbrojtje nga mesyshi"
-   ],
-   "reciter": "aaqib",
-   "thumb": [
-    "RUKJE PËR",
-    "FËMIJË",
-    "LËSHOJENI PRANË FËMIJËS!"
-   ],
-   "parts": [
-    {
-     "surah": 1
-    },
-    {
-     "surah": 2,
-     "ayahs": [
-      255,
-      255
-     ]
-    },
-    {
-     "surah": 112
-    },
-    {
-     "surah": 113
-    },
-    {
-     "surah": 114
-    }
-   ],
-   "repeat": 7
-  },
-  {
-   "id": "rukje_msysh",
-   "palette": "day",
-   "ambience": "none",
-   "title": "Rukje për Mësysh 🤲 | Mbrojtje nga syri i keq dhe zilia | Me përkthim shqip",
-   "thumbnail_text": "Rukje për Mësysh",
-   "about": "Rukje për mësysh: ajete për mbrojtje nga syri i keq dhe zilia, për veten, fëmijët dhe shtëpinë. Të përsëritura 7 herë, me recitim të qetë.",
-   "contents": "Fatiha, Ajetul Kursi (2:255), fundi i Bekares (2:285–286), Kalem 51–52, Ihlas, Felek dhe Nas – 7 herë",
-   "tags": [
-    "rukje per msysh",
-    "rukje per mesysh",
-    "sure per msysh",
-    "sure per mesysh",
-    "rukje per syrin e keq",
-    "rukje e fuqishme",
-    "mbrojtje nga mesyshi",
-    "rukje shqip",
-    "rukje",
-    "kuran per msysh"
-   ],
-   "reciter": "aaqib",
-   "thumb": [
-    "RUKJE PËR",
-    "MËSYSH",
-    "DËGJOJENI ME GJITHË FAMILJEN!"
-   ],
-   "parts": [
-    {
-     "surah": 1
-    },
-    {
-     "surah": 2,
-     "ayahs": [
-      255,
-      255
-     ]
-    },
-    {
-     "surah": 2,
-     "ayahs": [
-      285,
-      286
-     ]
-    },
-    {
-     "surah": 68,
-     "ayahs": [
-      51,
-      52
-     ]
-    },
-    {
-     "surah": 112
-    },
-    {
-     "surah": 113
-    },
-    {
-     "surah": 114
-    }
-   ],
-   "repeat": 7
-  },
-  {
-   "id": "rukje_qetsim",
-   "palette": "day",
-   "ambience": "none",
-   "title": "Rukje për Qetësim 🤍 | Ajetet e qetësisë për ankthin dhe stresin | Me përkthim shqip",
-   "thumbnail_text": "Rukje për Qetësim",
-   "about": "Rukje për qetësim: ajetet ku Allahu flet për qetësinë që zbret në zemrat e besimtarëve. Për ankthin, stresin dhe netët e rënda, me recitim të qetë.",
-   "contents": "Fatiha, Ajetul Kursi, ajetet e qetësisë (9:26, 9:40, 48:4, 48:18, 48:26), Rad 28 dhe Inshirah – 5 herë",
-   "tags": [
-    "rukje per qetsim",
-    "rukje per qetesim",
-    "sure per qetsim",
-    "sure per ankthin",
-    "rukje per ankth",
-    "kuran per qetesi",
-    "rukje per stres",
-    "qetesim i zemres",
-    "rukje shqip",
-    "rukje"
-   ],
-   "reciter": "aaqib",
-   "thumb": [
-    "KENI",
-    "ANKTH DHE STRES?",
-    "DËGJOJENI KËTË RUKJE!"
-   ],
-   "parts": [
-    {
-     "surah": 1
-    },
-    {
-     "surah": 2,
-     "ayahs": [
-      255,
-      255
-     ]
-    },
-    {
-     "surah": 9,
-     "ayahs": [
-      26,
-      26
-     ]
-    },
-    {
-     "surah": 9,
-     "ayahs": [
-      40,
-      40
-     ]
-    },
-    {
-     "surah": 48,
-     "ayahs": [
-      4,
-      4
-     ]
-    },
-    {
-     "surah": 48,
-     "ayahs": [
-      18,
-      18
-     ]
-    },
-    {
-     "surah": 48,
-     "ayahs": [
-      26,
-      26
-     ]
-    },
-    {
-     "surah": 13,
-     "ayahs": [
-      28,
-      28
-     ]
-    },
-    {
-     "surah": 94
-    }
-   ],
-   "repeat": 5
-  },
-  {
-   "id": "rukje_gjum",
-   "palette": "night",
-   "ambience": "none",
-   "title": "Rukje për Gjumë 🌙 | Sure për gjumë të qetë | Me përkthim shqip",
-   "thumbnail_text": "Rukje për Gjumë",
-   "about": "Rukje për gjumë: suret dhe ajetet që lexohen para gjumit. Lëshojeni në heshtje, mbylleni ditën me fjalët e Allahut dhe flini të qetë.",
-   "contents": "Fatiha, Ajetul Kursi (2:255), fundi i Bekares (2:285–286), Ihlas, Felek, Nas nga 3 herë dhe Mulk e plotë – 2 herë",
-   "tags": [
-    "rukje per gjum",
-    "rukje per gjume",
-    "sure per gjum",
-    "sure per gjume",
-    "kuran per gjum",
-    "sure para gjumit",
-    "rukje per qetsim",
-    "kuran para gjumit",
-    "rukje shqip",
-    "rukje"
-   ],
-   "reciter": "aaqib",
-   "thumb": [
-    "NUK JU ZË",
-    "GJUMI?",
-    "LËSHOJENI KËTË RUKJE!"
-   ],
-   "parts": [
-    {
-     "surah": 1
-    },
-    {
-     "surah": 2,
-     "ayahs": [
-      255,
-      255
-     ]
-    },
-    {
-     "surah": 2,
-     "ayahs": [
-      285,
-      286
-     ]
-    },
-    {
-     "surah": 112
-    },
-    {
-     "surah": 113
-    },
-    {
-     "surah": 114
-    },
-    {
-     "surah": 112
-    },
-    {
-     "surah": 113
-    },
-    {
-     "surah": 114
-    },
-    {
-     "surah": 112
-    },
-    {
-     "surah": 113
-    },
-    {
-     "surah": 114
-    },
-    {
-     "surah": 67
-    }
-   ],
-   "repeat": 2
-  },
-  {
-   "id": "rukje_sherim",
-   "palette": "day",
-   "ambience": "none",
-   "title": "Rukje për të Sëmurët 🤲 | Lutje për shërim me Kuran | Me përkthim shqip",
-   "thumbnail_text": "Rukje për të Sëmurët",
-   "about": "Rukje për të sëmurët: ajetet e Kuranit ku përmendet shërimi, me suret e mbrojtjes. Lutje për shërim për veten dhe familjen, me recitim të qetë.",
-   "contents": "Fatiha, ajetet e shërimit (9:14, 10:57, 16:69, 17:82, 26:78–80, 41:44), Ihlas, Felek dhe Nas – 7 herë",
-   "tags": [
-    "lutje per sherim",
-    "dua per sherim",
-    "rukje per sherim",
-    "rukje per te semuret",
-    "sherim me kuran",
-    "sure per sherim",
-    "ajetet e sherimit",
-    "rukje shqip",
-    "rukje",
-    "kuran per te semuret"
-   ],
-   "reciter": "aaqib",
-   "thumb": [
-    "KENI NJË",
-    "TË SËMURË?",
-    "LUTUNI ME KËTË RUKJE!"
-   ],
-   "parts": [
-    {
-     "surah": 1
-    },
-    {
-     "surah": 9,
-     "ayahs": [
-      14,
-      14
-     ]
-    },
-    {
-     "surah": 10,
-     "ayahs": [
-      57,
-      57
-     ]
-    },
-    {
-     "surah": 16,
-     "ayahs": [
-      69,
-      69
-     ]
-    },
-    {
-     "surah": 17,
-     "ayahs": [
-      82,
-      82
-     ]
-    },
-    {
-     "surah": 26,
-     "ayahs": [
-      78,
-      80
-     ]
-    },
-    {
-     "surah": 41,
-     "ayahs": [
-      44,
-      44
-     ]
-    },
-    {
-     "surah": 112
-    },
-    {
-     "surah": 113
-    },
-    {
-     "surah": 114
-    }
-   ],
-   "repeat": 7
-  },
-  {
    "id": "bekare_home",
    "surah": 2,
    "palette": "day",
    "ambience": "none",
-   "title": "Surja El Bekare e Plotë 🏡 | Për mbrojtjen e shtëpisë | Me përkthim shqip",
+   "title": "Rukje për Shtëpinë 🏡 | Surja El Bekare e plotë me përkthim shqip",
    "thumbnail_text": "Surja *El Bekare*",
    "about": "Surja El Bekare e plotë me recitim të qetë, për ta lëshuar në shtëpi. Pejgamberi, alejhi selam, ka thënë se shejtani largohet nga shtëpia ku lexohet surja Bekare (Muslimi).",
    "tags": [
+    "rukje per shtepi",
+    "rukje kuran",
+    "rukje",
+    "rukje shqip",
     "surja el bekare",
     "surja bekare",
     "surja el bekare shqip",
@@ -1585,9 +1263,90 @@
    "reciter": "aaqib",
    "surah_name_sq": "El Bekare",
    "thumb": [
-    "LËSHOJENI",
-    "SUREN BEKARE",
-    "NË SHTËPINË TUAJ!"
+    "RUKJE PËR",
+    "SHTËPINË TUAJ",
+    "LËSHOJENI SUREN BEKARE!"
+   ]
+  },
+  {
+   "id": "kalem_msysh",
+   "surah": 68,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Rukje për Mësysh 🤲 | Surja Kalem e plotë | Kundër syrit të keq me përkthim shqip",
+   "thumbnail_text": "Rukje për Mësysh 🤲",
+   "about": "Rukje për mësysh me suren Kalem të plotë. Në fund të kësaj sureje (ajetet 51–52) Allahu përmend shikimin e atyre që donin t'i bënin keq Pejgamberit, alejhi selam. Dëgjojeni me familjen dhe lutuni për mbrojtje.",
+   "tags": [
+    "rukje per msysh",
+    "rukje per mesysh",
+    "sure per msysh",
+    "sure per mesysh",
+    "rukje per syrin e keq",
+    "rukje e fuqishme",
+    "surja kalem",
+    "kuran per msysh",
+    "rukje",
+    "rukje shqip"
+   ],
+   "reciter": "aaqib",
+   "surah_name_sq": "Kalem",
+   "thumb": [
+    "DËGJOJENI KËTË PËR TË",
+    "LARGUAR MËSYSHIN",
+    "RUKJE ME KURAN!"
+   ]
+  },
+  {
+   "id": "jusuf_femije",
+   "surah": 12,
+   "palette": "night",
+   "ambience": "none",
+   "title": "Rukje për Fëmijë 🤲 | Surja Jusuf e plotë | Për mësysh dhe qetësim me përkthim shqip",
+   "thumbnail_text": "Rukje për Fëmijë 🤲",
+   "about": "Rukje për fëmijë me suren Jusuf të plotë: një baba që ia beson fëmijët e tij Allahut. «Allahu është mbrojtësi më i mirë» (ajeti 64). Lëshojeni pranë fëmijës, para gjumit ose kur është i shqetësuar.",
+   "tags": [
+    "rukje per femije",
+    "rukje per femije per gjum",
+    "sure per femije",
+    "sure per bebe",
+    "rukje per msysh",
+    "surja jusuf",
+    "kuran per femije",
+    "rukje",
+    "rukje shqip"
+   ],
+   "reciter": "aaqib",
+   "surah_name_sq": "Jusuf",
+   "thumb": [
+    "RUKJE PËR",
+    "FËMIJË",
+    "LËSHOJENI PRANË FËMIJËS!"
+   ]
+  },
+  {
+   "id": "saffat_mbrojtje",
+   "surah": 37,
+   "palette": "day",
+   "ambience": "none",
+   "title": "Rukje për Mbrojtje 🤲 | Surja Saffat e plotë me përkthim shqip",
+   "thumbnail_text": "Rukje për Mbrojtje 🤲",
+   "about": "Rukje për mbrojtje me suren Saffat të plotë, me recitim të qetë, për veten, familjen dhe shtëpinë.",
+   "tags": [
+    "rukje per mbrojtje",
+    "rukje e fuqishme",
+    "surja saffat",
+    "rukje per msysh",
+    "rukje kuran",
+    "sure per mbrojtje",
+    "rukje",
+    "rukje shqip"
+   ],
+   "reciter": "aaqib",
+   "surah_name_sq": "Saffat",
+   "thumb": [
+    "DËGJOJENI KËTË PËR",
+    "MBROJTJE",
+    "NGA ÇDO E KEQE!"
    ]
   }
  ]

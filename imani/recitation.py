@@ -23,7 +23,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from . import ambience, captions, imagegen, intro as cinematic, library, listen, rukje, scenes as scenery, stockloops, thumbs
+from . import ambience, captions, imagegen, intro as cinematic, library, listen, scenes as scenery, stockloops, thumbs
 from .tts import duration
 from .video import ImageScene, LoopScene, Timeline, encode
 
@@ -220,14 +220,10 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     out_dir = Path(out_root) / f"{date.isoformat()}_recitation_{th['id']}"
     work = out_dir / "_work"
     work.mkdir(parents=True, exist_ok=True)
-    print(f"[recitation] {th['id']} – {'rukje' if th.get('parts') else 'surah ' + str(th['surah'])} – {rc['name']}"
+    print(f"[recitation] {th['id']} – surah {th['surah']} – {rc['name']}"
           + (" – cinematic intro" if cin else ""))
 
-    parts_of = th.get("parts")      # a rukje: chosen ayahs of several surahs (rukje.py)
-    if parts_of:
-        ayahs, sname = [], "Rukje"
-    else:
-        ayahs, sname = surah_text(th["surah"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
+    ayahs, sname = surah_text(th["surah"], cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])
 
     # 1. audio parts: intro voice, Bismillah, every ayah
     parts, segs = [], [] # segs: (start, end, ayah dict or None)
@@ -246,24 +242,19 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
     outro = GOODBYE if channel_voice else None
     # The surah audio comes ONLY from the no-claim library (quran_library.json): one CC0 file per surah.
     full = dict(th.get("audio") or {})
-    if parts_of:
-        fa, ayahs, starts = rukje.build(th, reciter_key, work, _get_file, lambda n: surah_text(
-            n, cfg["quran_edition_arabic"], cfg["quran_edition_albanian"])[0], _loudness)
-        bismillah = None       # already among the ayahs
+    if full.get("url"):
+        entry = library.find(full["url"])
     else:
-        if full.get("url"):
-            entry = library.find(full["url"])
-        else:
-            entry = library.pick(th["surah"], reciter_key, full.get("style"))
-            full["url"] = entry["url"]
-        if entry is None:
-            raise RuntimeError(f"{full['url']} is not in the no-claim library (quran_library.json) - refusing to use it")
-        print(f"[recitation] audio: {entry['reciter']} - {entry['style']} - {entry['licence']} ({entry['source']})")
-        fa = work / ("surah." + full["url"].split("?")[0].rsplit(".", 1)[-1])
-        fa.write_bytes(_get_file(full["url"]))
-        texts = [a["arabic"] for a in ayahs]
-        heard = listen.times_for(library.key(full["url"]), fa, texts, th["surah"])
-        starts, bismillah = heard["starts"], heard.get("bismillah")
+        entry = library.pick(th["surah"], reciter_key, full.get("style"))
+        full["url"] = entry["url"]
+    if entry is None:
+        raise RuntimeError(f"{full['url']} is not in the no-claim library (quran_library.json) - refusing to use it")
+    print(f"[recitation] audio: {entry['reciter']} - {entry['style']} - {entry['licence']} ({entry['source']})")
+    fa = work / ("surah." + full["url"].split("?")[0].rsplit(".", 1)[-1])
+    fa.write_bytes(_get_file(full["url"]))
+    texts = [a["arabic"] for a in ayahs]
+    heard = listen.times_for(library.key(full["url"]), fa, texts, th["surah"])
+    starts, bismillah = heard["starts"], heard.get("bismillah")
     if channel_voice:
         level = _loudness(fa)
         parts[0] = _same_level(WELCOME, level, work / "welcome.m4a")
@@ -362,7 +353,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         scenes = [{"start": 0.3, "end": hook_end, "headline": welcome["text"], "words": []}]
     else:
         scenes = [{"start": 0.4, "end": times[0][1] + 0.3, "headline": WELCOME_TEXT, "words": []}]
-    off = (2 if th.get("surah") not in (1, 9) else 1) - (1 if welcome else 0) # no intro part with a welcome card
+    off = (2 if th["surah"] not in (1, 9) else 1) - (1 if welcome else 0) # no intro part with a welcome card
     shown = min(len(ayahs), len(times) - off) # ayahs actually in the video
     vt = times[off:]
     if full: # each ayah on screen from its start time inside the whole-surah file
@@ -398,7 +389,7 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         thumbs.make_thumbnail(thumb_bg, out_dir / "thumbnail.jpg", th["thumbnail_text"], cfg["fonts"], False)
     else:   # a person that fits the topic, the surah's name in large Arabic, a few big words
         thumbs.make_punchy_thumbnail(scenery.thumb_picture(th) or thumb_bg, out_dir / "thumbnail.jpg",
-                                    "الرُّقْيَةُ" if parts_of else surah_arabic_name(th["surah"], cfg),
+                                    surah_arabic_name(th["surah"], cfg),
                                      th.get("thumb") or ("DËGJOJENI", th["surah_name_sq"].upper(), "ME PËRKTHIM SHQIP!"), cfg["fonts"])
 
     # 4. metadata (no AI needed). Never a claim the video does not keep: with no text on screen, nothing
@@ -420,22 +411,22 @@ def make(cfg, speak_fn, out_root, theme_id=None, reciter=None):
         if about and not about.endswith((".", "!", "?")):
             about += "."
         assert "përkthim" not in title.lower() and "përkthim" not in about.lower(), (title, about)
-    hashtags = (["#rukje"] if parts_of else ["#sureja"]) + ["#kuranshqip", "#islamshqip", "#perkthimshqip"][:2 if no_text else 3]
+    is_rukje = title.lower().startswith("rukje")
+    hashtags = (["#rukje"] if is_rukje else ["#sureja"]) + ["#kuranshqip", "#islamshqip", "#perkthimshqip"][:2 if no_text else 3]
     desc = "\n".join([
         about, "",
-        (f"📖 {th['contents']}" if parts_of else
-         f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {('ajetet 1–' + str(shown)) if short else (str(len(ayahs)) + ' ajete')}")
+        f"📖 Sureja {th.get('surah_name_sq', sname)} ({th['surah']}) – {('ajetet 1–' + str(shown)) if short else (str(len(ayahs)) + ' ajete')}"
         + (", vetëm recitim i qetë me pamje natyre, pa tekst në ekran." if no_text else ", me tekstin arab dhe përkthimin shqip për çdo ajet."),
         ("⏱️ 1 minutë Kuran për bekime gjatë gjithë ditës." if short else f"⏱️ Kohëzgjatja: rreth {mins} minuta."), "",
         f"🔔 Abonohu: https://www.youtube.com/@imanishqip?sub_confirmation=1",
         "🤲 Shkruaj në komente një lutje për veten dhe familjen tënde.", "",
-        *([RUKJE_NOTE, ""] if parts_of else []),
+        *([RUKJE_NOTE, ""] if is_rukje else []),
         rc["credit"], *([] if no_text else [cfg["translation_credit"], cfg.get("arabic_credit", "")]), "",
         " ".join(hashtags),
     ])
     tags = list(dict.fromkeys(th["tags"] + ["kuran", "kurani shqip", "recitim kurani", rc["name"].lower()]))
     meta = {"title": title[:100], "description": desc, "tags": tags, "hashtags": hashtags,
-            "kind": "short" if short else "long", "format": "recitation", "surah": 0 if short or parts_of else th["surah"], "theme": th["id"], "palette": palette,
+            "kind": "short" if short else "long", "format": "recitation", "surah": 0 if short else th["surah"], "theme": th["id"], "palette": palette,
             "duration_sec": round(total, 1), "categoryId": cfg.get("youtube", {}).get("category_id", "27")}
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 

@@ -415,6 +415,14 @@
    "format": "history",
    "topic": "m_lodhur",
    "style": "daily"
+  },
+  {
+   "date": "2026-12-31",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "mulk_sleep",
+   "no_text": false,
+   "scene": "dusk_river"
   }
  ]
 }

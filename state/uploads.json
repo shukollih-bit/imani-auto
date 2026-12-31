@@ -818,5 +818,21 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-31",
+  "kind": "long",
+  "format": "recitation",
+  "topic": "",
+  "style": "sure",
+  "teaser": false,
+  "remake": false,
+  "surah": 67,
+  "video_id": "F5K3FJvs5c4",
+  "title": "Rukje për Gjumë 🌙 | Surja Mulk e plotë | Për gjumë të qetë me përkthim shqip",
+  "publish_at": "2026-12-31T18:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

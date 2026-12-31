@@ -408,6 +408,13 @@
    "recitation": "nur_home",
    "no_text": false,
    "scene": "palms_day"
+  },
+  {
+   "date": "2026-12-31",
+   "kind": "short",
+   "format": "history",
+   "topic": "m_lodhur",
+   "style": "daily"
   }
  ]
 }

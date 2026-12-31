@@ -802,5 +802,21 @@
   "thumbnail": true,
   "status": "private",
   "locked": false
+ },
+ {
+  "date": "2026-12-31",
+  "kind": "short",
+  "format": "history",
+  "topic": "m_lodhur",
+  "style": "daily",
+  "teaser": false,
+  "remake": false,
+  "surah": 0,
+  "video_id": "5RQLasszgjc",
+  "title": "Askush nuk e di sa je lodhur 🤍 | Mesazh për ty #shorts",
+  "publish_at": "2026-12-31T11:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

@@ -423,6 +423,13 @@
    "recitation": "mulk_sleep",
    "no_text": false,
    "scene": "dusk_river"
+  },
+  {
+   "date": "2027-01-01",
+   "kind": "short",
+   "format": "history",
+   "topic": "a_xhuma",
+   "style": "daily"
   }
  ]
 }

@@ -430,6 +430,14 @@
    "format": "history",
    "topic": "a_xhuma",
    "style": "daily"
+  },
+  {
+   "date": "2027-01-01",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "kahf_friday",
+   "no_text": false,
+   "scene": "lagoon"
   }
  ]
 }

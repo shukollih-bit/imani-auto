@@ -882,5 +882,21 @@
   "thumbnail": true,
   "status": "public",
   "locked": false
+ },
+ {
+  "date": "2027-01-02",
+  "kind": "long",
+  "format": "recitation",
+  "topic": "",
+  "style": "sure",
+  "teaser": false,
+  "remake": false,
+  "surah": 12,
+  "video_id": "oWwr-vqpiQM",
+  "title": "Rukje për Fëmijë 🤲 | Surja Jusuf e plotë | Për mësysh dhe qetësim me përkthim shqip",
+  "publish_at": "2027-01-02T18:00:00Z",
+  "thumbnail": true,
+  "status": "private",
+  "locked": false
  }
 ]

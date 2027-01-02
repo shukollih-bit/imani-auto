@@ -445,6 +445,14 @@
    "format": "history",
    "topic": "m_msysh",
    "style": "daily"
+  },
+  {
+   "date": "2027-01-02",
+   "kind": "long",
+   "format": "recitation",
+   "recitation": "jusuf_femije",
+   "no_text": false,
+   "scene": "night_oasis"
   }
  ]
 }

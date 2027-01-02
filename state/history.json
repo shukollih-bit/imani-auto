@@ -438,6 +438,13 @@
    "recitation": "kahf_friday",
    "no_text": false,
    "scene": "lagoon"
+  },
+  {
+   "date": "2027-01-02",
+   "kind": "short",
+   "format": "history",
+   "topic": "m_msysh",
+   "style": "daily"
   }
  ]
 }
